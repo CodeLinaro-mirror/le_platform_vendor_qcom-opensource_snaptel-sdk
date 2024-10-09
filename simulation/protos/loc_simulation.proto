@@ -67,6 +67,7 @@ service LocationConfiguratorService {
     rpc ConfigureOsnma (ConfigureOsnmaRequest) returns (LocManagerCommandReply) {}
     rpc RegisterListener (RegisterListenerRequest) returns (LocManagerCommandReply) {}
     rpc ProvideXtraConsent(XtraConsentRequest) returns (LocManagerCommandReply) {}
+    rpc InjectLocationData(InjectLocationDataRequest) returns (LocManagerCommandReply) {}
 }
 
 service DgnssService {
@@ -166,6 +167,22 @@ message GetCapabilitiesReply {
 message RegisterListenerRequest {
     bool xtra_indication = 1;
     bool gnss_indication = 2;
+}
+
+message InjectLocationDataRequest {
+    uint64 timestamp = 1;
+    double latitude = 2;
+    double longitude = 3;
+    float horizontal_accuracy = 4;
+    double altitude = 5;
+    float vertical_accuracy = 6;
+    uint32 validity_mask = 7;
+    float time_unc_ms = 8;
+}
+
+message LocationInjectionRequestEvent {
+    bool start = 1;
+    uint32 max_interval_ms = 2;
 }
 
 // Left Shift

@@ -132,6 +132,11 @@
         {
             "error" : "SUCCESS",
             "status": "SUCCESS"
+        },
+        "injectLocationData":
+        {
+            "error" : "SUCCESS",
+            "status": "SUCCESS"
         }
     }
 }

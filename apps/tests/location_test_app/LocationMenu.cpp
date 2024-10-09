@@ -26,7 +26,6 @@
  *  OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  *  IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
 /*
  * Changes from Qualcomm Technologies, Inc. are provided under the following license:
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
@@ -362,20 +361,25 @@ int LocationMenu::init() {
         = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("44", "Request Nav Msg Auth Status",
             {}, std::bind(&LocationMenu::requestNavMsgAuthStatus, this, std::placeholders::_1)));
 
-    std::vector<std::shared_ptr<ConsoleAppCommand>> commandsListGnssSubMenu = {
-        startDetailedReportsCommand, startDetailedEngineReportsCommand, startBasicReportsCommand,
-        stopReportsCommand, enableReportLogsCommand, enableDisableTunc, enableDisablePace,
-        deleteAllAidingData, configureLeverArm, configureConstellation, configureRobustLocation,
-        registerLocationSystemInfo, deRegisterLocationSystemInfo, requestEnergyConsumedInfo,
-        dgnssInjectCommand, configureMinGpsWeek, requestMinGpsWeek, deleteAidingDataWarm,
-        configureMinSVElevation, requestMinSVElevation, requestRobustLocation,
-        configureConstellationEmpty, configureConstellationDeviceDefault, configureDR,
-        configureSecondaryBand, enableDefaultSecondaryBand, requestSecondaryBand, getYearOfHw,
-        configureEngineState, provideConsentForTerrestrialPositioning,
-        requestTerrestrialPositioning, cancelTerrestrialPositioning, configureNmeaSentence,
-        configureAllNmeaSentence, configureEngineIntegrityRisk, getCapabilities,
-        configureXtraParams, requestXtraStatus, registerConfigListener, deRegisterConfigListener,
-        injectMerkleTreeInformation, configureOsnma, xtraConsent, requestNavMsgAuthStatus};
+    std::shared_ptr<ConsoleAppCommand> locationInjectCommand
+        = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("45", "Inject Location Data", {},
+            std::bind(&LocationMenu::injectLocationData, this, std::placeholders::_1)));
+
+    std::vector<std::shared_ptr<ConsoleAppCommand>> commandsListGnssSubMenu
+        = {startDetailedReportsCommand, startDetailedEngineReportsCommand, startBasicReportsCommand,
+            stopReportsCommand, enableReportLogsCommand, enableDisableTunc, enableDisablePace,
+            deleteAllAidingData, configureLeverArm, configureConstellation, configureRobustLocation,
+            registerLocationSystemInfo, deRegisterLocationSystemInfo, requestEnergyConsumedInfo,
+            dgnssInjectCommand, configureMinGpsWeek, requestMinGpsWeek, deleteAidingDataWarm,
+            configureMinSVElevation, requestMinSVElevation, requestRobustLocation,
+            configureConstellationEmpty, configureConstellationDeviceDefault, configureDR,
+            configureSecondaryBand, enableDefaultSecondaryBand, requestSecondaryBand, getYearOfHw,
+            configureEngineState, provideConsentForTerrestrialPositioning,
+            requestTerrestrialPositioning, cancelTerrestrialPositioning, configureNmeaSentence,
+            configureAllNmeaSentence, configureEngineIntegrityRisk, getCapabilities,
+            configureXtraParams, requestXtraStatus, registerConfigListener,
+            deRegisterConfigListener, injectMerkleTreeInformation, configureOsnma, xtraConsent,
+            requestNavMsgAuthStatus, locationInjectCommand};
 
     addCommands(commandsListGnssSubMenu);
     ConsoleApp::displayMenu();
@@ -1897,7 +1901,7 @@ void LocationMenu::registerConfigListener(std::vector<std::string> userInput) {
         char delimiter = '\n';
         while (true) {
             int listenerIndication;
-            std::cout << "Enter the indication to register for Location Configurator [0-32]: ";
+            std::cout << "Enter indication bit [0-31]: ";
             std::cin >> listenerIndication;
             Utils::validateInput(listenerIndication);
             indicationsList.set(listenerIndication);
@@ -1926,7 +1930,7 @@ void LocationMenu::deRegisterConfigListener(std::vector<std::string> userInput) 
         char delimiter = '\n';
         while (true) {
             int listenerIndication;
-            std::cout << "Enter the indication to deregister from Location Configurator : ";
+            std::cout << "Enter indication bit to deregister [0-31]: ";
             std::cin >> listenerIndication;
             Utils::validateInput(listenerIndication);
             indicationsList.set(listenerIndication);
@@ -1975,6 +1979,128 @@ void LocationMenu::injectMerkleTreeInformation(std::vector<std::string> userInpu
             std::cout << "Failed to open the file\n";
         }
     }
+}
+
+void LocationMenu::populateExternalLocationData(telux::loc::ExternalLocationInfo &info) {
+    std::cout << "Enter External location data parameters \n";
+    uint64_t timestamp;
+    std::cout << "Enter Timestamp : ";
+    std::cin >> timestamp;
+    Utils::validateInput(timestamp);
+    info.timestamp = timestamp;
+
+    float timeUncMs;
+    std::cout << "Enter timeUncMs : ";
+    std::cin >> timeUncMs;
+    Utils::validateInput(timeUncMs);
+    info.timeUncMs = timeUncMs;
+
+    double latitude;
+    std::cout << "Enter latitude : ";
+    std::cin >> latitude;
+    Utils::validateInput(latitude);
+    info.latitude = latitude;
+
+    double longitude;
+    std::cout << "Enter longitude : ";
+    std::cin >> longitude;
+    Utils::validateInput(longitude);
+    info.longitude = longitude;
+
+    float horizontalAccuracy;
+    std::cout << "Enter horizontalAccuracy : ";
+    std::cin >> horizontalAccuracy;
+    Utils::validateInput(horizontalAccuracy);
+    info.horizontalAccuracy = horizontalAccuracy;
+
+    double altitude;
+    std::cout << "Enter altitude : ";
+    std::cin >> altitude;
+    Utils::validateInput(altitude);
+    info.altitude = altitude;
+
+    float verticalAccuracy;
+    std::cout << "Enter verticalAccuracy : ";
+    std::cin >> verticalAccuracy;
+    Utils::validateInput(verticalAccuracy);
+    info.verticalAccuracy = verticalAccuracy;
+
+    LocationInfoValidity validityMask = DEFAULT_UNKNOWN;
+    validityMask |= HAS_LAT_LONG_BIT;
+    validityMask |= HAS_ALTITUDE_BIT;
+    validityMask |= HAS_HORIZONTAL_ACCURACY_BIT;
+    validityMask |= HAS_VERTICAL_ACCURACY_BIT;
+    validityMask |= HAS_TIMESTAMP_BIT;
+    validityMask |= HAS_TIME_UNC_BIT;
+    info.validityMask = validityMask;
+}
+
+void LocationMenu::injectLocationData(std::vector<std::string> userInput) {
+    if (locationConfigurator_) {
+        uint32_t option;
+        std::cout << "Press 1 for auto-inject reports at reported rate : " << std::endl;
+        std::cout << "Press 0 for manually injecting reports at your desired rate : " << std::endl;
+        std::cin >> option;
+        Utils::validateInput(option);
+        if (option) {
+            autoInjectLocationData();
+        } else {
+            manualInjectLocationData();
+        }
+        return;
+    }
+}
+
+void LocationMenu::manualInjectLocationData() {
+    uint32_t rateOfInjection;
+    std::cout << "Enter Rate of injection : ";
+    std::cin >> rateOfInjection;
+    Utils::validateInput(rateOfInjection);
+
+    uint32_t numOfReports;
+    std::cout << "Enter Number of reports to be injected : ";
+    std::cin >> numOfReports;
+    Utils::validateInput(numOfReports);
+
+    telux::loc::ExternalLocationInfo info{};
+    populateExternalLocationData(info);
+
+    std::thread reportThread = std::thread{[=] {
+        for (uint32_t i = 0; i < numOfReports; i++) {
+            telux::common::Status status = locationConfigurator_->injectLocationData(info);
+            if (status == telux::common::Status::SUCCESS) {
+                std::cout << __FUNCTION__ << "location data sent successfully" << std::endl;
+            } else {
+                std::cout << __FUNCTION__ << " Command Failed" << std::endl;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(rateOfInjection));
+        }
+    }};
+    reportThread.detach();
+    return;
+}
+
+void LocationMenu::autoInjectLocationData() {
+    std::thread reportThread = std::thread{[=] {
+        while (!(locConfigListener_->getLocationInjectionFlag())) {
+            std::cout << "Waiting for the onStartInjection notification..." << std::endl;
+            locConfigListener_->waitForInjectionNotification();
+        }
+        uint32_t rateOfInjection = locConfigListener_->getLocInjectionRate();
+        telux::loc::ExternalLocationInfo info{};
+        populateExternalLocationData(info);
+        while (locConfigListener_->getLocationInjectionFlag()) {
+            telux::common::Status status = locationConfigurator_->injectLocationData(info);
+            if (status == telux::common::Status::SUCCESS) {
+                std::cout << __FUNCTION__ << "location data sent successfully" << std::endl;
+            } else {
+                std::cout << __FUNCTION__ << " Command Failed" << std::endl;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(rateOfInjection));
+        }
+    }};
+    reportThread.detach();
+    return;
 }
 
 void LocationMenu::configureOsnma(std::vector<std::string> userInput) {

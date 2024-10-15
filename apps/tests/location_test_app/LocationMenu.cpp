@@ -2081,14 +2081,15 @@ void LocationMenu::manualInjectLocationData() {
 }
 
 void LocationMenu::autoInjectLocationData() {
+    telux::loc::ExternalLocationInfo info{};
+    populateExternalLocationData(info);
+
     std::thread reportThread = std::thread{[=] {
         while (!(locConfigListener_->getLocationInjectionFlag())) {
             std::cout << "Waiting for the onStartInjection notification..." << std::endl;
             locConfigListener_->waitForInjectionNotification();
         }
         uint32_t rateOfInjection = locConfigListener_->getLocInjectionRate();
-        telux::loc::ExternalLocationInfo info{};
-        populateExternalLocationData(info);
         while (locConfigListener_->getLocationInjectionFlag()) {
             telux::common::Status status = locationConfigurator_->injectLocationData(info);
             if (status == telux::common::Status::SUCCESS) {

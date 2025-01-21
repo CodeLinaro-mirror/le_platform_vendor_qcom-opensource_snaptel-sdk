@@ -361,20 +361,25 @@ int LocationMenu::init() {
         = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("44", "Request Nav Msg Auth Status",
             {}, std::bind(&LocationMenu::requestNavMsgAuthStatus, this, std::placeholders::_1)));
 
-    std::vector<std::shared_ptr<ConsoleAppCommand>> commandsListGnssSubMenu = {
-        startDetailedReportsCommand, startDetailedEngineReportsCommand, startBasicReportsCommand,
-        stopReportsCommand, enableReportLogsCommand, enableDisableTunc, enableDisablePace,
-        deleteAllAidingData, configureLeverArm, configureConstellation, configureRobustLocation,
-        registerLocationSystemInfo, deRegisterLocationSystemInfo, requestEnergyConsumedInfo,
-        dgnssInjectCommand, configureMinGpsWeek, requestMinGpsWeek, deleteAidingDataWarm,
-        configureMinSVElevation, requestMinSVElevation, requestRobustLocation,
-        configureConstellationEmpty, configureConstellationDeviceDefault, configureDR,
-        configureSecondaryBand, enableDefaultSecondaryBand, requestSecondaryBand, getYearOfHw,
-        configureEngineState, provideConsentForTerrestrialPositioning,
-        requestTerrestrialPositioning, cancelTerrestrialPositioning, configureNmeaSentence,
-        configureAllNmeaSentence, configureEngineIntegrityRisk, getCapabilities,
-        configureXtraParams, requestXtraStatus, registerConfigListener, deRegisterConfigListener,
-        injectMerkleTreeInformation, configureOsnma, xtraConsent, requestNavMsgAuthStatus};
+    std::shared_ptr<ConsoleAppCommand> provideXtraNetworkInfo
+        = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("45", "Provide Xtra Network Info",
+            {}, std::bind(&LocationMenu::provideXtraNetworkInfo, this, std::placeholders::_1)));
+
+    std::vector<std::shared_ptr<ConsoleAppCommand>> commandsListGnssSubMenu
+        = {startDetailedReportsCommand, startDetailedEngineReportsCommand, startBasicReportsCommand,
+            stopReportsCommand, enableReportLogsCommand, enableDisableTunc, enableDisablePace,
+            deleteAllAidingData, configureLeverArm, configureConstellation, configureRobustLocation,
+            registerLocationSystemInfo, deRegisterLocationSystemInfo, requestEnergyConsumedInfo,
+            dgnssInjectCommand, configureMinGpsWeek, requestMinGpsWeek, deleteAidingDataWarm,
+            configureMinSVElevation, requestMinSVElevation, requestRobustLocation,
+            configureConstellationEmpty, configureConstellationDeviceDefault, configureDR,
+            configureSecondaryBand, enableDefaultSecondaryBand, requestSecondaryBand, getYearOfHw,
+            configureEngineState, provideConsentForTerrestrialPositioning,
+            requestTerrestrialPositioning, cancelTerrestrialPositioning, configureNmeaSentence,
+            configureAllNmeaSentence, configureEngineIntegrityRisk, getCapabilities,
+            configureXtraParams, requestXtraStatus, registerConfigListener,
+            deRegisterConfigListener, injectMerkleTreeInformation, configureOsnma, xtraConsent,
+            requestNavMsgAuthStatus, provideXtraNetworkInfo};
 
     addCommands(commandsListGnssSubMenu);
     ConsoleApp::displayMenu();
@@ -1786,6 +1791,40 @@ void LocationMenu::populateXtraConfigParams(telux::loc::XtraConfig &configParams
     }
 }
 
+void LocationMenu::populateXtraNetworkInfo(telux::loc::NetworkConnectivityInfo &networkInfo) {
+    int networkConnectionStatus;
+    std::cout << "Enter Network Connection Status[0-2]: ";
+    std::cin >> networkConnectionStatus;
+    Utils::validateInput(networkConnectionStatus);
+    if ((networkConnectionStatus < 0) || (networkConnectionStatus > 2)) {
+        networkConnectionStatus = 2;
+    }
+    networkInfo.networkConnectionStatus
+        = static_cast<telux::loc::NetworkConnectionStatus>(networkConnectionStatus);
+
+    int networkConnectionType;
+    std::cout << "Enter Network Connection Type[0-2]: ";
+    std::cin >> networkConnectionType;
+    Utils::validateInput(networkConnectionType);
+    if ((networkConnectionType < 0) || (networkConnectionType > 2)) {
+        networkConnectionType = 0;
+    }
+    networkInfo.networkConnectionType
+        = static_cast<telux::loc::NetworkConnectionType>(networkConnectionType);
+
+    if (networkInfo.networkConnectionType == telux::loc::NetworkConnectionType::WWAN) {
+        std::string country;
+        std::cout << "Enter country: ";
+        std::getline(std::cin >> std::ws, country);
+        networkInfo.country = country;
+
+        std::string mccmnc;
+        std::cout << "Enter mccmnc: ";
+        std::getline(std::cin, mccmnc);
+        networkInfo.mccmnc = mccmnc;
+    }
+}
+
 void LocationMenu::configureXtraParameters(std::vector<std::string> userInput) {
     if (locationConfigurator_) {
         telux::loc::XtraConfig configParams = {};
@@ -1883,6 +1922,22 @@ void LocationMenu::requestNavMsgAuthStatus(std::vector<std::string> userInput) {
         telux::common::Status status
             = locationConfigurator_->requestNavMsgAuthStatus(svType, getNavMsgAuthStatusCb);
 
+        if (status != telux::common::Status::SUCCESS) {
+            std::cout << __FUNCTION__ << " Command Failed" << std::endl;
+        }
+    }
+}
+
+void LocationMenu::provideXtraNetworkInfo(std::vector<std::string> userInput) {
+    if (locationConfigurator_) {
+        telux::loc::NetworkConnectivityInfo networkInfo = {};
+        populateXtraNetworkInfo(networkInfo);
+
+        myLocCmdResponseCb_
+            = std::make_shared<MyLocationCommandCallback>("Provide Xtra Network Info");
+        telux::common::Status status = locationConfigurator_->provideXtraNetworkInfo(
+            networkInfo, std::bind(&MyLocationCommandCallback::commandResponse, myLocCmdResponseCb_,
+                             std::placeholders::_1));
         if (status != telux::common::Status::SUCCESS) {
             std::cout << __FUNCTION__ << " Command Failed" << std::endl;
         }

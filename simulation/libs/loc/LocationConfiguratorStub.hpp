@@ -65,7 +65,8 @@ namespace loc {
 /**
  * brief LocationConfiguratorStub allows for the enablement/disablement of the
  * APIs such as CTunc, PACE, deleteAllAidingData, configureLeverArm, configureConstellations,
- * configureRobustLocation, configureMinGpsWeek, requestMinGpsWeek, deleteAidingData.
+ * configureRobustLocation, configureMinGpsWeek, requestMinGpsWeek, deleteAidingData, and
+ * provideXtraNetworkInfo.
  * ILocationConfigurator APIs strictly adheres to the principle of single client per process.
  */
 class LocationConfiguratorStub : public ILocationConfigurator,
@@ -565,6 +566,15 @@ class LocationConfiguratorStub : public ILocationConfigurator,
      */
 
     telux::common::Status configureXtraParams(bool enable, const XtraConfig configParams,
+        telux::common::ResponseCallback callback = nullptr) override;
+
+    /**
+     * This API provides network connectivity information to the XTRA service.
+     *
+     * @param [in] networkInfo - Network connection status, type, and WWAN details.
+     * @param [in] callback - Optional callback stating the response errorcode.
+     */
+    telux::common::Status provideXtraNetworkInfo(NetworkConnectivityInfo networkInfo,
         telux::common::ResponseCallback callback = nullptr) override;
 
     /**

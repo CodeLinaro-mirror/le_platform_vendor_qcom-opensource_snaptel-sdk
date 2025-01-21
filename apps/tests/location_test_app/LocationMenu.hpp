@@ -105,6 +105,7 @@ class LocationMenu : public ConsoleApp {
     void configureXtraParameters(std::vector<std::string> userInput);
     void requestXtraStatus(std::vector<std::string> userInput);
     void requestNavMsgAuthStatus(std::vector<std::string> userInput);
+    void provideXtraNetworkInfo(std::vector<std::string> userInput);
     void registerConfigListener(std::vector<std::string> userInput);
     void deRegisterConfigListener(std::vector<std::string> userInput);
     void injectMerkleTreeInformation(std::vector<std::string> userInput);
@@ -137,6 +138,7 @@ class LocationMenu : public ConsoleApp {
     telux::common::Status initLocationConfigurator(
         std::shared_ptr<ILocationConfigurator> &locationConfigurator);
     void populateXtraConfigParams(telux::loc::XtraConfig &configParams);
+    void populateXtraNetworkInfo(telux::loc::NetworkConnectivityInfo &networkInfo);
     // Member variable to keep the Listener object alive till application ends.
     std::shared_ptr<MyLocationListener> posListener_;
     std::shared_ptr<MyLocationConfigListener> locConfigListener_;

@@ -77,6 +77,7 @@ void DataHealthListener::onDataStallRecoveryTriggered(const DataStallRecoverySta
     std::cout << "Recovery Result: " << DataUtils::recoveryResultToString(status.status)
               << std::endl;
     std::cout << "Is Recoverable: " << (status.isRecoverable ? "Yes" : "No") << std::endl;
+    std::cout << "Stall Reason: " << DataUtils::stallReasonToString(status.reason) << std::endl;
 
     if (!status.isRecoverable) {
         std::cout << "\n*** WARNING: Data stall cannot be automatically recovered ***" << std::endl;
@@ -92,6 +93,7 @@ void DataHealthListener::onDataStallRecoveryRestartTimerUpdate(
     std::cout << "Network Module: " << DataUtils::networkModuleToString(status.module) << std::endl;
     std::cout << "Timer Status: " << DataUtils::restartTimerStatusToString(status.status)
               << std::endl;
+    std::cout << "Stall Reason: " << DataUtils::stallReasonToString(status.reason) << std::endl;
 
     switch (status.status) {
         case DataStallRestartTimerStatus::STARTED:

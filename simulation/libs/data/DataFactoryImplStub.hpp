@@ -86,6 +86,9 @@ class DataFactoryImplStub : public DataFactory, public telux::common::FactoryHel
     virtual std::shared_ptr<telux::data::IDataLinkManager> getDataLinkManager(
         telux::common::InitResponseCb clientCallback = nullptr) override;
 
+    virtual std::shared_ptr<telux::data::IDataHealthManager> getDataHealthManager(
+        telux::common::InitResponseCb clientCallback = nullptr) override;
+
     virtual std::shared_ptr<telux::data::net::IQoSManager> getQoSManager(
         telux::common::InitResponseCb clientCallback = nullptr) override;
 

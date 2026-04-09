@@ -475,6 +475,12 @@ std::shared_ptr<telux::data::IKeepAliveManager> DataFactoryImplStub::getKeepAliv
     return manager;
 }
 
+std::shared_ptr<telux::data::IDataHealthManager> DataFactoryImplStub::getDataHealthManager(
+    telux::common::InitResponseCb clientCallback) {
+    (void)clientCallback;
+    return nullptr;
+}
+
 std::shared_ptr<telux::data::IDataLinkManager> DataFactoryImplStub::getDataLinkManager(
     telux::common::InitResponseCb clientCallback) {
     std::function<std::shared_ptr<telux::data::IDataLinkManager>(telux::common::InitResponseCb)>

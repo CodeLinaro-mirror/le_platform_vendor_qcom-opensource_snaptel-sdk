@@ -709,6 +709,8 @@ std::string DataUtils::stallReasonToString(telux::data::DataStallReason reason) 
             return "WLAN_STA_DATA_STALL";
         case telux::data::DataStallReason::WWAN_DATA_STALL:
             return "WWAN_DATA_STALL";
+        case telux::data::DataStallReason::WLAN_HW_DATA_STALL:
+            return "WLAN_HW_DATA_STALL";
         default:
             return "UNKNOWN";
     }

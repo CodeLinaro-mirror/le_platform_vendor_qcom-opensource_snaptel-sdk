@@ -975,44 +975,41 @@ class IServingSystemManager {
      * @ref IServingSystemListener::onCallBarringInfoChanged, and
      * @ref IServingSystemListener::onSmsCapabilityChanged.
      *
-     * When the SYSTEM_INFO notification type is enabled, all system information changes are
-     * reported to registered listeners by default. This API allows clients to restrict
-     * notifications to only the selected system information attributes defined by
-     * @ref SystemInfoNotificationFilter.
+     * By default, when the SYSTEM_INFO notification type is enabled through
+     * @ref IServingSystemManager::registerListener, all system information changes are reported
+     * to registered listeners. This API allows clients to limit notifications to specific system
+     * information attributes defined by @ref SystemInfoNotificationFilter.
      *
-     * After a filter mask is applied, notifications are generated only when one or more of the
-     * selected attributes change. For example, notifications may be triggered by service
-     * registration state changes, service loss or recovery, RAT transitions, or other configured
-     * system information updates.
-     *
-     * This mechanism helps reduce unnecessary notifications and device wakeups caused by
-     * unrelated system information changes. It is particularly useful for power-sensitive
-     * applications that are interested only in specific network state transitions.
+     * Once a filter mask is applied, notifications are generated only when one or more selected
+     * attributes change. This can significantly reduce unnecessary notifications and device
+     * wakeups caused by unrelated network state updates, making it particularly useful for
+     * power-sensitive applications interested in only a subset of system information changes.
      *
      * If @ref SystemInfoNotificationFilter::SRV_STATUS,
      * @ref SystemInfoNotificationFilter::SRV_STATUS_TOGGLE, or both are included in the filter
      * mask, @ref ServingSystemInfo updates are delivered through
-     * @ref IServingSystemListener::onSystemInfoChanged based on the following rules:
+     * @ref IServingSystemListener::onSystemInfoChanged according to the following behavior:
      *
      * - @ref SystemInfoNotificationFilter::SRV_STATUS
      *   - Reports every service status transition within the same RAT, including transitions
      *     between NO_SERVICE, LIMITED_SERVICE, IN_SERVICE, LIMITED_REGIONAL, and POWER_SAVE.
-     *   - Reports all service status transitions across RATs, including cases where the service
-     *     status remains unchanged but the RAT changes.
+     *   - Reports RAT transitions even when the service status remains unchanged.
      *
      * - @ref SystemInfoNotificationFilter::SRV_STATUS_TOGGLE
-     *   - Reports only in-service/out-of-service boundary transitions:
-     *       - NO_SERVICE, LIMITED_SERVICE, LIMITED_REGIONAL, or POWER_SAVE -> IN_SERVICE
-     *       - IN_SERVICE -> NO_SERVICE, LIMITED_SERVICE, LIMITED_REGIONAL, or POWER_SAVE
-     *   - Does not report transitions that do not cross the in-service boundary (for example,
-     *     NO_SERVICE -> LIMITED_SERVICE or NO_SERVICE -> LIMITED_REGIONAL or NO_SERVICE ->
-     *     POWER_SAVE).
+     *   - Reports only transitions crossing the in-service boundary:
+     *     - NO_SERVICE, LIMITED_SERVICE, LIMITED_REGIONAL, or POWER_SAVE -> IN_SERVICE
+     *     - IN_SERVICE -> NO_SERVICE, LIMITED_SERVICE, LIMITED_REGIONAL, or POWER_SAVE
+     *   - Does not report transitions that remain within the out-of-service states, for example:
+     *     - NO_SERVICE -> LIMITED_SERVICE
+     *     - NO_SERVICE -> LIMITED_REGIONAL
+     *     - NO_SERVICE -> POWER_SAVE
      *
-     * - When both filters are enabled, notifications are generated for all service status changes
-     *   covered by either filter, including status transitions within the same RAT, and
-     *   RAT changes.
+     * - When both @ref SystemInfoNotificationFilter::SRV_STATUS and
+     *   @ref SystemInfoNotificationFilter::SRV_STATUS_TOGGLE are enabled, a notification is
+     *   generated whenever either filter condition is satisfied.
+     *   This includes all service status transitions as well as RAT changes.
      *
-     * A filter is applied only when the SYSTEM_INFO notification type has been enabled through
+     * @note A filter takes effect only when the SYSTEM_INFO notification type is enabled through
      * @ref IServingSystemManager::registerListener.
      *
      * On platforms with access control enabled, the caller must have

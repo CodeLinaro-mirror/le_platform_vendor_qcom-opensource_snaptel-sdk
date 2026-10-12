@@ -34,6 +34,8 @@
  */
 
 #include <iostream>
+#include <cstdint>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -251,6 +253,39 @@ void MyPhoneListener::onSignalStrengthChanged(
             << std::endl;
     }
 
+    auto nr5gNtnSignalStrength = signalStrength->getNr5gNtnSignalStrength();
+    if (nr5gNtnSignalStrength != nullptr) {
+        if (nr5gNtnSignalStrength->getNr5gNtnSignalStrength() == INVALID_SIGNAL_STRENGTH_VALUE) {
+            PRINT_NOTIFICATION << "NR5G NTN Signal Strength: UNAVAILABLE" << std::endl;
+        } else {
+            PRINT_NOTIFICATION
+                << "NR5G NTN Signal Strength: " << nr5gNtnSignalStrength->getNr5gNtnSignalStrength()
+                << std::endl;
+        }
+        if (nr5gNtnSignalStrength->getDbm() == INVALID_SIGNAL_STRENGTH_VALUE) {
+            PRINT_NOTIFICATION << "NR5G NTN Reference Signal Receive Power(in dBm): UNAVAILABLE"
+                               << std::endl;
+        } else {
+            PRINT_NOTIFICATION << "NR5G NTN Reference Signal Receive Power(in dBm): "
+                               << nr5gNtnSignalStrength->getDbm() << std::endl;
+        }
+        if (nr5gNtnSignalStrength->getRsrq() == INVALID_SIGNAL_STRENGTH_VALUE) {
+            PRINT_NOTIFICATION << "NR5G NTN Reference Signal Receive Quality(in dB): UNAVAILABLE"
+                               << std::endl;
+        } else {
+            PRINT_NOTIFICATION << "NR5G NTN Reference Signal Receive Quality(in dB): "
+                               << nr5gNtnSignalStrength->getRsrq() << std::endl;
+        }
+        if (nr5gNtnSignalStrength->getRssnr() == INVALID_SIGNAL_STRENGTH_VALUE) {
+            PRINT_NOTIFICATION << "NR5G NTN Reference Signal SNR(in dB): UNAVAILABLE" << std::endl;
+        } else {
+            PRINT_NOTIFICATION << "NR5G NTN Reference Signal SNR(in dB): "
+                               << nr5gNtnSignalStrength->getRssnr() * 0.1 << std::endl;
+        }
+        PRINT_NOTIFICATION << "NR5G NTN Signal Level: "
+                           << MyPhoneHelper::signalLevelToString(nr5gNtnSignalStrength->getLevel())
+                           << std::endl;
+    }
     if (signalStrength->getNb1NtnSignalStrength() != nullptr) {
         if (signalStrength->getNb1NtnSignalStrength()->getSignalStrength()
             == INVALID_SIGNAL_STRENGTH_VALUE) {
@@ -388,6 +423,9 @@ std::string MyPhoneHelper::radioTechToString(telux::tel::RadioTechnology radioTe
             break;
         case telux::tel::RadioTechnology::RADIO_TECH_NB1_NTN:
             rtString = "NB1_NTN";
+            break;
+        case telux::tel::RadioTechnology::RADIO_TECH_NR5G_NTN:
+            rtString = "NR5G_NTN";
             break;
         default:
             rtString = "Unknown";
@@ -549,7 +587,10 @@ std::string MyCellularCapabilityCallback::ratCapabilitiesMaskToString(
         ratCapStr += "NR5G(SA)";
     }
     if (ratCapabilitiesMask[static_cast<int>(telux::tel::RATCapability::NB1_NTN)]) {
-        ratCapStr += "NB1_NTN";
+        ratCapStr += " NB1_NTN";
+    }
+    if (ratCapabilitiesMask[static_cast<int>(telux::tel::RATCapability::NR5G_NTN)]) {
+        ratCapStr += " NR5G_NTN";
     }
     if (ratCapStr.empty()) {
         ratCapStr = "Unknown";
@@ -946,6 +987,54 @@ void MyPhoneHelper::printCellInfoDetails(
                 << "NR5G Signal Level: "
                 << signalLevelToString(nr5gCellInfo->getSignalStrengthInfo().getLevel())
                 << std::endl;
+        } else if (cellinfo->getType() == telux::tel::CellType::NR5G_NTN) {
+            auto nr5gNtnCellInfo = std::static_pointer_cast<telux::tel::Nr5gNtnCellInfo>(cellinfo);
+            auto identity        = nr5gNtnCellInfo->getCellIdentity();
+            auto signalStrengthInfo = nr5gNtnCellInfo->getSignalStrengthInfo();
+            PRINT_NOTIFICATION << "NR5G NTN isRegistered: " << nr5gNtnCellInfo->isRegistered()
+                               << std::endl;
+            PRINT_NOTIFICATION << "NR5G NTN mcc: " << identity.getMobileCountryCode() << std::endl;
+            PRINT_NOTIFICATION << "NR5G NTN mnc: " << identity.getMobileNetworkCode() << std::endl;
+            if (identity.getLac() == std::numeric_limits<std::uint16_t>::max()) {
+                PRINT_NOTIFICATION << "NR5G NTN lac: UNAVAILABLE" << std::endl;
+            } else {
+                PRINT_NOTIFICATION << "NR5G NTN lac: " << identity.getLac() << std::endl;
+            }
+            PRINT_NOTIFICATION << "NR5G NTN cellId: " << identity.getCellId() << std::endl;
+            PRINT_NOTIFICATION << "NR5G NTN tac: " << identity.getTrackingAreaCode() << std::endl;
+            PRINT_NOTIFICATION << "NR5G NTN pci: " << identity.getPhysicalCellId() << std::endl;
+            PRINT_NOTIFICATION << "NR5G NTN arfcn: " << identity.getArfcn() << std::endl;
+            if (signalStrengthInfo.getNr5gNtnSignalStrength() == INVALID_SIGNAL_STRENGTH_VALUE) {
+                PRINT_NOTIFICATION << "NR5G NTN Signal Strength: UNAVAILABLE" << std::endl;
+            } else {
+                PRINT_NOTIFICATION
+                    << "NR5G NTN Signal Strength: " << signalStrengthInfo.getNr5gNtnSignalStrength()
+                    << std::endl;
+            }
+            if (signalStrengthInfo.getDbm() == INVALID_SIGNAL_STRENGTH_VALUE) {
+                PRINT_NOTIFICATION << "NR5G NTN Reference Signal Receive Power(in dBm): UNAVAILABLE"
+                                   << std::endl;
+            } else {
+                PRINT_NOTIFICATION << "NR5G NTN Reference Signal Receive Power(in dBm): "
+                                   << signalStrengthInfo.getDbm() << std::endl;
+            }
+            if (signalStrengthInfo.getRsrq() == INVALID_SIGNAL_STRENGTH_VALUE) {
+                PRINT_NOTIFICATION
+                    << "NR5G NTN Reference Signal Receive Quality(in dB): UNAVAILABLE" << std::endl;
+            } else {
+                PRINT_NOTIFICATION << "NR5G NTN Reference Signal Receive Quality(in dB): "
+                                   << signalStrengthInfo.getRsrq() << std::endl;
+            }
+            if (signalStrengthInfo.getRssnr() == INVALID_SIGNAL_STRENGTH_VALUE) {
+                PRINT_NOTIFICATION << "NR5G NTN Reference Signal SNR(in dB): UNAVAILABLE"
+                                   << std::endl;
+            } else {
+                PRINT_NOTIFICATION << "NR5G NTN Reference Signal SNR(in dB): "
+                                   << signalStrengthInfo.getRssnr() * 0.1 << std::endl;
+            }
+            PRINT_NOTIFICATION << "NR5G NTN Signal Level: "
+                               << MyPhoneHelper::signalLevelToString(signalStrengthInfo.getLevel())
+                               << std::endl;
         } else if (cellinfo->getType() == telux::tel::CellType::NB1_NTN) {
             auto nb1NtnCellInfo = std::static_pointer_cast<telux::tel::Nb1NtnCellInfo>(cellinfo);
             PRINT_NOTIFICATION << "NB1 NTN isRegistered: " << nb1NtnCellInfo->isRegistered()

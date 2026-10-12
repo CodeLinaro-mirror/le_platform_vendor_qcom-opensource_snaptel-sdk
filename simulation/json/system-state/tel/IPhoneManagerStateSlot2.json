@@ -157,6 +157,12 @@
                 "rsrq" : 2147483647,
                 "rssnr" : 2147483647,
                 "rssi" : 2147483647
+            },
+            "nr5gNtnSignalStrengthInfo" :
+            {
+                "rsrp" : 2147483647,
+                "rsrq" : 2147483647,
+                "rssnr" : 2147483647
             }
         },
 

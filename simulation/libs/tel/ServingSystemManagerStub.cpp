@@ -469,6 +469,25 @@ telux::common::Status ServingSystemManagerStub::requestRatPreference(
     return status;
 }
 
+telux::common::ErrorCode ServingSystemManagerStub::setNr5gNtnMode(Nr5gNtnMode mode) {
+    if (mode != Nr5gNtnMode::DISABLE && mode != Nr5gNtnMode::TEST) {
+        return telux::common::ErrorCode::INVALID_ARGUMENTS;
+    }
+    if (getServiceStatus() != telux::common::ServiceStatus::SERVICE_AVAILABLE) {
+        return telux::common::ErrorCode::INVALID_STATE;
+    }
+    nr5gNtnMode_ = mode;
+    return telux::common::ErrorCode::SUCCESS;
+}
+
+telux::common::ErrorCode ServingSystemManagerStub::getNr5gNtnMode(Nr5gNtnMode &mode) {
+    if (getServiceStatus() != telux::common::ServiceStatus::SERVICE_AVAILABLE) {
+        return telux::common::ErrorCode::INVALID_STATE;
+    }
+    mode = nr5gNtnMode_;
+    return telux::common::ErrorCode::SUCCESS;
+}
+
 telux::common::Status ServingSystemManagerStub::setServiceDomainPreference(
     ServiceDomainPreference serviceDomain, common::ResponseCallback callback) {
     LOG(DEBUG, __FUNCTION__);
@@ -774,6 +793,7 @@ telux::common::Status ServingSystemManagerStub::requestRFBandPreferences(
     std::vector<LteRFBand> lteBands     = {};
     std::vector<NrRFBand> saBands       = {};
     std::vector<NrRFBand> nsaBands      = {};
+    std::vector<NrRFBand> ntnBands      = {};
     for (auto &g : response.gsm_pref_bands()) {
         gsmBands.push_back(static_cast<GsmRFBand>(g));
     }
@@ -789,6 +809,9 @@ telux::common::Status ServingSystemManagerStub::requestRFBandPreferences(
     for (auto &s : response.sa_pref_bands()) {
         saBands.push_back(static_cast<NrRFBand>(s));
     }
+    for (auto &n : response.ntn_pref_bands()) {
+        ntnBands.push_back(static_cast<NrRFBand>(n));
+    }
     auto builder                           = std::make_shared<RFBandListBuilder>();
     telux::common::ErrorCode errCode       = telux::common::ErrorCode::UNKNOWN;
     std::shared_ptr<IRFBandList> prefBands = builder->addGsmRFBands(gsmBands)
@@ -796,6 +819,7 @@ telux::common::Status ServingSystemManagerStub::requestRFBandPreferences(
                                                  .addLteRFBands(lteBands)
                                                  .addNrRFBands(NrType::SA, saBands)
                                                  .addNrRFBands(NrType::NSA, nsaBands)
+                                                 .addNrRFBands(NrType::NTN, ntnBands)
                                                  .build(errCode);
     telux::common::ErrorCode error = static_cast<telux::common::ErrorCode>(response.error());
     telux::common::Status status   = static_cast<telux::common::Status>(response.status());
@@ -838,6 +862,9 @@ telux::common::Status ServingSystemManagerStub::setRFBandPreferences(
     }
     for (auto &s : prefList->getNrBands(NrType::SA)) {
         request.add_sa_pref_bands(static_cast<telStub::NrRFBand>(s));
+    }
+    for (auto &n : prefList->getNrBands(NrType::NTN)) {
+        request.add_ntn_pref_bands(static_cast<telStub::NrRFBand>(n));
     }
     grpc::Status reqstatus = stub_->SetRFBandPreferences(&context, request, &response);
     if (!reqstatus.ok()) {
@@ -1230,6 +1257,7 @@ void ServingSystemManagerStub::handleSystemSelectionPreferenceChanged(
     std::vector<LteRFBand> lteBands     = {};
     std::vector<NrRFBand> saBands       = {};
     std::vector<NrRFBand> nsaBands      = {};
+    std::vector<NrRFBand> ntnBands      = {};
     for (auto &g : event.gsm_pref_bands()) {
         gsmBands.push_back(static_cast<GsmRFBand>(g));
     }
@@ -1245,6 +1273,9 @@ void ServingSystemManagerStub::handleSystemSelectionPreferenceChanged(
     for (auto &s : event.sa_pref_bands()) {
         saBands.push_back(static_cast<NrRFBand>(s));
     }
+    for (auto &n : event.ntn_pref_bands()) {
+        ntnBands.push_back(static_cast<NrRFBand>(n));
+    }
     auto builder                           = std::make_shared<RFBandListBuilder>();
     telux::common::ErrorCode errCode       = telux::common::ErrorCode::UNKNOWN;
     std::shared_ptr<IRFBandList> prefBands = builder->addGsmRFBands(gsmBands)
@@ -1252,6 +1283,7 @@ void ServingSystemManagerStub::handleSystemSelectionPreferenceChanged(
                                                  .addLteRFBands(lteBands)
                                                  .addNrRFBands(NrType::SA, saBands)
                                                  .addNrRFBands(NrType::NSA, nsaBands)
+                                                 .addNrRFBands(NrType::NTN, ntnBands)
                                                  .build(errCode);
 
     LOG(DEBUG, __FUNCTION__, " ServiceDomainPreference is  ", static_cast<int>(domain));
@@ -1423,6 +1455,9 @@ std::vector<NrRFBand> RFBandList::getNrBands(NrType type) {
         case NrType::COMBINED:
             nrBands.assign(nrBands_.begin(), nrBands_.end());
             break;
+        case NrType::NTN:
+            nrBands.assign(ntnBands_.begin(), ntnBands_.end());
+            break;
     }
     return nrBands;
 }
@@ -1453,6 +1488,9 @@ void RFBandList::setNrBands(NrType type, std::vector<NrRFBand> bands) {
             break;
         case NrType::COMBINED:
             nrBands_.assign(bands.begin(), bands.end());
+            break;
+        case NrType::NTN:
+            ntnBands_.assign(bands.begin(), bands.end());
             break;
     }
 }
@@ -1503,6 +1541,9 @@ bool RFBandList::isNrBandPresent(NrType type, NrRFBand band) {
             break;
         case NrType::COMBINED:
             bands.assign(nrBands_.begin(), nrBands_.end());
+            break;
+        case NrType::NTN:
+            bands.assign(ntnBands_.begin(), ntnBands_.end());
             break;
     }
     for (auto nrBand : bands) {

@@ -176,8 +176,11 @@ grpc::Status ServingManagerServerImpl::SetRATPreference(ServerContext *context,
         std::string saBandsStr    = CommonUtils::readSystemDataValue(
             stateJsonPath, "0", {"IServingSystemManager", "BandPreference", "saBands"});
         std::vector<int> saBands = CommonUtils::convertStringToVector(saBandsStr);
+        std::string ntnBandsStr  = CommonUtils::readSystemDataValue(
+            stateJsonPath, "0", {"IServingSystemManager", "BandPreference", "ntnBands"});
+        std::vector<int> ntnBands = CommonUtils::convertStringToVector(ntnBandsStr);
         this->triggerSystemSelectionPreferenceEvent(
-            phoneId, ratPrefs, domain, gsmBands, wcdmaBands, lteBands, nsaBands, saBands);
+            phoneId, ratPrefs, domain, gsmBands, wcdmaBands, lteBands, nsaBands, saBands, ntnBands);
     }).share();
     taskQ_->add(f);
 
@@ -271,8 +274,11 @@ grpc::Status ServingManagerServerImpl::SetServiceDomainPreference(ServerContext 
         std::string saBandsStr    = CommonUtils::readSystemDataValue(
             stateJsonPath, "0", {"IServingSystemManager", "BandPreference", "saBands"});
         std::vector<int> saBands = CommonUtils::convertStringToVector(saBandsStr);
+        std::string ntnBandsStr  = CommonUtils::readSystemDataValue(
+            stateJsonPath, "0", {"IServingSystemManager", "BandPreference", "ntnBands"});
+        std::vector<int> ntnBands = CommonUtils::convertStringToVector(ntnBandsStr);
         this->triggerSystemSelectionPreferenceEvent(
-            phoneId, raTs, domain, gsmBands, wcdmaBands, lteBands, nsaBands, saBands);
+            phoneId, raTs, domain, gsmBands, wcdmaBands, lteBands, nsaBands, saBands, ntnBands);
     }).share();
     taskQ_->add(f);
     // Create response
@@ -291,7 +297,7 @@ grpc::Status ServingManagerServerImpl::SetServiceDomainPreference(ServerContext 
 void ServingManagerServerImpl::triggerSystemSelectionPreferenceEvent(int slotId,
     std::vector<uint8_t> ratPrefs, int domain, std::vector<int> gsmBandPrefs,
     std::vector<int> wcdmaBandPrefs, std::vector<int> lteBandPrefs, std::vector<int> nsaBandPrefs,
-    std::vector<int> saBandPrefs) {
+    std::vector<int> saBandPrefs, std::vector<int> ntnBandPrefs) {
     ::telStub::SystemSelectionPreferenceEvent systemSelectionPreference;
     ::eventService::EventResponse anyResponse;
 
@@ -315,6 +321,9 @@ void ServingManagerServerImpl::triggerSystemSelectionPreferenceEvent(int slotId,
     }
     for (auto &s : saBandPrefs) {
         systemSelectionPreference.add_sa_pref_bands(static_cast<telStub::NrRFBand>(s));
+    }
+    for (auto &n : ntnBandPrefs) {
+        systemSelectionPreference.add_ntn_pref_bands(static_cast<telStub::NrRFBand>(n));
     }
     anyResponse.set_filter("tel_serv_sel_pref");
     anyResponse.mutable_any()->PackFrom(systemSelectionPreference);
@@ -620,6 +629,9 @@ grpc::Status ServingManagerServerImpl::RequestRFBandPreferences(ServerContext *c
         std::vector<int> nsaBands = CommonUtils::convertStringToVector(nsaBandsStr);
         std::string saBandsStr = data.stateRootObj[MANAGER]["BandPreference"]["saBands"].asString();
         std::vector<int> saBands = CommonUtils::convertStringToVector(saBandsStr);
+        std::string ntnBandsStr
+            = data.stateRootObj[MANAGER]["BandPreference"]["ntnBands"].asString();
+        std::vector<int> ntnBands = CommonUtils::convertStringToVector(ntnBandsStr);
         for (auto &g : gsmBands) {
             response->add_gsm_pref_bands(static_cast<telStub::GsmRFBand>(g));
         }
@@ -634,6 +646,9 @@ grpc::Status ServingManagerServerImpl::RequestRFBandPreferences(ServerContext *c
         }
         for (auto &s : saBands) {
             response->add_sa_pref_bands(static_cast<telStub::NrRFBand>(s));
+        }
+        for (auto &n : ntnBands) {
+            response->add_ntn_pref_bands(static_cast<telStub::NrRFBand>(n));
         }
     }
     // Create response
@@ -664,6 +679,7 @@ grpc::Status ServingManagerServerImpl::SetRFBandPreferences(ServerContext *conte
     std::vector<int> lteBands   = {};
     std::vector<int> saBands    = {};
     std::vector<int> nsaBands   = {};
+    std::vector<int> ntnBands   = {};
     telux::common::ErrorCode error
         = CommonUtils::readJsonData(apiJsonPath, stateJsonPath, subsystem, method, data);
 
@@ -687,16 +703,21 @@ grpc::Status ServingManagerServerImpl::SetRFBandPreferences(ServerContext *conte
         for (auto &s : request->sa_pref_bands()) {
             saBands.push_back(static_cast<int>(s));
         }
+        for (auto &n : request->ntn_pref_bands()) {
+            ntnBands.push_back(static_cast<int>(n));
+        }
         std::string gsmBandValue   = CommonUtils::convertIntVectorToString(gsmBands);
         std::string wcdmaBandValue = CommonUtils::convertIntVectorToString(wcdmaBands);
         std::string lteBandValue   = CommonUtils::convertIntVectorToString(lteBands);
         std::string nsaBandValue   = CommonUtils::convertIntVectorToString(nsaBands);
         std::string saBandValue    = CommonUtils::convertIntVectorToString(saBands);
+        std::string ntnBandValue   = CommonUtils::convertIntVectorToString(ntnBands);
         data.stateRootObj[MANAGER]["BandPreference"]["gsmBands"]   = gsmBandValue;
         data.stateRootObj[MANAGER]["BandPreference"]["wcdmaBands"] = wcdmaBandValue;
         data.stateRootObj[MANAGER]["BandPreference"]["lteBands"]   = lteBandValue;
         data.stateRootObj[MANAGER]["BandPreference"]["nsaBands"]   = nsaBandValue;
         data.stateRootObj[MANAGER]["BandPreference"]["saBands"]    = saBandValue;
+        data.stateRootObj[MANAGER]["BandPreference"]["ntnBands"]   = ntnBandValue;
         JsonParser::writeToJsonFile(data.stateRootObj, stateJsonPath);
     }
     // Create response
@@ -706,8 +727,8 @@ grpc::Status ServingManagerServerImpl::SetRFBandPreferences(ServerContext *conte
         response->set_is_callback(false);
     }
     int phoneId = request->phone_id();
-    auto f      = std::async(
-        std::launch::async, [this, phoneId, gsmBands, wcdmaBands, lteBands, nsaBands, saBands]() {
+    auto f      = std::async(std::launch::async,
+             [this, phoneId, gsmBands, wcdmaBands, lteBands, nsaBands, saBands, ntnBands]() {
             std::string stateJsonPath = (phoneId == SLOT_1) ? "tel/IServingSystemManagerStateSlot1"
                                                                  : "tel/IServingSystemManagerStateSlot2";
             int domain                = stoi(CommonUtils::readSystemDataValue(
@@ -721,7 +742,7 @@ grpc::Status ServingManagerServerImpl::SetRFBandPreferences(ServerContext *conte
                 raTs.push_back(static_cast<uint8_t>(i));
             }
             this->triggerSystemSelectionPreferenceEvent(
-                phoneId, raTs, domain, gsmBands, wcdmaBands, lteBands, nsaBands, saBands);
+                phoneId, raTs, domain, gsmBands, wcdmaBands, lteBands, nsaBands, saBands, ntnBands);
         }).share();
     taskQ_->add(f);
 
@@ -1170,11 +1191,14 @@ void ServingManagerServerImpl::handleSystemSelectionPreferenceChanged(std::strin
         std::vector<int> lteBandPrefs   = readBandPreferenceFromEvent(params[3]);
         std::vector<int> nsaBandPrefs   = readBandPreferenceFromEvent(params[4]);
         std::vector<int> saBandPrefs    = readBandPreferenceFromEvent(params[5]);
-        std::string gsmBandValue        = CommonUtils::convertIntVectorToString(gsmBandPrefs);
-        std::string wcdmaBandValue      = CommonUtils::convertIntVectorToString(wcdmaBandPrefs);
-        std::string lteBandValue        = CommonUtils::convertIntVectorToString(lteBandPrefs);
-        std::string nsaBandValue        = CommonUtils::convertIntVectorToString(nsaBandPrefs);
-        std::string saBandValue         = CommonUtils::convertIntVectorToString(saBandPrefs);
+        std::vector<int> ntnBandPrefs
+            = params.size() > 6 ? readBandPreferenceFromEvent(params[6]) : std::vector<int>{};
+        std::string gsmBandValue   = CommonUtils::convertIntVectorToString(gsmBandPrefs);
+        std::string wcdmaBandValue = CommonUtils::convertIntVectorToString(wcdmaBandPrefs);
+        std::string lteBandValue   = CommonUtils::convertIntVectorToString(lteBandPrefs);
+        std::string nsaBandValue   = CommonUtils::convertIntVectorToString(nsaBandPrefs);
+        std::string saBandValue    = CommonUtils::convertIntVectorToString(saBandPrefs);
+        std::string ntnBandValue   = CommonUtils::convertIntVectorToString(ntnBandPrefs);
         LOG(INFO, __FUNCTION__, "Band data for json file is: gsm bands ", gsmBandValue,
             ", wcdma bands ", wcdmaBandValue, ", lte bands ", lteBandValue, ", nsa bands ",
             nsaBandValue, ", sa bands ", saBandValue);
@@ -1196,9 +1220,11 @@ void ServingManagerServerImpl::handleSystemSelectionPreferenceChanged(std::strin
             stateJsonPath, nsaBandValue, {"IServingSystemManager", "BandPreference", "nsaBands"});
         CommonUtils::writeSystemDataValue<std::string>(
             stateJsonPath, saBandValue, {"IServingSystemManager", "BandPreference", "saBands"});
+        CommonUtils::writeSystemDataValue<std::string>(
+            stateJsonPath, ntnBandValue, {"IServingSystemManager", "BandPreference", "ntnBands"});
 
         triggerSystemSelectionPreferenceEvent(slotId, ratPrefs, domain, gsmBandPrefs,
-            wcdmaBandPrefs, lteBandPrefs, nsaBandPrefs, saBandPrefs);
+            wcdmaBandPrefs, lteBandPrefs, nsaBandPrefs, saBandPrefs, ntnBandPrefs);
     } catch (exception const &ex) {
         LOG(ERROR, __FUNCTION__, "Exception Occured: ", ex.what());
     }

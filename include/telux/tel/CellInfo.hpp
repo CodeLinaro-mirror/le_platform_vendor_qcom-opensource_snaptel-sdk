@@ -59,13 +59,14 @@ namespace tel {
  * Defines all the cell info types.
  */
 enum class CellType {
-    GSM     = 1,
-    CDMA    = 2,
-    LTE     = 3,
-    WCDMA   = 4,
-    TDSCDMA = 5,
-    NR5G    = 6,
-    NB1_NTN = 7,
+    GSM      = 1,
+    CDMA     = 2,
+    LTE      = 3,
+    WCDMA    = 4,
+    TDSCDMA  = 5,
+    NR5G     = 6,
+    NB1_NTN  = 7,
+    NR5G_NTN = 8,
 };
 
 /**
@@ -370,6 +371,65 @@ class Nb1NtnCellIdentity {
 };
 
 /**
+ * Nr5gNtnCellIdentity class provides methods to get the mobile country code, mobile network code,
+ * location area code, cell identity, physical cell identifier, tracking area code and absolute RF
+ * channel number information of the NR-NTN cell.
+ */
+class Nr5gNtnCellIdentity {
+ public:
+    Nr5gNtnCellIdentity(std::string mcc, std::string mnc, uint16_t lac, uint64_t cellId,
+        uint32_t tac, uint16_t pci, uint32_t arfcn);
+    /** Get the Mobile Country Code. Returns an empty string when unavailable. */
+    const std::string getMobileCountryCode();
+    /** Get the Mobile Network Code. Returns an empty string when unavailable. */
+    const std::string getMobileNetworkCode();
+
+    /**
+     * Get the location area code.
+     *
+     * @returns NR5G-NTN location area code.
+     */
+    uint16_t getLac();
+
+    /**
+     * Get the cell identity.
+     *
+     * @returns NR5G-NTN cell identity.
+     */
+    uint64_t getCellId();
+
+    /**
+     * Get the tracking area code.
+     *
+     * @returns NR5G-NTN tracking area code.
+     */
+    uint32_t getTrackingAreaCode();
+
+    /**
+     * Get the physical cell identity.
+     *
+     * @returns NR5G-NTN physical cell identity.
+     */
+    uint16_t getPhysicalCellId();
+
+    /**
+     * Get the absolute RF channel number.
+     *
+     * @returns NR5G-NTN absolute RF channel number.
+     */
+    uint32_t getArfcn();
+
+ private:
+    std::string mcc_;
+    std::string mnc_;
+    uint16_t lac_;
+    uint64_t cellId_;
+    uint32_t tac_;
+    uint16_t pci_;
+    uint32_t arfcn_;
+};
+
+/**
  * CellInfo class provides cell info type and checks whether the current cell is registered
  * or not.
  */
@@ -556,6 +616,33 @@ class Nb1NtnCellInfo : public CellInfo {
  private:
     Nb1NtnCellIdentity id_;
     Nb1NtnSignalStrengthInfo ssInfo_;
+};
+
+/**
+ * Nr5gNtnCellInfo class provides NR-NTN cell information and indicates whether
+ * the current cell is registered.
+ */
+class Nr5gNtnCellInfo : public CellInfo {
+ public:
+    Nr5gNtnCellInfo(int registered, Nr5gNtnCellIdentity id, Nr5gNtnSignalStrengthInfo ssInfo);
+
+    /**
+     * Get NR5G-NTN cell identity information.
+     *
+     * @returns NR5G-NTN cell identity.
+     */
+    Nr5gNtnCellIdentity getCellIdentity();
+
+    /**
+     * Get NR5G-NTN cell signal strength information.
+     *
+     * @returns NR5G-NTN signal strength information.
+     */
+    Nr5gNtnSignalStrengthInfo getSignalStrengthInfo();
+
+ private:
+    Nr5gNtnCellIdentity id_;
+    Nr5gNtnSignalStrengthInfo ssInfo_;
 };
 
 /** @} */ /* end_addtogroup telematics_phone */

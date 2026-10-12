@@ -346,6 +346,8 @@ class INetworkSelectionManager {
      * On platforms with Access control enabled, Caller needs to have
      * TELUX_TEL_NETWORK_SELECTION_READ permission to invoke this API successfully.
      *
+     * @note This API is not supported for the NR NTN network.
+     *
      * @param [in] callback    Callback function to get the response of get
      *                         network selection mode request.
      *
@@ -360,7 +362,7 @@ class INetworkSelectionManager {
      * On platforms with Access control enabled, Caller needs to have
      * TELUX_TEL_NETWORK_SELECTION_OPS permission to invoke this API successfully.
      *
-     * @note This API is not supported for the NTN network.
+     * @note This API is not supported for the NB NTN and NR NTN network.
      *
      * @param [in] selectMode    Selection mode for a network i.e. automatic or manual.
      *                           If selection mode is automatic then MCC and MNC are ignored.
@@ -386,6 +388,8 @@ class INetworkSelectionManager {
      * On platforms with Access control enabled, Caller needs to have
      * TELUX_TEL_NETWORK_SELECTION_READ permission to invoke this API successfully.
      *
+     * @note This API is not supported for the NR NTN network.
+     *
      * @param [in] callback    Callback function to get the response of get preferred
      *                         networks request.
      *
@@ -402,7 +406,7 @@ class INetworkSelectionManager {
      * On platforms with Access control enabled, Caller needs to have
      * TELUX_TEL_NETWORK_SELECTION_OPS permission to invoke this API successfully.
      *
-     * @note This API is not supported for the NTN network.
+     * @note This API is not supported for the NR NTN network.
      *
      * @param [in] preferredNetworksInfo   List of 3GPP preferred networks.
      * @param [in] clearPrevious           If flag is false then new 3GPP preferred
@@ -412,6 +416,8 @@ class INetworkSelectionManager {
      *                                     new 3GPP preferred network list is added.
      * @param [in] callback                Callback function to get the response
      *                                     of set preferred network list request.
+     *
+     * @note This API is not supported for the NB NTN and NR NTN network.
      *
      * @returns Status of setPreferredNetworks i.e. success or suitable error code.
      */
@@ -427,6 +433,7 @@ class INetworkSelectionManager {
      * On platforms with Access control enabled, Caller needs to have
      * TELUX_TEL_NETWORK_SELECTION_OPS permission to invoke this API successfully.
      *
+     * @note This API is not supported for the NR NTN network.
      * @param [in] callback    Callback function to get the response of perform
      *                         network scan request
      *
@@ -448,6 +455,8 @@ class INetworkSelectionManager {
      *
      * @note This API is not supported for the NTN network. To perform network scan on the NTN
      * network, use @ref telux::satcom::INtnManager::enableCellularScan
+     *
+     * @note This API is not supported for the NR NTN network.
      *
      * @param [in] info        Provides network scan type and if the network scan type is user
      *                         preferred RAT, includes RAT(s) information. @ref NetworkScanInfo
@@ -510,6 +519,8 @@ class INetworkSelectionManager {
      * telux::tel::INetworkSelectionManager::performNetworkScan(NetworkScanCallback callback),
      * the deprecated API will receive a callback with telux::common::ErrorCode::ABORTED,
      * indicating that the ongoing operation has been successfully aborted.
+     *
+     * @note This API is not supported for the NR NTN network.
      *
      * On platforms with access control enabled, the caller needs to have the
      * TELUX_TEL_NETWORK_SELECTION_OPS permission to successfully invoke this API.
@@ -644,7 +655,7 @@ class INetworkSelectionListener : public common::IServiceStatusListener {
      * In case of network scan failure and network scan completed this API will not be invoked
      * further.
      *
-     * @note This API is not supported for the NTN network.
+     * @note This API is not supported for the NB NTN and NR NTN network.
      *
      * @param [in] scanStatus      Status of the network scan results @ref
      * telux::tel::NetworkScanStatus

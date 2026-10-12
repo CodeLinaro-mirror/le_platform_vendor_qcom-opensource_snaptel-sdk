@@ -369,6 +369,9 @@ telux::common::Status PhoneManagerStub::requestCellularCapabilityInfo(
                 case RATCapability::NB1_NTN:
                     simRatCap.capabilities.set(static_cast<int>(RATCapability::NB1_NTN));
                     break;
+                case RATCapability::NR5G_NTN:
+                    simRatCap.capabilities.set(static_cast<int>(RATCapability::NR5G_NTN));
+                    break;
                 default:
                     LOG(ERROR, __FUNCTION__, " Invalid radio capability");
                     break;
@@ -419,6 +422,9 @@ telux::common::Status PhoneManagerStub::requestCellularCapabilityInfo(
                     break;
                 case RATCapability::NB1_NTN:
                     deviceRatCap.capabilities.set(static_cast<int>(RATCapability::NB1_NTN));
+                    break;
+                case RATCapability::NR5G_NTN:
+                    deviceRatCap.capabilities.set(static_cast<int>(RATCapability::NR5G_NTN));
                     break;
                 default:
                     LOG(ERROR, " Invalid radio capability");
@@ -636,8 +642,13 @@ void PhoneManagerStub::handleSignalStrengthChanged(::telStub::SignalStrengthChan
             event.mutable_signal_strength()->mutable_nb1_ntn_signal_strength_info()->rsrq(),
             event.mutable_signal_strength()->mutable_nb1_ntn_signal_strength_info()->rssnr(),
             event.mutable_signal_strength()->mutable_nb1_ntn_signal_strength_info()->rssi());
+    std::shared_ptr<Nr5gNtnSignalStrengthInfo> nr5gNtnSignalStrength
+        = std::make_shared<Nr5gNtnSignalStrengthInfo>(
+            event.mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info()->rsrp(),
+            event.mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info()->rsrq(),
+            event.mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info()->rssnr());
     signalStrengthNotify = std::make_shared<SignalStrength>(lteSignalStrength, gsmSignalStrength,
-        wcdmaSignalStrength, nr5gSignalStrength, nb1NtnSignalStrength);
+        wcdmaSignalStrength, nr5gSignalStrength, nb1NtnSignalStrength, nr5gNtnSignalStrength);
     std::vector<std::weak_ptr<IPhoneListener>> applisteners;
     if (listenerMgr_) {
         listenerMgr_->getAvailableListeners(applisteners);
@@ -895,6 +906,20 @@ void PhoneManagerStub::handleCellInfoListChanged(::telStub::CellInfoListEvent ev
                 auto nb1NtnCellInfo
                     = std::make_shared<Nb1NtnCellInfo>(registered, nb1NtnCI, nb1NtnCellSS);
                 cellInfoList.emplace_back(nb1NtnCellInfo);
+                break;
+            }
+            case CellType::NR5G_NTN: {
+                auto *cell     = event.mutable_cell_info_list(i)->mutable_nr5g_ntn_cell_info();
+                auto *identity = cell->mutable_nr5g_ntn_cell_identity();
+                auto *signal   = cell->mutable_nr5g_ntn_signal_strength_info();
+                Nr5gNtnCellIdentity ntnIdentity(identity->mcc(), identity->mnc(),
+                    static_cast<uint16_t>(identity->lac()), identity->cell_id(), identity->tac(),
+                    static_cast<uint16_t>(identity->pci()), identity->arfcn());
+                Nr5gNtnSignalStrengthInfo ntnSignal(
+                    signal->rsrp(), signal->rsrq(), signal->rssnr());
+                auto ntnCellInfo
+                    = std::make_shared<Nr5gNtnCellInfo>(registered, ntnIdentity, ntnSignal);
+                cellInfoList.emplace_back(ntnCellInfo);
                 break;
             }
             case CellType::CDMA:

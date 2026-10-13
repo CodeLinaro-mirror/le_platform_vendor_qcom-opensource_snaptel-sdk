@@ -135,11 +135,8 @@ void AecsCallListener::onCallInfoChange(std::shared_ptr<telux::tel::ICall> call)
 
 bool AecsCallListener::isAecsCallFailReason(telux::tel::CallEndCause endCause, int phoneId) {
     auto &mgr = AecsCallManager::getInstance();
-    /*
-     * TODO: Add below once eCALL Logging Enhancement (SDK Enhancement) is enabled
-     * (endCause != telux::tel::CallEndCause::CLIENT_END)
-     */
     return (mgr.isEmergencyMode(phoneId) && (endCause != telux::tel::CallEndCause::RADIO_OFF)
+        && (endCause != telux::tel::CallEndCause::CLIENT_END)
         && (endCause != telux::tel::CallEndCause::NORMAL)
         && (endCause != telux::tel::CallEndCause::ERROR_UNSPECIFIED));
 }

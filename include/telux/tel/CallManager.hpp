@@ -898,7 +898,7 @@ public:
     * This API enables or disables emergency mode and optionally allows antenna switching for
     * AECS call:
     *   - When emergency mode is enabled on the phone identifier, other subscriptions
-    *     in DSDS//hybrid DSDA mode will be suspended.
+    *     in DSDS/hybrid DSDA mode will be suspended.
     *   - If antenna switching is enabled, the system will automatically select the best
     *     alternative antenna if the active one becomes damaged.
     *
@@ -911,7 +911,7 @@ public:
     *
     * @note Antenna switching cannot be enabled when emergency mode is disabled. i.e., Setting
     *       emergencyModeEnabled = false while antennaSwitchEnabled = true is not supported and
-    *       will return @ref telux::common::ErrorCode::::NO_EFFECT
+    *       will return @ref telux::common::ErrorCode::NO_EFFECT
     * @note This API is platform-dependent. Ensure the platform supports antenna switching
     *       before enabling antenna switching.
     *

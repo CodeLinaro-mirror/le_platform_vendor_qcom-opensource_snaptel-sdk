@@ -115,10 +115,11 @@ grpc::Status FirewallServerImpl::RequestFirewallStatus(ServerContext *context,
         int idx      = 0;
         bool isFound = isConfigAvailable(subsystem, "firewallConfig", data, request, idx);
         if (isFound) {
-            response->set_fw_enable(
-                data.stateRootObj[subsystem]["firewallConfig"][idx]["enable"].asBool());
+            bool fwEnable = data.stateRootObj[subsystem]["firewallConfig"][idx]["enable"].asBool();
+            response->set_fw_enable(fwEnable);
             response->set_allow_packets(
-                data.stateRootObj[subsystem]["firewallConfig"][idx]["allowPackets"].asBool());
+                fwEnable
+                && data.stateRootObj[subsystem]["firewallConfig"][idx]["allowPackets"].asBool());
             LOG(DEBUG, __FUNCTION__, " config found.");
         } else {
             response->set_fw_enable(false);

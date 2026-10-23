@@ -1275,32 +1275,6 @@ class IServingSystemManager {
      * @note A filter takes effect only when the SYSTEM_INFO notification type is enabled through
      * @ref IServingSystemManager::registerListener.
      *
-     * If @ref SystemInfoNotificationFilter::SRV_STATUS,
-     * @ref SystemInfoNotificationFilter::SRV_STATUS_TOGGLE, or both are included in the filter
-     * mask, @ref ServingSystemInfo updates are delivered through
-     * @ref IServingSystemListener::onSystemInfoChanged based on the following rules:
-     *
-     * - @ref SystemInfoNotificationFilter::SRV_STATUS
-     *   - Reports every service status transition within the same RAT, including transitions
-     *     between NO_SERVICE, LIMITED_SERVICE, IN_SERVICE, LIMITED_REGIONAL, and POWER_SAVE.
-     *   - Reports all service status transitions across RATs, including cases where the service
-     *     status remains unchanged but the RAT changes.
-     *
-     * - @ref SystemInfoNotificationFilter::SRV_STATUS_TOGGLE
-     *   - Reports only in-service/out-of-service boundary transitions:
-     *       - NO_SERVICE, LIMITED_SERVICE, LIMITED_REGIONAL, or POWER_SAVE -> IN_SERVICE
-     *       - IN_SERVICE -> NO_SERVICE, LIMITED_SERVICE, LIMITED_REGIONAL, or POWER_SAVE
-     *   - Does not report transitions that do not cross the in-service boundary (for example,
-     *     NO_SERVICE -> LIMITED_SERVICE or NO_SERVICE -> LIMITED_REGIONAL or NO_SERVICE ->
-     *     POWER_SAVE).
-     *
-     * - When both filters are enabled, notifications are generated for all service status changes
-     *   covered by either filter, including status transitions within the same RAT, and
-     *   RAT changes.
-     *
-     * A filter is applied only when the SYSTEM_INFO notification type has been enabled through
-     * @ref IServingSystemManager::registerListener.
-     *
      * On platforms with access control enabled, the caller must have
      * TELUX_TEL_SRV_SYSTEM_CONFIG permission to invoke this API successfully.
      *

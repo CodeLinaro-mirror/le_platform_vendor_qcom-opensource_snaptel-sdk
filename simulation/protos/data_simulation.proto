@@ -1299,6 +1299,7 @@ message NetworkRat {
         LTE = 5;
         TDSCDMA = 6;
         NR5G = 7;
+        NR5G_NTN = 8;
     }
     Rat network_rat = 1;
 }
@@ -1317,6 +1318,8 @@ message NrIconType {
         NONE = 0;
         BASIC = 1;
         UWB = 2;
+        PLUS_PLUS = 3;
+        NTN = 4;
     }
     Type nr_icon_type  = 1;
 }

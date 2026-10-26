@@ -106,6 +106,7 @@ enum class NetworkRat {
     LTE, /**< LTE       */
     TDSCDMA, /**< TDSCDMA   */
     NR5G, /**< NR5G      */
+    NR5G_NTN, /**< NR5G Non-Terrestrial Network */
 };
 
 /**
@@ -124,6 +125,7 @@ enum class NrIconType {
     BASIC, /**< 5G basic         */
     UWB, /**< 5G ultrawide band */
     PLUS_PLUS, /**< 5G++ UI icon */
+    NTN, /**< 5G Non-Terrestrial Network */
 };
 
 /**

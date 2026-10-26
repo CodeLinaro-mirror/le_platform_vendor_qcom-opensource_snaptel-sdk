@@ -505,6 +505,12 @@ std::string RefAppUtils::serviceRatToString(telux::data::NetworkRat rat) {
         case telux::data::NetworkRat::TDSCDMA:
             returnStingValue = "TDSCDMA";
             break;
+        case telux::data::NetworkRat::NR5G:
+            returnStingValue = "NR5G";
+            break;
+        case telux::data::NetworkRat::NR5G_NTN:
+            returnStingValue = "NR5G NTN";
+            break;
         default:
             break;
     }

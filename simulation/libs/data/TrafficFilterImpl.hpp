@@ -46,6 +46,12 @@ class TrafficFilterImpl : public ITrafficFilter {
     uint32_t getDscpMark() override;
     void setDscpMark(uint32_t dscpMark);
 
+    void getProfileId(uint8_t &profileId, SlotId &slotId) override;
+    void setProfileId(uint8_t profileId, SlotId slotId);
+
+    IpFamilyType getIpFamilyType() override;
+    void setIpFamilyType(IpFamilyType ipFamilyType);
+
     DataPath getDataPath() override;
     void setDataPath(DataPath dataPath);
 
@@ -87,6 +93,9 @@ class TrafficFilterImpl : public ITrafficFilter {
     int8_t pcp_                            = 0;
     uint32_t dscp_                         = 0;
     uint32_t dscpMark_                     = 0;
+    uint8_t profileId_                     = 0;
+    SlotId profileSlotId_                  = INVALID_SLOT_ID;
+    IpFamilyType ipFamilyType_             = IpFamilyType::UNKNOWN;
     TrafficFilterValidFields validityMask_ = 0;
     DataPath dataPath_                     = DataPath::TETHERED_TO_WAN_HW;
 };

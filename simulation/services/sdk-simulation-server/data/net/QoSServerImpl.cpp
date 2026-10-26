@@ -139,6 +139,10 @@ bool QoSServerImpl::validateModemPrioritizationFilter(
     }
 #endif
 
+    if (trafficFilter.validity_mask() & dataStub::TF_PROFILE_ID_VALID) {
+        return trafficFilter.direction() == dataStub::Direction::UPLINK;
+    }
+
     // 1. Check for Source IP
     bool hasSourceIp = (trafficFilter.validity_mask() & dataStub::TF_SOURCE_IPV4_ADDRESS_VALID)
                        || (trafficFilter.validity_mask() & dataStub::TF_SOURCE_IPV6_ADDRESS_VALID);
@@ -179,10 +183,71 @@ bool QoSServerImpl::validateModemPrioritizationFilter(
 bool QoSServerImpl::validateQoSFilterRequest(const dataStub::AddQoSFilterRequest *request,
     const telux::common::JsonData &jsonData, dataStub::QoSFilterErrorCode &errorCode) {
 
+    errorCode = dataStub::QoSFilterErrorCode::QOS_SUCCESS;
+
     // Initial check for direction
     if (request->traffic_filter().direction() == ::dataStub::Direction::DIRECTION_UNSPECIFIED) {
         errorCode = dataStub::QOS_MISSING_DIRECTION;
         return false;
+    }
+
+    const dataStub::ITrafficFilter &trafficFilter = request->traffic_filter();
+    const uint32_t validityMask                   = trafficFilter.validity_mask();
+    const bool profileIdValid                     = validityMask & dataStub::TF_PROFILE_ID_VALID;
+    const bool ipFamilyValid                      = validityMask & dataStub::TF_IP_FAMILY_VALID;
+
+    // Validate profile-scoped fields before looking up the traffic class. This
+    // guarantees that malformed profile requests always return the dedicated
+    // detail code, even when the requested traffic class is also missing.
+    const bool invalidDscp
+        = ((validityMask & dataStub::TF_DSCP_VALID) && trafficFilter.dscp() > 63)
+          || ((validityMask & dataStub::TF_DSCP_MARK_VALID) && trafficFilter.dscp_mark() > 63);
+    if (invalidDscp) {
+        return false;
+    }
+    if (ipFamilyValid && !profileIdValid) {
+        return false;
+    }
+    if (profileIdValid) {
+        const uint32_t sourceAddressMask = dataStub::TF_SOURCE_IPV4_ADDRESS_VALID
+                                           | dataStub::TF_SOURCE_IPV6_ADDRESS_VALID
+                                           | dataStub::TF_SOURCE_VLAN_LIST_VALID;
+        const uint32_t destinationAddressMask = dataStub::TF_DESTINATION_IPV4_ADDRESS_VALID
+                                                | dataStub::TF_DESTINATION_IPV6_ADDRESS_VALID
+                                                | dataStub::TF_DESTINATION_VLAN_LIST_VALID;
+        const uint32_t destinationPortMask = dataStub::TF_DESTINATION_PORT_VALID
+                                             | dataStub::TF_DESTINATION_PORT_RANGE_VALID
+                                             | dataStub::TF_DESTINATION_PORT_CONFIG_VALID;
+        if (validityMask & sourceAddressMask) {
+            return false;
+        }
+        if (trafficFilter.direction() != dataStub::Direction::UPLINK
+            || !(validityMask & dataStub::TF_IP_FAMILY_VALID)
+            || (trafficFilter.ip_family_type()
+                    != static_cast<uint32_t>(telux::data::IpFamilyType::IPV4)
+                && trafficFilter.ip_family_type()
+                       != static_cast<uint32_t>(telux::data::IpFamilyType::IPV6))) {
+            return false;
+        }
+
+        const bool hasDscp               = validityMask & dataStub::TF_DSCP_VALID;
+        const bool hasDestinationAddress = validityMask & destinationAddressMask;
+        const bool hasSourcePort
+            = validityMask
+              & (dataStub::TF_SOURCE_PORT_VALID | dataStub::TF_SOURCE_PORT_RANGE_VALID
+                  | dataStub::TF_SOURCE_PORT_CONFIG_VALID);
+        const bool hasDestinationPort = validityMask & destinationPortMask;
+        const bool hasProtocol        = validityMask & dataStub::TF_IP_PROTOCOL_VALID;
+        // A profile filter needs a destination address, a DSCP match, or a
+        // source/destination port paired with a protocol.
+        const bool validShape = hasDestinationAddress || hasDscp
+                                || ((hasSourcePort || hasDestinationPort) && hasProtocol);
+        if (trafficFilter.profile_id() < 0 || trafficFilter.profile_id() > 255
+            || (trafficFilter.profile_slot_id() != DEFAULT_SLOT_ID
+                && trafficFilter.profile_slot_id() != SLOT_ID_2)
+            || !validShape) {
+            return false;
+        }
     }
 
     // Ensure trafficClasses array exists in the state JSON (for matching traffic
@@ -795,6 +860,19 @@ Json::Value QoSServerImpl::convertITrafficFilterToJson(
     if (protoFilter.validity_mask() & dataStub::TF_DATA_PATH_VALID) {
         jsonFilter["dataPath"] = static_cast<uint32_t>(protoFilter.data_path());
     }
+    if (protoFilter.validity_mask() & dataStub::TF_DSCP_VALID) {
+        jsonFilter["dscp"] = protoFilter.dscp();
+    }
+    if (protoFilter.validity_mask() & dataStub::TF_DSCP_MARK_VALID) {
+        jsonFilter["dscpMark"] = protoFilter.dscp_mark();
+    }
+    if (protoFilter.validity_mask() & dataStub::TF_PROFILE_ID_VALID) {
+        jsonFilter["profileId"]     = protoFilter.profile_id();
+        jsonFilter["profileSlotId"] = protoFilter.profile_slot_id();
+    }
+    if (protoFilter.validity_mask() & dataStub::TF_IP_FAMILY_VALID) {
+        jsonFilter["ipFamilyType"] = protoFilter.ip_family_type();
+    }
 
     // Source Fields
     if (protoFilter.validity_mask() & dataStub::TF_SOURCE_IPV4_ADDRESS_VALID) {
@@ -882,6 +960,20 @@ void QoSServerImpl::convertJsonToITrafficFilter(
     if ((validityMask & dataStub::TF_DATA_PATH_VALID) && jsonFilter.isMember("dataPath")) {
         protoFilter->set_data_path(
             static_cast<dataStub::DataPath>(jsonFilter["dataPath"].asUInt()));
+    }
+    if ((validityMask & dataStub::TF_DSCP_VALID) && jsonFilter.isMember("dscp")) {
+        protoFilter->set_dscp(jsonFilter["dscp"].asUInt());
+    }
+    if ((validityMask & dataStub::TF_DSCP_MARK_VALID) && jsonFilter.isMember("dscpMark")) {
+        protoFilter->set_dscp_mark(jsonFilter["dscpMark"].asUInt());
+    }
+    if ((validityMask & dataStub::TF_PROFILE_ID_VALID) && jsonFilter.isMember("profileId")
+        && jsonFilter.isMember("profileSlotId")) {
+        protoFilter->set_profile_id(jsonFilter["profileId"].asInt());
+        protoFilter->set_profile_slot_id(jsonFilter["profileSlotId"].asInt());
+    }
+    if ((validityMask & dataStub::TF_IP_FAMILY_VALID) && jsonFilter.isMember("ipFamilyType")) {
+        protoFilter->set_ip_family_type(jsonFilter["ipFamilyType"].asUInt());
     }
 
     // Source Fields

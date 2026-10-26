@@ -10,6 +10,7 @@
 #include "QoSManagerStub.hpp"
 #include "common/CommonUtils.hpp"
 #include "common/Logger.hpp"
+#include "data/DataHelper.hpp"
 #include "data/TrafficFilterImpl.hpp"
 #include <arpa/inet.h>
 #include <bitset>
@@ -109,7 +110,7 @@ QoSFilterErrorCode QoSManagerStub::sdkToProtoTrafficFilter(
         std::shared_ptr<TrafficFilterImpl> trafficFilterImpl
             = std::static_pointer_cast<TrafficFilterImpl>(sdkFilter);
         TrafficFilterValidFields validityMask = trafficFilterImpl->getTrafficFilterValidFields();
-        protoFilter.set_validity_mask(validityMask);
+        TrafficFilterValidFields protoValidityMask = validityMask;
 
         if (validityMask & TrafficFilterValidField::TF_DIRECTION_VALID) {
             protoFilter.set_direction(
@@ -117,6 +118,31 @@ QoSFilterErrorCode QoSManagerStub::sdkToProtoTrafficFilter(
         } else {
             return QoSFilterErrorCode::MISSING_DIRECTION;
         }
+
+        const bool profileIdValid = validityMask & TrafficFilterValidField::TF_PROFILE_ID_VALID;
+        if (profileIdValid) {
+            // The protobuf preserves the Profile-ID and slot values without
+            // narrowing. Let the simulation server validate their ranges so
+            // failures use the common INVALID_ARGUMENTS path.
+            if (validityMask & TrafficFilterValidField::TF_IP_FAMILY_VALID) {
+                protoFilter.set_ip_family_type(
+                    static_cast<uint32_t>(trafficFilterImpl->getIpFamilyType()));
+            } else if (validityMask & TrafficFilterValidField::TF_DESTINATION_IPV4_ADDRESS_VALID) {
+                protoValidityMask |= TrafficFilterValidField::TF_IP_FAMILY_VALID;
+                protoFilter.set_ip_family_type(static_cast<uint32_t>(IpFamilyType::IPV4));
+            } else if (validityMask & TrafficFilterValidField::TF_DESTINATION_IPV6_ADDRESS_VALID) {
+                protoValidityMask |= TrafficFilterValidField::TF_IP_FAMILY_VALID;
+                protoFilter.set_ip_family_type(static_cast<uint32_t>(IpFamilyType::IPV6));
+            }
+        } else {
+            // QcmClient consumes IP family only for profile-scoped filters. Keep
+            // the same behavior in the simulation transport and do not forward
+            // this auxiliary field for other filter types.
+            protoValidityMask &= ~static_cast<TrafficFilterValidFields>(
+                TrafficFilterValidField::TF_IP_FAMILY_VALID);
+        }
+
+        protoFilter.set_validity_mask(protoValidityMask);
 
         const TrafficFilterValidFields sourceInfoMask
             = TrafficFilterValidField::TF_SOURCE_IPV4_ADDRESS_VALID
@@ -138,14 +164,12 @@ QoSFilterErrorCode QoSManagerStub::sdkToProtoTrafficFilter(
             return QoSFilterErrorCode::INVALID_MULTIPLE_DESTINATION_INFO;
         }
 
-        if (validityMask
-            & (TrafficFilterValidField::TF_SOURCE_IPV4_ADDRESS_VALID
-                | TrafficFilterValidField::TF_SOURCE_IPV6_ADDRESS_VALID
-                | TrafficFilterValidField::TF_SOURCE_VLAN_LIST_VALID))
-            if (validityMask & TrafficFilterValidField::TF_IP_PROTOCOL_VALID) {
-                protoFilter.set_ip_protocol(
-                    static_cast<uint32_t>(trafficFilterImpl->getIPProtocol()));
+        if (validityMask & TrafficFilterValidField::TF_IP_PROTOCOL_VALID) {
+            if (!DataHelper::isValidProtocol(trafficFilterImpl->getIPProtocol())) {
+                throw std::runtime_error(" Invalid IP protocol.");
             }
+            protoFilter.set_ip_protocol(static_cast<uint32_t>(trafficFilterImpl->getIPProtocol()));
+        }
         if (validityMask & TrafficFilterValidField::TF_PCP_VALID) {
             int8_t pcpValue = trafficFilterImpl->getPCP();
             if (pcpValue < 1 || pcpValue > 7) {
@@ -157,7 +181,19 @@ QoSFilterErrorCode QoSManagerStub::sdkToProtoTrafficFilter(
             protoFilter.set_data_path(
                 static_cast<dataStub::DataPath>(trafficFilterImpl->getDataPath()));
         }
-
+        if (validityMask & TrafficFilterValidField::TF_DSCP_VALID) {
+            protoFilter.set_dscp(trafficFilterImpl->getDscp());
+        }
+        if (validityMask & TrafficFilterValidField::TF_DSCP_MARK_VALID) {
+            protoFilter.set_dscp_mark(trafficFilterImpl->getDscpMark());
+        }
+        if (validityMask & TrafficFilterValidField::TF_PROFILE_ID_VALID) {
+            uint8_t profileId = 0;
+            SlotId slotId     = INVALID_SLOT_ID;
+            trafficFilterImpl->getProfileId(profileId, slotId);
+            protoFilter.set_profile_id(profileId);
+            protoFilter.set_profile_slot_id(slotId);
+        }
         // Source Fields
         if (validityMask & TrafficFilterValidField::TF_SOURCE_IPV4_ADDRESS_VALID) {
             std::string ipv4Addr = trafficFilterImpl->getIPv4Address(FieldType::SOURCE);
@@ -252,6 +288,19 @@ std::shared_ptr<ITrafficFilter> QoSManagerStub::protoToSdkTrafficFilter(
     }
     if (validityMask & TrafficFilterValidField::TF_PCP_VALID) {
         builder.setPCP(static_cast<int8_t>(protoFilter.pcp()));
+    }
+    if (validityMask & TrafficFilterValidField::TF_DSCP_VALID) {
+        builder.setDscp(protoFilter.dscp());
+    }
+    if (validityMask & TrafficFilterValidField::TF_DSCP_MARK_VALID) {
+        builder.setDscpMark(protoFilter.dscp_mark());
+    }
+    if (validityMask & TrafficFilterValidField::TF_PROFILE_ID_VALID) {
+        builder.setProfileId(static_cast<uint8_t>(protoFilter.profile_id()),
+            static_cast<SlotId>(protoFilter.profile_slot_id()));
+    }
+    if (validityMask & TrafficFilterValidField::TF_IP_FAMILY_VALID) {
+        builder.setIpFamilyType(static_cast<IpFamilyType>(protoFilter.ip_family_type()));
     }
     if (validityMask & TrafficFilterValidField::TF_DATA_PATH_VALID) {
         builder.setDataPath(static_cast<DataPath>(protoFilter.data_path()));
@@ -442,6 +491,10 @@ void QoSManagerStub::onServiceStatusChange(ServiceStatus status) {
 telux::common::ErrorCode QoSManagerStub::addQoSFilter(QoSFilterConfig qosFilterConfig,
     QoSFilterHandle &filterHandle, QoSFilterErrorCode &qosFilterErrorCode) {
     LOG(DEBUG, __FUNCTION__);
+
+    // Match QcmClient, which initializes the detailed error before attempting
+    // to encode the request.
+    qosFilterErrorCode = QoSFilterErrorCode::SUCCESS;
 
     // Check if stub is initialized
     if (!stub_) {

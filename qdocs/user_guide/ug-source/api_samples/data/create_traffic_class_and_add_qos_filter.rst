@@ -14,6 +14,7 @@ Example use cases as per different data paths in system:
 3. IPv4-based downlink traffic, tethered to the WAN hardware accelerated path
 4. IPv4-based uplink traffic, tethered to the WAN hardware accelerated path
 5. IPv4-based uplink traffic, from apps to the WAN path
+6. Profile-ID-scoped uplink traffic, applied when the matching data call starts
 
 1. VLAN-based downlink traffic, tethered to apps software path (ETH <=> Apps):
 
@@ -663,4 +664,46 @@ Example use cases as per different data paths in system:
         std::cout << " Add QoS filter is failed. ErrorCode: " << static_cast<int>(errorCode)
                     << " "  << static_cast<int>(qosFilterErrorCode) << std::endl;
         return 0;
+    }
+
+6. Profile-ID-scoped uplink traffic, applied when the matching data call starts:
+
+- Profile-ID filters are supported for UPLINK direction only.
+- Profile-ID can be used to identify data flows for uplink traffic in place of source IP or
+  source VLAN fields. Other traffic-filter fields may also be specified, including DSCP,
+  source/destination ports or ranges, and a destination address.
+- Setting the IP protocol is recommended when source or destination ports or ranges are specified.
+- The filter can be added before its matching data call is up and applied when that call starts.
+- For filter creation, use IPv4 or IPv6; IPv4v6 is not supported. If the IP family is omitted,
+  it can be derived from a destination IPv4/IPv6 address. On readback, the getter returns the
+  family reported for the filter, including IPv4v6.
+- Use ``DEFAULT_SLOT_ID`` on a single-SIM device; choose another slot only when multi-SIM is
+  supported.
+
+.. code-block::
+
+    uint8_t profileId                = 1;
+    SlotId slotId                    = DEFAULT_SLOT_ID;
+    uint16_t destinationPort         = 8080;
+    uint32_t dscp                    = 46;  // EF
+    telux::data::IpProtocol protocol = 6;  // TCP, per IANA
+
+    telux::data::TrafficFilterBuilder tfBuilder;
+    tfBuilder.setDirection(telux::data::Direction::UPLINK)
+        .setProfileId(profileId, slotId)
+        .setIpFamilyType(telux::data::IpFamilyType::IPV4)
+        .setDscp(dscp)
+        .setPort(destinationPort, telux::data::FieldType::DESTINATION)
+        .setIPProtocol(protocol);
+
+    telux::data::net::QoSFilterConfig qosFilterConfig = {};
+    qosFilterConfig.trafficClass                      = trafficClass;
+    qosFilterConfig.trafficFilter                     = tfBuilder.build();
+
+    uint32_t policyHandle;
+    telux::data::net::QoSFilterErrorCode qosFilterErrorCode;
+    telux::common::ErrorCode errorCode
+        = dataQoSManager_->addQoSFilter(qosFilterConfig, policyHandle, qosFilterErrorCode);
+    if (errorCode == telux::common::ErrorCode::SUCCESS) {
+        std::cout << "Profile-ID QoS filter added. Handle = " << policyHandle << std::endl;
     }

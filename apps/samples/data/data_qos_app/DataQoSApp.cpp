@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <sstream>
 #include <csignal>
+#include <limits>
 #include <string.h>
 #include <stdio.h>
 #include <getopt.h>
@@ -25,6 +26,7 @@
  * 3. IPv4-based downlink traffic, tethered to the WAN hardware accelerated path
  * 4. IPv4-based uplink traffic, tethered to the WAN hardware accelerated path
  * 5. IPv4-based uplink traffic, from apps to the WAN path
+ * 6. Profile-ID-based uplink traffic
  *
  *
  * For usage, use qos_sample_app -h
@@ -738,6 +740,82 @@ bool DataQoSApp::createTCAndAddQoSFilterForULAppsToWanPath() {
     return true;
 }
 
+// Create a traffic class and add a Profile-ID QoS filter for uplink traffic.
+bool DataQoSApp::createTCAndAddQoSFilterForULProfileId() {
+    std::cout << "\n\n6. Profile-ID-based uplink traffic\n"
+                 "       Steps:\n"
+                 "       - Get the default profile and SIM slot\n"
+                 "       - Create traffic class\n"
+                 "             TC ID = 4\n"
+                 "             Data path = TETHERED_TO_WAN_HW\n"
+                 "             Direction = UPLINK\n"
+                 "       - Add Profile-ID-based QoS filter\n"
+                 "             IP family = IPv4\n"
+                 "             Destination port = 8080\n"
+                 "             Protocol = TCP (6 as per IANA)\n"
+                 "             DSCP = 46 (EF)\n"
+                 "       - The filter can be configured before the matching data call starts\n";
+    std::cout << "\n\nPress ENTER to execute use case 6 \n\n";
+    std::cin.ignore();
+
+    if (!loadDefaultProfile()) {
+        std::cout << " Failed to load default profile" << std::endl;
+        return false;
+    }
+    if (profileId_ < 0 || profileId_ > std::numeric_limits<uint8_t>::max()) {
+        std::cout << " Profile ID is outside the range supported by the Profile-ID QoS API"
+                  << std::endl;
+        return false;
+    }
+
+    if (!createUplinkTrafficClass(4, telux::data::net::DataPath::TETHERED_TO_WAN_HW)) {
+        return false;
+    }
+
+    const uint16_t destinationPort         = 8080;
+    const uint32_t dscp                    = 46;  // EF
+    const telux::data::IpProtocol protocol = 6;  // TCP, per IANA
+
+    telux::data::TrafficFilterBuilder tfBuilder;
+    tfBuilder.setDirection(telux::data::Direction::UPLINK)
+        .setDataPath(telux::data::net::DataPath::TETHERED_TO_WAN_HW)
+        .setProfileId(static_cast<uint8_t>(profileId_), slotId_)
+        .setIpFamilyType(telux::data::IpFamilyType::IPV4)
+        .setDscp(dscp)
+        .setPort(destinationPort, telux::data::FieldType::DESTINATION)
+        .setIPProtocol(protocol);
+
+    telux::data::net::QoSFilterConfig qosFilterConfig = {0};
+    qosFilterConfig.trafficClass                      = 4;
+    qosFilterConfig.trafficFilter                     = tfBuilder.build();
+
+    uint32_t policyHandle;
+    telux::data::net::QoSFilterErrorCode qosFilterErrorCode;
+    telux::common::ErrorCode errorCode
+        = dataQoSManager_->addQoSFilter(qosFilterConfig, policyHandle, qosFilterErrorCode);
+    if (errorCode != telux::common::ErrorCode::SUCCESS) {
+        std::cout << " Add QoS filter is failed. ErrorCode: " << static_cast<int>(errorCode) << " "
+                  << static_cast<int>(qosFilterErrorCode) << std::endl;
+        return false;
+    }
+
+    std::cout << " Add QoS filter is successful. Handle of the QoS filter = " << policyHandle
+              << std::endl;
+    qosFilterHandles_.push_back(policyHandle);
+
+    std::shared_ptr<telux::data::net::IQoSFilter> qosFilterInfo;
+    errorCode = dataQoSManager_->getQosFilter(policyHandle, qosFilterInfo);
+    if (errorCode != telux::common::ErrorCode::SUCCESS) {
+        std::cout << " Get QoS filter has failed. ErrorCode: " << static_cast<int>(errorCode)
+                  << std::endl;
+        return false;
+    }
+
+    std::cout << " Request QoS filter is successful." << std::endl;
+    std::cout << qosFilterInfo->toString() << std::endl;
+    return true;
+}
+
 void DataQoSApp::printUseCases() {
 
     std::cout << "\n\n1. VLAN-based downlink traffic, tethered to apps software path:\n"
@@ -828,6 +906,20 @@ void DataQoSApp::printUseCases() {
                  "             Source IP = <Public IP> from IDataCall object\n"
                  "             Destination port = 8080\n"
                  "             Protocol = UDP (17 as per IANA)\n";
+
+    std::cout << "\n\n6. Profile-ID-based uplink traffic\n"
+                 "    Steps:\n"
+                 "       - Get the default profile and SIM slot\n"
+                 "       - Create traffic class\n"
+                 "             TC ID = 4\n"
+                 "             Data path = TETHERED_TO_WAN_HW\n"
+                 "             Direction = UPLINK\n"
+                 "       - Add Profile-ID-based QoS filter\n"
+                 "             IP family = IPv4\n"
+                 "             Destination port = 8080\n"
+                 "             Protocol = TCP (6 as per IANA)\n"
+                 "             DSCP = 46 (EF)\n"
+                 "       - The filter can be configured before the matching data call starts\n";
 }
 
 void DataQoSApp::runUseCase(int useCase) {
@@ -875,6 +967,14 @@ void DataQoSApp::runUseCase(int useCase) {
                 std::cout << "\n\nerror in 5. IPv4-based uplink traffic, QoS filter \n\n";
             }
             break;
+        case 6:
+            // 6. Profile-ID-based uplink traffic
+            if (createTCAndAddQoSFilterForULProfileId()) {
+                std::cout << "\nSuccessful 6. Profile-ID-based uplink traffic, QoS filter \n\n";
+            } else {
+                std::cout << "\nerror in 6. Profile-ID-based uplink traffic, QoS filter \n\n";
+            }
+            break;
         default:
             if (createTCAndAddQoSFilterForDLTetheredToAppsSWPath()) {
                 std::cout << "\n\nSuccessful 1. VLAN-based downlink traffic, QoS filter \n\n";
@@ -900,6 +1000,11 @@ void DataQoSApp::runUseCase(int useCase) {
                 std::cout << "\nSuccessful in 5. IPv4-based uplink traffic, QoS filter \n\n";
             } else {
                 std::cout << "\n\nerror in 5. IPv4-based uplink traffic, QoS filter \n\n";
+            }
+            if (createTCAndAddQoSFilterForULProfileId()) {
+                std::cout << "\nSuccessful 6. Profile-ID-based uplink traffic, QoS filter \n\n";
+            } else {
+                std::cout << "\nerror in 6. Profile-ID-based uplink traffic, QoS filter \n\n";
             }
     }
 }
@@ -1116,21 +1221,24 @@ void DataQoSApp::consoleInit() {
         = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("7",
             "Use case 5 Create_TC_And_Add_QoS_Filter_For_UL_Apps_To_Wan_Path", {},
             std::bind(&DataQoSApp::createTCAndAddQoSFilterForULAppsToWanPath, this)));
-
     std::shared_ptr<ConsoleAppCommand> cleanupCmd = std::make_shared<ConsoleAppCommand>(
         ConsoleAppCommand("8", "Clean_all_traffic_class_and_qos_filters", {},
             std::bind(&DataQoSApp::cleanup, this, SIGINT)));
-
     std::shared_ptr<ConsoleAppCommand> showAllConfigsCmd
         = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand(
             "9", "show_all_configs", {}, std::bind(&DataQoSApp::showAllConfigs, this)));
+    std::shared_ptr<ConsoleAppCommand> createTCAndAddQoSFilterForULProfileId
+        = std::make_shared<ConsoleAppCommand>(
+            ConsoleAppCommand("10", "Use case 6 Create_TC_And_Add_QoS_Filter_For_UL_Profile_ID", {},
+                std::bind(&DataQoSApp::createTCAndAddQoSFilterForULProfileId, this)));
 
     std::vector<std::shared_ptr<ConsoleAppCommand>> commandsListPowerMenu
         = {configureVLANs, clearVlanConfigs, createTCAndAddQoSFilterForDLTetheredToAppsSWPath,
             createTCAndAddQoSFilterForULTetheredToAppsSWPath,
             createTCAndAddQoSFilterForDLTetheredToWanHWAccPath,
             createTCAndAddQoSFilterForULTetheredToWanHWAccPath,
-            createTCAndAddQoSFilterForULAppsToWanPath, cleanupCmd, showAllConfigsCmd};
+            createTCAndAddQoSFilterForULAppsToWanPath, cleanupCmd, showAllConfigsCmd,
+            createTCAndAddQoSFilterForULProfileId};
     ConsoleApp::addCommands(commandsListPowerMenu);
     ConsoleApp::displayMenu();
 }

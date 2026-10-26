@@ -49,6 +49,8 @@ enum TrafficFilterValidField {
     TF_DESTINATION_PORT_CONFIG_VALID  = (1 << 15),
     TF_DSCP_VALID                     = (1 << 16),
     TF_DSCP_MARK_VALID                = (1 << 17),
+    TF_PROFILE_ID_VALID               = (1 << 18),
+    TF_IP_FAMILY_VALID                = (1 << 19),
 };
 
 /**
@@ -285,6 +287,40 @@ class ITrafficFilter {
     virtual uint32_t getDscpMark() = 0;
 
     /**
+     * @brief Returns the Profile ID and SIM slot associated with a profile-scoped
+     * QoS filter.
+     *
+     * This field is valid only when
+     * @ref TrafficFilterValidField::TF_PROFILE_ID_VALID is set.
+     *
+     * The Profile ID can be used to identify uplink data flows instead of using
+     * the source IP or source VLAN fields. When using a Profile ID filter:
+     * - Specify either IPv4 or IPv6 as the IP family. IPv4v6 is not supported.
+     * - If the IP family is not specified, it is derived from the destination
+     *   IPv4/IPv6 address, when available.
+     * - Specifying the IP protocol is recommended.
+     *
+     * @param [out] profileId Profile-ID.
+     * @param [out] slotId SIM slot associated with the profile.
+     *
+     * @note Eval: This is a new API and is being evaluated. It is subject to
+     * change and could break backwards compatibility.
+     */
+    virtual void getProfileId(uint8_t &profileId, SlotId &slotId) = 0;
+
+    /**
+     * @brief Returns the configured IP family associated with this traffic filter.
+     *
+     * @return IP family, valid when @ref TrafficFilterValidField::TF_IP_FAMILY_VALID is set.
+     * For Profile-ID filters, IPv4 or IPv6 is supported when creating a filter;
+     * IPv4v6 is not supported.
+     *
+     * @note Eval: This is a new API and is being evaluated. It is subject to
+     * change and could break backwards compatibility.
+     */
+    virtual IpFamilyType getIpFamilyType() = 0;
+
+    /**
      * Destructor for ITrafficFilter
      */
     virtual ~ITrafficFilter() {
@@ -470,6 +506,39 @@ class TrafficFilterBuilder {
      * change and could break backwards compatibility.
      */
     TrafficFilterBuilder &setDscpMark(uint32_t dscpMark);
+
+    /**
+     * @brief Sets the Profile-ID and SIM slot for a profile-scoped QoS filter.
+     *
+     * The Profile ID can be used to identify uplink data flows instead of using
+     * the source IP or source VLAN fields. When using a Profile ID filter:
+     * - Specify either IPv4 or IPv6 as the IP family. IPv4v6 is not supported.
+     * - If the IP family is not specified, it is derived from the destination
+     *   IPv4/IPv6 address, when available.
+     * - Specifying the IP protocol is recommended.
+     *
+     * @param [in] profileId Profile-ID.
+     * @param [in] slotId SIM slot associated with the profile.
+     * @return Reference to this builder for method chaining.
+     *
+     * @note Eval: This is a new API and is being evaluated. It is subject to
+     * change and could break backwards compatibility.
+     */
+    TrafficFilterBuilder &setProfileId(uint8_t profileId, SlotId slotId) &;
+
+    /**
+     * @brief Sets the IP family associated with this traffic filter.
+     *
+     * For Profile-ID filters, IPv4 or IPv6 is supported when creating a filter;
+     * IPv4v6 is not supported.
+     *
+     * @param [in] ipFamilyType IP family associated with the traffic filter.
+     * @return Reference to this builder for method chaining.
+     *
+     * @note Eval: This is a new API and is being evaluated. It is subject to
+     * change and could break backwards compatibility.
+     */
+    TrafficFilterBuilder &setIpFamilyType(IpFamilyType ipFamilyType) &;
 
  private:
     std::shared_ptr<ITrafficFilter> trafficFilter_;

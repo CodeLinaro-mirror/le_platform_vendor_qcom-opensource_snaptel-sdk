@@ -24,6 +24,8 @@ class IServingSystemListener;
 
 /**
  * Defines RF Bands.
+ *
+ * @note Support for specific RF bands depends on the platform.
  */
 enum class RFBand {
     INVALID                   = -1,
@@ -211,6 +213,8 @@ enum class RFBand {
 
 /**
  * Defines RF Bandwidth Information.
+ *
+ * @note Support for specific RF bandwidth depends on the platform.
  */
 
 enum class RFBandWidth {
@@ -244,6 +248,8 @@ enum class RFBandWidth {
 
 /**
  * Defines GSM RF Bands.
+ *
+ * @note Support for specific GSM RF bands depends on the platform.
  */
 enum class GsmRFBand {
     GSM_INVALID      = -1, /**<  Invalid GSM band */
@@ -260,6 +266,8 @@ enum class GsmRFBand {
 
 /**
  * Defines WCDMA RF Bands.
+ *
+ * @note Support for specific WCDMA RF bands depends on the platform.
  */
 enum class WcdmaRFBand {
     WCDMA_INVALID    = -1, /**<  Invalid WCDMA band */
@@ -278,6 +286,8 @@ enum class WcdmaRFBand {
 
 /**
  * Defines LTE RF Bands.
+ *
+ * @note Support for specific LTE RF bands depends on the platform.
  */
 enum class LteRFBand {
     E_UTRA_BAND_INVALID = -1, /**<  Invalid LTE band */
@@ -347,6 +357,8 @@ enum class LteRFBand {
 
 /**
  * Defines NR RF Bands, which are available for both SA and NSA modes.
+ *
+ * @note Support for specific NR RF bands depends on the platform.
  */
 enum class NrRFBand {
     NR5G_BAND_INVALID = -1, /**<  Invalid NR5G band */

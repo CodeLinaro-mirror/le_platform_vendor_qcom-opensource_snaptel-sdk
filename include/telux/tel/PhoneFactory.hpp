@@ -223,7 +223,7 @@ class PhoneFactory {
         = 0;
 
     /**
-     * Get Multi SIM Manager instance to handle operations like high capabilty
+     * Get Multi SIM Manager instance to handle operations like high capability
      * switch.
      * @param [in] callback  Optional callback pointer to get response of MultiSimManager
      *                       initialization.
@@ -239,7 +239,7 @@ class PhoneFactory {
 
     /**
      * Get CellBroadcast Manager instance for Slot ID. CellBroadcast manager used to receive
-     * broacast messages and configure broadcast messages.
+     * broadcast messages and configure broadcast messages.
      *
      * @param [in] slotId   @ref telux::common::SlotId
      * @param [in] callback  Optional callback pointer to get response of CellBroadcast Manager
@@ -271,7 +271,7 @@ class PhoneFactory {
         = 0;
 
     /**
-     * Get Ims Settings Manager instance to handle IMS service enable configuation parameters like
+     * Get Ims Settings Manager instance to handle IMS service enable configuration parameters like
      * enable/disable voIMS.
      *
      * @param[in] callback   Optional callback pointer to get the response of the manager

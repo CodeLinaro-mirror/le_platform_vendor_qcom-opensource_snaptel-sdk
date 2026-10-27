@@ -2941,7 +2941,7 @@ class ILocationInfoBase {
 class ILocationInfoEx : public ILocationInfoBase {
  public:
     /**
-     * Retrives the validity of the location info ex. It provides the validity of various
+     * Retrieves the validity of the location info ex. It provides the validity of various
      * information like dop, reliabilities, uncertainties etc.
      *
      * @returns Location ex validity mask
@@ -3093,7 +3093,7 @@ class ILocationInfoEx : public ILocationInfoBase {
     virtual uint16_t getNumSvUsed() = 0;
 
     /**
-     * Retrives the set of satellite vehicles that are used to calculate position.
+     * Retrieves the set of satellite vehicles that are used to calculate position.
      *
      * @returns set of satellite vehicles for different constellations.
      */
@@ -3252,7 +3252,7 @@ class ILocationInfoEx : public ILocationInfoBase {
     /**
      * Determination of altitude is assumed or calculated. ASSUMED means there may not be
      * enough satellites to determine the precise altitude.
-     * @returns altitude type ASSUMED/CALCULATED or if not avalilable then UNKNOWN.
+     * @returns altitude type ASSUMED/CALCULATED or if not available then UNKNOWN.
      */
     virtual AltitudeType getAltitudeType() = 0;
 

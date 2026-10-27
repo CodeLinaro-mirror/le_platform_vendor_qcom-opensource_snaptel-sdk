@@ -528,7 +528,7 @@ class ICv2xRadio {
      * trusted UE source IDs with corresponding confidence information.
      *
      * On platforms with access control enabled, the caller needs to have TELUX_CV2X_CONFIG
-     * permission to invoke this API successf
+     * permission to invoke this API successfully.
      *
      * @param  [in] infoList    - Trusted and malicious UE information list
      * @param  [in] cb          - Callback that will be invoked and returns status.
@@ -559,7 +559,7 @@ class ICv2xRadio {
     /**
      * Creates a CV2X TCP socket with specified event flow information and TCP socket
      * information. The TCP socket will be created and bound to the IPv6 address of local
-     * IP interface with specifed source port. Additionally, this API also registers a Tx
+     * IP interface with specified source port. Additionally, this API also registers a Tx
      * event flow and subscribes Rx with specified service ID. If the created socket is
      * expected to work as TCP client mode, the caller must connect the created socket to
      * a destination using connect() and then use the socket for send() and recv() on

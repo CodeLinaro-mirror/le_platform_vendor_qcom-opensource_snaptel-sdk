@@ -35,7 +35,7 @@
 
 /**
  * @file       Phone.hpp
- * @brief      Phone class is the primary interface to get phone informations
+ * @brief      Phone class is the primary interface to get phone information
  *             like radio state, signal strength, turn on/off radio power,
  *             voice radio tech and voice service state.
  */
@@ -320,9 +320,9 @@ class IPhone {
      * To apply hysteresis, the value should be a non-zero positive integer, in units of 0.1 dBm.
      * For example, to set a hysteresis dB of 10 dBm, the value should be 100.
      *
-     * - Hysteresis ms (unsigned 2 bytes): Time hystersis can be applied to avoid multiple
+     * - Hysteresis ms (unsigned 2 bytes): Time hysteresis can be applied to avoid multiple
      * notifications even when all the other criteria for a notification are met. The time
-     * hystersis can be applied on top of any other criteria (delta, threshold, threshold and
+     * hysteresis can be applied on top of any other criteria (delta, threshold, threshold and
      * hysteresis).
      *
      * If the hysteresis(dB or ms) value is set to 0, the signal strength notification criteria just

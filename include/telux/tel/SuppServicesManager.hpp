@@ -85,7 +85,7 @@ using ServiceClass = std::bitset<8>;
  * Represents parameters for forwarding.
  */
 struct ForwardInfo {
-    SuppServicesStatus status; /**< Status of the supplemetary service */
+    SuppServicesStatus status; /**< Status of the supplementary service */
     ServiceClass serviceClass; /**< Service class */
     std::string number   = ""; /**< Phone number to which the call to be forwarded */
     uint8_t noReplyTimer = 0; /**< No reply timer */

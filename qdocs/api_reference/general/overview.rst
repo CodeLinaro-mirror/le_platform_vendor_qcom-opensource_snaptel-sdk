@@ -42,7 +42,7 @@ The Telematics library runs in the user space of the Linux system. It interacts 
 :ref:`Thermal Management<general/overview:Thermal Management>`
    Thermal Management sub-system consists of APIs to get list of thermal zones, cooling devices and binding information. The sub-system also provides notifications about certain thermal related events such as when trip event occur for any thermal zone or cooling device changes its level.
 
-:ref:`Thermal Shutdown Mangement<general/overview:Thermal Shutdown Management>`
+:ref:`Thermal Shutdown Management<general/overview:Thermal Shutdown Management>`
    Thermal shutdown management sub-system consists of APIs to get/set the thermal auto-shutdown mode and listen to its updates.
 
 :ref:`TCU Activity Management<general/overview:TCU Activity Management>`
@@ -426,7 +426,7 @@ Thermal Management APIs provide functionality such as
 
 Thermal Shutdown Management
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Thermal Shutdown Management APIs provide funtionality such as
+Thermal Shutdown Management APIs provide functionality such as
 
 - Query auto-shutdown mode.
 - Set auto-shutdown mode.
@@ -470,7 +470,7 @@ The sensor sub-system provides APIs to
 
 - Configure and acquire continuous stream of data from an underlying sensor
 - Create multiple clients for a given sensor, each of which can have their own configuration (sampling rate, batch count) for data acquisition.
-- Query and control sensor features available on the hardware or those offerred by the software framework. Availability of sensor features depend on the sensor hardware being used and the capabilities it offers.
+- Query and control sensor features available on the hardware or those offered by the software framework. Availability of sensor features depend on the sensor hardware being used and the capabilities it offers.
 
 In addition to the sensor sub-system APIs, configuration items relevant to the underlying sensors are also available in /etc/sensors.conf on the device filesystem.
 This includes the range for the sensors, the limits on sampling frequency and batch count among other parameters.
@@ -519,10 +519,10 @@ Diagnostic Services
 Two methods are supported to collect logs; file and callback method. In file method, logs are captured
 and saved to file. In callback method, log is passed to client provided callback whenever new log is generated.
 Logging is also provided per device or peripheral level. With device level logging, logs from all peripherals in
-that device is collected. With peripheral logging, logs from client selected perihpherals only are captured.
+that device is collected. With peripheral logging, logs from client selected peripherals only are captured.
 Diagnostic services APIs in the Telematics SDK provide the following functionality.
 
-- Configure diagnostic servics which include:
+- Configure diagnostic services which include:
 
    - Set logging level (Device/Peripheral).
    - Set logging method (File/Callback).

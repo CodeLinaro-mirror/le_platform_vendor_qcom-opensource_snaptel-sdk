@@ -268,7 +268,7 @@ Example use cases as per different data paths in system:
 
 .. code-block::
 
-    // data connection mananger
+    // data connection manager
     dataConnectionManager_ =
         telux::data::DataFactory::getInstance().getDataConnectionManager(slotId,
                                             [&dcmProm](telux::common::ServiceStatus status)
@@ -573,7 +573,7 @@ Example use cases as per different data paths in system:
 
     std::promise<telux::common::ServiceStatus> dcmProm;
     SlotId slotId = DEFAULT_SLOT_ID;
-    // data connection mananger
+    // data connection manager
     dataConnectionManager_ =
         telux::data::DataFactory::getInstance().getDataConnectionManager(slotId,
                                             [&dcmProm](telux::common::ServiceStatus status)

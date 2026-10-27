@@ -652,7 +652,7 @@ struct SimRatCapability {
 };
 
 /**
- * For Device max subcription capability
+ * For Device max subscription capability
  */
 using DeviceRatCapability = SimRatCapability;
 
@@ -798,9 +798,9 @@ struct SignalStrengthConfigData {
         struct {
             std::array<int32_t, THRESHOLD_LIST_MAX> thresholdList;
             /**< Signal strength threshold list. */
-            uint16_t hysteresisDb
-                = 0; /**< (Optional) Signal strength hysteresis delta; note hysteresis db is not
-                        mandatory but hystersis db requires that the threshold list is specified. */
+            uint16_t hysteresisDb = 0; /**< (Optional) Signal strength hysteresis delta; note
+                                          hysteresis db is not mandatory but hysteresis db requires
+                                          that the threshold list is specified. */
         };
     };
 };

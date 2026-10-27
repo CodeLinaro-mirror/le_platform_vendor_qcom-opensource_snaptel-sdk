@@ -166,7 +166,7 @@ using GetStreamTypesResponseCb
  * Invoked to pass the instance of the audio stream created. Used in conjunction with
  * IAudioManager::createStream().
  *
- * Passed stream should be type casted before using it, according to the StreamType::*
+ * Passed stream should be type cast before using it, according to the StreamType::*
  * type that was requested while creating it.
  *
  * For @ref StreamType::VOICE_CALL type cast to IAudioManager::IAudioVoiceStream.

@@ -221,7 +221,7 @@ class ILocationListener : public telux::common::ISDKListener {
      * constellation.
      *
      * To receive these updates, clients need to set the @ref telux::loc::GnssReportType::EPHEMERIS
-     * bit in the reportMask passed as a paramter to @ref ILocationManager::startDetailedReports or
+     * bit in the reportMask passed as a parameter to @ref ILocationManager::startDetailedReports or
      * @ref ILocationManager::startDetailedEngineReports.
      *
      * On platforms with Access control enabled, the client needs to have TELUX_LOC_DATA permission

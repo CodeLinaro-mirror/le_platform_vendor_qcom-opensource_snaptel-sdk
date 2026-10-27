@@ -191,7 +191,7 @@ class LteCellIdentity {
 
 /**
  * WcdmaCellIdentity class provides methods to get the mobile country code, mobile network
- * code, location area code, cell identitifier, primary scrambling code and absolute RF channel
+ * code, location area code, cell identifier, primary scrambling code and absolute RF channel
  * number.
  */
 class WcdmaCellIdentity {

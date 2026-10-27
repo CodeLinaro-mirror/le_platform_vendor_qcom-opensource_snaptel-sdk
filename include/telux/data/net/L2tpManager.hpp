@@ -113,7 +113,7 @@ struct L2tpTunnelConfig {
 struct L2tpSysConfig {
     std::vector<L2tpTunnelConfig> configList; /**< List of L2tp tunnel configurations */
     bool enableMtu; /**< Enable MTU size setting on underlying interfaces to avoid segmentation */
-    bool enableTcpMss; /**< Enable TCP MSS clampping on L2TP interfaces to avoid segmentation */
+    bool enableTcpMss; /**< Enable TCP MSS clamping on L2TP interfaces to avoid segmentation */
     uint32_t mtuSize; /**< Current MTU size in bytes */
 };
 

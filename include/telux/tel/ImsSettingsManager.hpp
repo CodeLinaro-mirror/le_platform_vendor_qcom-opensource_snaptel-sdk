@@ -189,7 +189,7 @@ class IImsSettingsManager {
      * permission to invoke this API successfully.
      *
      * @param [in] slotId         Slot for which the IMS SIP User Agent configuration is intended.
-     * @param [in] userAgent      Configure User Agent Client(UAC) orignating the request.
+     * @param [in] userAgent      Configure User Agent Client(UAC) originating the request.
      * @param [in] callback       Callback function to get the response of set IMS SIP User Agent
      *                            configuration request.
      *
@@ -202,7 +202,7 @@ class IImsSettingsManager {
 
     /**
      * To configure the IMS service configurations.
-     * Also specifiy whether configuration needs to be enabled or disabled.
+     * Also specify whether configuration needs to be enabled or disabled.
      *
      * On platforms with Access control enabled, Caller needs to have TELUX_TEL_IMS_SETTINGS
      * permission to invoke this API successfully.

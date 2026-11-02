@@ -167,11 +167,11 @@ bool ECallApp::init() {
 
     std::shared_ptr<ConsoleAppCommand> setNgEcallConfigCommand
         = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand(
-            "21", "Set_Ecall_Disable_NG_Ecall", {}, std::bind(&ECallApp::setNgEcallConfig, this)));
+            "21", "Set_NG_Ecall_Config", {}, std::bind(&ECallApp::setNgEcallConfig, this)));
 
     std::shared_ptr<ConsoleAppCommand> getNgEcallConfigCommand
         = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand(
-            "22", "Get_Ecall_Disable_NG_Ecall", {}, std::bind(&ECallApp::getNgEcallConfig, this)));
+            "22", "Get_NG_Ecall_Config", {}, std::bind(&ECallApp::getNgEcallConfig, this)));
 
     std::vector<std::shared_ptr<ConsoleAppCommand>> commandsList
         = {eCallCommand, customNumberECallCommand, answerCallCommand, hangupCallCommand,

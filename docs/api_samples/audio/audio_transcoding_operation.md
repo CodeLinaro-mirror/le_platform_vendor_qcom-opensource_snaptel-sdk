@@ -32,7 +32,7 @@ This sample app demonstrates how to use the audio APIs for transcoding audio sam
 
     // Check the service status again
     if (managerStatus == ServiceStatus::SERVICE_AVAILABLE) {
-        std::cout << "Audio Subsytem is Ready << std::endl;
+        std::cout << "Audio Subsystem is Ready" << std::endl;
     } else {
         std::cout << "ERROR - Unable to initialize audio subsystem" << std::endl;
         return;
@@ -173,7 +173,7 @@ This sample app demonstrates how to use the audio APIs for transcoding audio sam
             std::cout << "read() returned with error " << static_cast<unsigned int>(error)
                     << std::endl;
         } else {
-            // readed buffer can be stored on a file if required.
+            // Read buffer can be stored in a file if required.
         }
         buffer->reset();
         readBuffers_.push(buffer);

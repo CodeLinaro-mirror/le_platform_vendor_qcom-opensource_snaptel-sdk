@@ -325,7 +325,7 @@ class ILocationConfigurator {
      * enabled if the modem configuration allows it. If not allowed then this API would be a no-op
      * for that constellation. Passing an empty set to this API will result in all constellations as
      * allowed by the modem configuration to be enabled. For multiple invocations of this API,
-     * client should wait for the command to finish, e.g.: via ResponseCallback recieved, before
+     * client should wait for the command to finish, e.g.: via ResponseCallback received, before
      * issuing a second configureSecondaryBand command. Behavior is not defined if client issues a
      * second request of configureSecondaryBand without waiting for the finish of the previous
      * configureSecondaryBand request.

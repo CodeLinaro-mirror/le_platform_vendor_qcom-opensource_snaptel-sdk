@@ -27,7 +27,8 @@
  *  IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* Changes from Qualcomm Technologies, Inc. are provided under the following license:
+/*
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
@@ -266,9 +267,9 @@ class ICall {
         = 0;
 
     /**
-     * Starts a continuous DTMF tone. To terminate the continous DTMF tone,stopDtmfTone API needs to
-     * be invoked explicitly. This API is used to play DTMF tone on TX path so that it is heard on
-     * far end. For DTMF playback on local device on the RX path use
+     * Starts a continuous DTMF tone. To terminate the continuous DTMF tone, stopDtmfTone API needs
+     * to be invoked explicitly. This API is used to play DTMF tone on TX path so that it is heard
+     * on far end. For DTMF playback on local device on the RX path use
      * @ref telux::audio::IAudioVoiceStream::playDtmfTone
      *
      * On platforms with access control enabled, the caller needs to have TELUX_TEL_CALL_MGMT

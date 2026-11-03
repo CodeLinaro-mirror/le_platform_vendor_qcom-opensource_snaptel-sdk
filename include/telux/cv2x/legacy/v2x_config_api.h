@@ -100,7 +100,7 @@ typedef void (*cv2x_config_event_listener)(v2x_config_event_info_t info);
 
     @param[in] callback        Callback function of @ref cv2x_config_event_listener
                                structure that is used during CV2X config events
-                               (such as CV2X configuration expriy or changed). \n
+                               (such as CV2X configuration expiry or changed). \n
                                @vertspace{3}
 
     @detdesc
@@ -138,7 +138,7 @@ v2x_status_enum_type v2x_register_for_config_change_ind(cv2x_config_event_listen
     The functionality of V2X configuration expiration is supported by adding an expiration
     leaf to the V2X configuration file passed in. When the active configuration expires,
     the system fallbacks to a lower priority V2X configuration @ref v2x_config_soure_t
-    if existed. If the V2X stauts is active, it changes to suspended when the active V2X
+    if existed. If the V2X status is active, it changes to suspended when the active V2X
     configuration expires and then changes to active after the system fallbacks to a lower
     priority V2X configuration or changes to inactive if no V2X configuration is available.
     @par

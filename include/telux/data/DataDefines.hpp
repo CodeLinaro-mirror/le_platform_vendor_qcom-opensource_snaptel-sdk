@@ -186,7 +186,7 @@ enum ApnMaskType {
 };
 
 /**
- * 16 bit mask to set apn types paramater.
+ * 16 bit mask to set APN types parameter.
  * ApnMaskType enum are used to set apn types.
  */
 using ApnTypes = std::bitset<16>;
@@ -414,7 +414,7 @@ struct BackhaulInfo {
 };
 
 enum class IpAssignType {
-    UNKNOWN    = -1, /** UNKNOW IP Type */
+    UNKNOWN    = -1, /** UNKNOWN IP type */
     STATIC_IP  = 0, /** STATIC IP */
     DYNAMIC_IP = 1, /** DYNAMIC IP */
 };
@@ -520,7 +520,7 @@ enum QosIPFlowMaskType {
 };
 
 /**
- * 16 bit mask that denotes which of the flow paramaters defined in
+ * 16 bit mask that denotes which of the flow parameters defined in
  * QosIPFlowMaskType enum are used for TFT @QosIPFlowInfo.
  */
 using QosIPFlowMask = std::bitset<16>;
@@ -546,7 +546,7 @@ enum QosFlowMaskType {
 };
 
 /**
- * 16 bit mask that denotes which of the flow paramaters defined in
+ * 16 bit mask that denotes which of the flow parameters defined in
  * QosFlowMaskType enum are used for TFT @TrafficFlowTemplate.
  */
 using QosFlowMask = std::bitset<16>;

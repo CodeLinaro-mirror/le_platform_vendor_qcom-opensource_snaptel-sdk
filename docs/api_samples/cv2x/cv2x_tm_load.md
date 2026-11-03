@@ -1,7 +1,7 @@
 Setting verification load {#cv2x_tm_load}
 =========================================
 
-This sample app demonstrates how to use the C-V2X Radio Manager API to set the verificaton load.
+This sample app demonstrates how to use the C-V2X Radio Manager API to set the verification load.
 
 ### 1. Create verification load callback method
 

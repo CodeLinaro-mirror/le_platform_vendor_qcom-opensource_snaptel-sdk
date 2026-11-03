@@ -42,7 +42,7 @@ smart network selection.
    }
 
 
-4. Set dubious cell list for the LTE netowrk
+4. Set dubious cell list for the LTE network
 
 .. code-block::
 
@@ -63,7 +63,7 @@ smart network selection.
       }
    }
 
-5. Set dubious cell list for the NR netowrk
+5. Set dubious cell list for the NR network
 
 .. code-block::
 

@@ -86,8 +86,8 @@ class ICv2xThrottleManagerListener : public telux::common::ISDKListener {
     virtual void onFilterRateAdjustment(int rate) {
     }
     /**
-     * This API is invoked when the service status changes for example when a subsytem restart (SSR)
-     * occurs
+     * This API is invoked when the service status changes, for example when a subsystem restarts
+     * (SSR) occurs
      *
      * @param [in] status - @ref telux::common::ServiceStatus
      *
@@ -158,7 +158,7 @@ class ICv2xThrottleManager {
      *
      * @param[in] load - current measured verification load(verification/second).
      *
-     * @param[in] cb   - callack for indicating the result of set verfication load.
+     * @param[in] cb   - callback for indicating the result of set verification load.
      *
      */
     virtual telux::common::Status setVerificationLoad(int load, setVerificationLoadCallback cb) = 0;

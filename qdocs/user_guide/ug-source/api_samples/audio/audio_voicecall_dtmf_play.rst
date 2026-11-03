@@ -3,7 +3,7 @@
 Play DTMF tone
 ========================================================================================
 
-This sample app demostrates how to use audio APIs to play DTMF tones during an active voice call.
+This sample app demonstrates how to use audio APIs to play DTMF tones during an active voice call.
 Please note that only Rx direction is supported currently.
 
 1. Get the AudioFactory instance
@@ -37,7 +37,7 @@ Please note that only Rx direction is supported currently.
 
     // Check the service status again
     if (managerStatus == ServiceStatus::SERVICE_AVAILABLE) {
-        std::cout << "Audio Subsytem is Ready << std::endl;
+        std::cout << "Audio Subsystem is Ready" << std::endl;
     } else {
         std::cout << "ERROR - Unable to initialize audio subsystem" << std::endl;
         return;

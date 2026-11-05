@@ -99,7 +99,8 @@ enum class CallState {
  */
 enum class CallType {
     UNKNOWN = -1, /**< Unknown; information is not available */
-    VOICE_CALL, /**< Normal voice call or TPS eCall */
+    VOICE_CALL, /**< Applicable for normal voice call, including TPS eCall and automotive
+                     eCall/NGeCall variants such as @ref ECallVariant::ECALL_TEST */
     VOICE_IP_CALL, /**< Normal Voice over IP (VoIP) call or TPS eCall over IP */
     EMERGENCY_CALL, /**< Non-automotive emergency call, automotive eCall or NGeCall */
     EMERGENCY_IP_CALL, /**< Non-automotive emergency Voice over IP (VoIP) call */

@@ -28,7 +28,7 @@ namespace sec {
  * from within methods in this class to ensure all the information is provided for attack scans.
  * Also the implementation should be thread safe.
  */
-class IWiFiReportListener : public telux::common::ISDKListener {
+class IWiFiReportListener : virtual public telux::common::ISDKListener {
 
  public:
     /**

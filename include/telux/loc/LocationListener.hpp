@@ -72,7 +72,7 @@ class IGnssSVInfo;
  * threads. Client needs to make sure that implementation is thread-safe.
  *
  */
-class ILocationListener : public telux::common::ISDKListener {
+class ILocationListener : virtual public telux::common::ISDKListener {
  public:
     /**
      * This function is called when device receives location update. When there are

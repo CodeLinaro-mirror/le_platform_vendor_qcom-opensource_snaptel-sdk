@@ -74,7 +74,7 @@ class IVoiceListener : public telux::common::ISDKListener {
 /**
  *  Listener for events on a playback stream.
  */
-class IPlayListener : public telux::common::ISDKListener {
+class IPlayListener : virtual public telux::common::ISDKListener {
  public:
     /**
      * Called when the audio pipeline is ready to accept the next buffer to play

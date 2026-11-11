@@ -71,6 +71,8 @@ class AsyncTaskQueue;
 }  // namespace common
 namespace data {
 
+class QcmClient;
+
 /** @addtogroup telematics_data
  * @{ */
 
@@ -278,6 +280,7 @@ class DataFactory {
         dataSettingsManagerMap_;
     std::shared_ptr<telux::data::IDataHealthManager> dataHealthManager_;
     std::shared_ptr<telux::common::AsyncTaskQueue<void>> taskQ_;
+    std::shared_ptr<QcmClient> qcmClient_;
 
     DataFactory();
     ~DataFactory();

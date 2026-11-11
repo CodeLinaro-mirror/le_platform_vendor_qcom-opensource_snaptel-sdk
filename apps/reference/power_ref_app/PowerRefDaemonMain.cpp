@@ -17,8 +17,9 @@
 #endif
 
 int main(int argc, char *argv[]) {
-    // Setting required secondary groups for SDK file/diag logging
-    std::vector<std::string> supplementaryGrps{"system", "diag", "radio", "logd", "dlt"};
+    // Setting required secondary groups for SDK file logging
+    std::vector<std::string> supplementaryGrps{"radio"};
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int rc = Utils::setSupplementaryGroups(supplementaryGrps);
     if (rc == -1) {
         LOG(DEBUG, __FUNCTION__, " Adding supplementary groups failed ");

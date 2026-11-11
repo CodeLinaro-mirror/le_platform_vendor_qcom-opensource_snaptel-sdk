@@ -341,8 +341,9 @@ int main(int argc, char **argv) {
 
     auto wcsApp = std::make_shared<WiFiConnectionSecurityApp>(appName, "wificonsec> ");
 
-    std::vector<std::string> supplementaryGrps{"system", "diag", "gps", "logd", "dlt"};
+    std::vector<std::string> supplementaryGrps{"gps"};
 
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int rc = Utils::setSupplementaryGroups(supplementaryGrps);
     if (rc < 0) {
         std::cout << "Adding supplementary groups failed!" << std::endl;

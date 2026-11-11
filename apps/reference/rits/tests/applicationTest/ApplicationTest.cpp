@@ -1429,8 +1429,8 @@ int setup(const bool tx, const bool rx, const bool ldm, const bool help, const b
 
 int main(int argc, char **argv) {
 #ifndef SIM_BUILD
-    std::vector<std::string> groups{
-        "system", "diag", "radio", "locclient", "mvm", "dlt", "spi", "gpio", "logd"};
+    std::vector<std::string> groups{"radio", "locclient", "mvm", "spi", "gpio"};
+    Utils::addAppCommonSupplementaryGroups(groups);
     if (-1 == Utils::setSupplementaryGroups(groups)) {
         cerr << "Adding supplementary group failed!" << std::endl;
         return -1;

@@ -273,7 +273,8 @@ int main(int argc, char **argv) {
         return 0;
     }
 
-    std::vector<std::string> supplementaryGrps{"system", "diag", "logd", "dlt"};
+    std::vector<std::string> supplementaryGrps;
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int ret = Utils::setSupplementaryGroups(supplementaryGrps);
     if (ret == -1) {
         std::cout << "Adding supplementary groups failed!" << std::endl;

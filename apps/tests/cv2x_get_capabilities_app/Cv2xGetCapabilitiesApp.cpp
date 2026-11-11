@@ -247,7 +247,8 @@ int main(int argc, char *argv[]) {
 
     cout << "Running C-V2X testing app" << endl;
 
-    std::vector<std::string> groups{"system", "diag", "radio", "logd", "dlt"};
+    std::vector<std::string> groups{"radio"};
+    Utils::addAppCommonSupplementaryGroups(groups);
     int rc = Utils::setSupplementaryGroups(groups);
     if (rc == -1) {
         cout << "Adding supplementary group failed!" << std::endl;

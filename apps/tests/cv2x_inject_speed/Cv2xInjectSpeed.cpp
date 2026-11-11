@@ -40,7 +40,8 @@ int main(int argc, char *argv[]) {
         return -1;
     }
 
-    std::vector<std::string> groups{"system", "diag", "radio", "dlt", "logd"};
+    std::vector<std::string> groups{"radio"};
+    Utils::addAppCommonSupplementaryGroups(groups);
     if (-1 == Utils::setSupplementaryGroups(groups)) {
         cout << "Adding supplementary group failed!" << std::endl;
     }

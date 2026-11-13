@@ -203,8 +203,11 @@ using RatPreference = std::bitset<16>;
  * @ref IServingSystemListener
  */
 enum ServingSystemNotificationType {
-    SYSTEM_INFO, /* Represents @ref telux::tel::IServingSystemListener::onSystemInfoChanged()
-                    and @ref telux::tel::IServingSystemListener::onDcStatusChanged() */
+    SYSTEM_INFO, /* Represents @ref telux::tel::IServingSystemListener::onSystemInfoChanged,
+                    @ref telux::tel::IServingSystemListener::onDcStatusChanged,
+                    @ref IServingSystemListener::onCallBarringInfoChanged,
+                    @ref IServingSystemListener::onSmsCapabilityChanged,
+                    @ref IServingSystemListener::onLteCsCapabilityChanged. */
     RF_BAND_INFO, /* Represents @ref telux::tel::IServingSystemListener::onRFBandInfoChanged */
     NETWORK_REJ_INFO, /* Represents @ref telux::tel::IServingSystemListener::onNetworkRejection */
     LTE_SIB16_NETWORK_TIME, /* Represents @ref
@@ -881,6 +884,105 @@ class IServingSystemManager {
     virtual telux::common::Status requestRrcState(RrcStateCallback callback) = 0;
 
     /**
+     * Configures notification filtering for @ref IServingSystemListener::onSystemInfoChanged,
+     * @ref IServingSystemListener::onCallBarringInfoChanged, and
+     * @ref IServingSystemListener::onSmsCapabilityChanged.
+     *
+     * By default, when the SYSTEM_INFO notification type is enabled through
+     * @ref IServingSystemManager::registerListener, all system information changes are reported
+     * to registered listeners. This API allows clients to limit notifications to specific system
+     * information attributes defined by @ref SystemInfoNotificationFilter.
+     *
+     * Once a filter mask is applied, notifications are generated only when one or more selected
+     * attributes change. This can significantly reduce unnecessary notifications and device
+     * wakeups caused by unrelated network state updates, making it particularly useful for
+     * power-sensitive applications interested in only a subset of system information changes.
+     *
+     * If @ref SystemInfoNotificationFilter::SRV_STATUS,
+     * @ref SystemInfoNotificationFilter::SRV_STATUS_TOGGLE, or both are included in the filter
+     * mask, @ref ServingSystemInfo updates are delivered through
+     * @ref IServingSystemListener::onSystemInfoChanged according to the following behavior:
+     *
+     * - @ref SystemInfoNotificationFilter::SRV_STATUS
+     *   - Reports every service status transition within the same RAT, including transitions
+     *     between NO_SERVICE, LIMITED_SERVICE, IN_SERVICE, LIMITED_REGIONAL, and POWER_SAVE.
+     *   - Reports RAT transitions even when the service status remains unchanged.
+     *
+     * - @ref SystemInfoNotificationFilter::SRV_STATUS_TOGGLE
+     *   - Reports only transitions crossing the in-service boundary:
+     *     - NO_SERVICE, LIMITED_SERVICE, LIMITED_REGIONAL, or POWER_SAVE -> IN_SERVICE
+     *     - IN_SERVICE -> NO_SERVICE, LIMITED_SERVICE, LIMITED_REGIONAL, or POWER_SAVE
+     *   - Does not report transitions that remain within the out-of-service states, for example:
+     *     - NO_SERVICE -> LIMITED_SERVICE
+     *     - NO_SERVICE -> LIMITED_REGIONAL
+     *     - NO_SERVICE -> POWER_SAVE
+     *
+     * - When both @ref SystemInfoNotificationFilter::SRV_STATUS and
+     *   @ref SystemInfoNotificationFilter::SRV_STATUS_TOGGLE are enabled, a notification is
+     *   generated whenever either filter condition is satisfied.
+     *   This includes all service status transitions as well as RAT changes.
+     *
+     * @note A filter takes effect only when the SYSTEM_INFO notification type is enabled through
+     * @ref IServingSystemManager::registerListener.
+     *
+     * On platforms with access control enabled, the caller must have
+     * TELUX_TEL_SRV_SYSTEM_CONFIG permission to invoke this API successfully.
+     *
+     * @param[in] mask    Bit mask specifying the @ref SystemInfoNotificationFilter attributes
+     *                    that should trigger:
+     *                    - @ref IServingSystemListener::onSystemInfoChanged
+     *                    - @ref IServingSystemListener::onCallBarringInfoChanged
+     *                    - @ref IServingSystemListener::onSmsCapabilityChanged
+     *
+     *                    A value of @ref FILTER_MASK_NONE clears any previously configured filter
+     *                    and restores reporting of all eligible SYSTEM_INFO-related changes.
+     *
+     * @return @ref telux::common::ErrorCode indicating whether the filter was successfully
+     *         applied or the reason for failure.
+     *
+     * @note   Eval: This is a new API and is being evaluated. It is subject to
+     *         change and could break backwards compatibility.
+     */
+    virtual telux::common::ErrorCode setSystemInfoNotificationFilter(
+        SystemInfoNotificationFilterMask mask = FILTER_MASK_NONE)
+        = 0;
+
+    /**
+     * Get the currently configured filter for system information which were registered using
+     * @ref IServingSystemManager::registerListener with @ref
+     * ServingSystemNotificationType::SYSTEM_INFO.
+     *
+     * On platforms with access control enabled, the caller needs to have
+     * TELUX_TEL_SRV_SYSTEM_READ permission to successfully invoke this API.
+     *
+     * @param [out] mask       Bit mask representing the set of attributes defined in
+     *                         @ref SystemInfoNotificationFilter that are currently configured to
+     *                         trigger @ref IServingSystemListener::onSystemInfoChanged,
+     *                         @ref IServingSystemListener::onCallBarringInfoChanged and
+     *                         @ref IServingSystemListener::onSmsCapabilityChanged
+     *                         notifications. An empty mask indicates that filtering is
+     *                         disabled and all system information changes are reported.
+     *
+     * @returns @ref telux::common::ErrorCode of getSystemInfoNotificationFilter i.e. success or
+     * suitable error code.
+     *
+     * @note   Eval: This is a new API and is being evaluated. It is subject to
+     *         change and could break backwards compatibility.
+     */
+    virtual telux::common::ErrorCode getSystemInfoNotificationFilter(
+        SystemInfoNotificationFilterMask &mask)
+        = 0;
+
+    /**
+     * Represents no filtering for system information notifications.
+     * When this constant value is passed to
+     * @ref IServingSystemManager::setSystemInfoNotificationFilter, all filtering is
+     * disabled and notifications are generated for every supported system
+     * information change.
+     */
+    static const uint64_t FILTER_MASK_NONE = 0x00000000;
+
+    /**
      * Register a listener for specific updates from serving system.
      *
      * @param [in] listener     Pointer of IServingSystemListener object that
@@ -888,12 +990,19 @@ class IServingSystemManager {
      * @param [in] mask         Bit mask representing a set of notifications that needs to be
      *                          registered - @ref ServingSystemNotificationMask
      *                          Notifications under IServingSystemListener that are not listed in
-     *                          in @ref ServingSystemNotificationType would always be registered by
+     *                          @ref ServingSystemNotificationType would always be registered by
      *                          default.
      *                          All the notifications will be registered when the client provides
      *                          ALL_NOTIFICATIONS as input. The bits that are not set in the mask
      * are ignored and do not have any effect on registration. To deregister, the API @ref
      * deregisterListener should be used.
+     *
+     * @note @ref IServingSystemManager::setSystemInfoNotificationFilter to receive
+     * notifications only for selected system information changes. The following notification
+     * types can be filtered.
+     * 1. @ref IServingSystemListener::onSystemInfoChanged
+     * 2. @ref IServingSystemListener::onCallBarringInfoChanged
+     * 3. @ref IServingSystemListener::onSmsCapabilityChanged
      *
      * @returns Status of registerListener i.e success or suitable status code.
      */
@@ -916,7 +1025,7 @@ class IServingSystemManager {
      *                          an invalid operation.
      *                          To register again, the API @ref registerListener should be used.
      *
-     * @returns Status of removeListener i.e. success or suitable status code
+     * @returns Status of deregisterListener i.e. success or suitable status code
      */
     virtual telux::common::Status deregisterListener(std::weak_ptr<IServingSystemListener> listener,
         ServingSystemNotificationMask mask = ALL_NOTIFICATIONS)

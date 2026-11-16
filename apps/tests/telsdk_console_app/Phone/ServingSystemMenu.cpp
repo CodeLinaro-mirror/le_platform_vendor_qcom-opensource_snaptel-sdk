@@ -116,7 +116,8 @@ bool ServingSystemMenu::init() {
 
         for (auto index = 0; index < servingSystemMgrs_.size(); index++) {
             auto status = servingSystemMgrs_[index]->registerListener(servingSystemListener_);
-            if (status != telux::common::Status::SUCCESS) {
+            if (status != telux::common::Status::SUCCESS
+                && status != telux::common::Status::ALREADY) {
                 std::cout << "Failed to registerListener for Serving system Manager"
                           << "\n";
                 return false;
@@ -870,10 +871,12 @@ void ServingSystemMenu::registerListener(std::vector<std::string> inputCommand) 
         }
     }
     auto status = servingSystemMgr->registerListener(servingSystemListener_, mask);
-    if (status != telux::common::Status::SUCCESS) {
-        std::cout << "Failed to registerListener for Serving system Manager\n";
-    } else {
+    if (status == telux::common::Status::SUCCESS) {
         std::cout << "Successfully registered listener with mask: " << mask.to_string() << "\n";
+    } else if (status == telux::common::Status::ALREADY) {
+        std::cout << "Already registered listener with mask: " << mask.to_string() << "\n";
+    } else {
+        std::cout << "Failed to registerListener for Serving system Manager\n";
     }
 }
 
@@ -919,10 +922,12 @@ void ServingSystemMenu::deregisterListener(std::vector<std::string> inputCommand
         }
     }
     auto status = servingSystemMgr->deregisterListener(servingSystemListener_, mask);
-    if (status != telux::common::Status::SUCCESS) {
-        std::cout << "Failed to deregisterListener for Serving system Manager\n";
-    } else {
+    if (status == telux::common::Status::SUCCESS) {
         std::cout << "Successfully deregistered listener with mask: " << mask.to_string() << "\n";
+    } else if (status == telux::common::Status::NOSUCH) {
+        std::cout << "Listener already deregistered with mask: " << mask.to_string() << "\n";
+    } else {
+        std::cout << "Failed to deregisterListener for Serving system Manager\n";
     }
 }
 

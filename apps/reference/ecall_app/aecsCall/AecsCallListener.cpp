@@ -5,11 +5,6 @@
 
 #include <chrono>
 #include <iostream>
-#include <sstream>
-
-extern "C" {
-#include <sys/time.h>
-}
 
 #include "AecsCallListener.hpp"
 #include "Utils.hpp"
@@ -20,7 +15,7 @@ extern "C" {
 
 void AecsCallListener::onIncomingCall(std::shared_ptr<telux::tel::ICall> call) {
     std::cout << std::endl << std::endl;
-    PRINT_NOTIFICATION << getCurrentTime() << std::endl;
+    PRINT_NOTIFICATION << Utils::getCurrentTime() << std::endl;
     PRINT_NOTIFICATION << TelClientUtils::callStateToString(call->getCallState())
                        << " on slot Id: " << call->getPhoneId()
                        << " and Phone Number: " << call->getRemotePartyNumber() << std::endl;
@@ -112,7 +107,7 @@ void AecsCallListener::onCallInfoChange(std::shared_ptr<telux::tel::ICall> call)
         }
 
         std::cout << std::endl << std::endl;
-        PRINT_NOTIFICATION << getCurrentTime() << " Cause of call termination: "
+        PRINT_NOTIFICATION << Utils::getCurrentTime() << " Cause of call termination: "
                            << TelClientUtils::callEndCauseToString(call->getCallEndCause())
                            << std::endl;
     } else if (call->getCallState() == telux::tel::CallState::CALL_ACTIVE
@@ -143,18 +138,6 @@ bool AecsCallListener::isAecsCallFailReason(telux::tel::CallEndCause endCause, i
             && (endCause != telux::tel::CallEndCause::NORMAL)
             && (endCause != telux::tel::CallEndCause::NORMAL_CALL_CLEARING)
             && (endCause != telux::tel::CallEndCause::ERROR_UNSPECIFIED));
-}
-
-std::string AecsCallListener::getCurrentTime() {
-    timeval tod;
-    gettimeofday(&tod, NULL);
-    std::stringstream ss;
-    time_t tt = tod.tv_sec;
-    char buffer[100];
-    std::strftime(buffer, 100, "%Y-%m-%d %H:%M:%S", localtime(&tt));
-    char currTime[120];
-    snprintf(currTime, 120, "%s.%ld", buffer, tod.tv_usec / 1000);
-    return std::string(currTime);
 }
 
 AecsCallCommandCallback::AecsCallCommandCallback(std::string commandName)

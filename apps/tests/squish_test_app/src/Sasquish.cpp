@@ -1043,8 +1043,9 @@ int main(int argc, char *argv[]) {
                           + "Release name: " + sdkReleaseName;
     setupSignalHandler();
 
-    // Setting required secondary groups for SDK file/diag logging
-    std::vector<std::string> supplementaryGrps{"system", "diag", "locclient", "logd", "dlt"};
+    // Setting required secondary groups for SDK file logging
+    std::vector<std::string> supplementaryGrps{"locclient"};
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int rc = Utils::setSupplementaryGroups(supplementaryGrps);
     if (rc == -1) {
         std::cerr << "Adding supplementary groups failed!" << std::endl;

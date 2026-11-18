@@ -127,8 +127,9 @@ int main(int argc, char **argv) {
 
     auto diagOdlApp = std::make_shared<DiagODLApp>(appName, "diag> ");
 
-    std::vector<std::string> supplementaryGrps{"system", "diag", "logd", "dlt"};
+    std::vector<std::string> supplementaryGrps;
 
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int rc = Utils::setSupplementaryGroups(supplementaryGrps);
     if (rc < 0) {
         std::cout << "Adding supplementary groups failed!" << std::endl;

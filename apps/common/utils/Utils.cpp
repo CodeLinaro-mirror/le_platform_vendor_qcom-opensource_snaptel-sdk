@@ -408,6 +408,12 @@ int Utils::setSupplementaryGroups(std::vector<std::string> grps) {
     return ret;
 }
 
+void Utils::addAppCommonSupplementaryGroups(std::vector<std::string> &appGroups) {
+    appGroups.insert(appGroups.begin(), "dlt");
+    appGroups.insert(appGroups.begin(), "logd");
+    appGroups.insert(appGroups.begin(), "system");
+}
+
 telux::common::ErrorCode Utils::changeUser(std::string userName, std::unordered_set<int8_t> &caps) {
     if (userName.empty()) {
         return telux::common::ErrorCode::MISSING_ARG;

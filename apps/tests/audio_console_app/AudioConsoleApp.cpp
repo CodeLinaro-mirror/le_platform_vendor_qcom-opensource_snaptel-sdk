@@ -400,8 +400,9 @@ int main(int argc, char **argv) {
                           + "Release name: " + sdkReleaseName;
     auto audioConsoleApp = std::make_shared<AudioConsoleApp>(appName, "audio> ");
 
-    // Setting required secondary groups for SDK file/diag logging
-    std::vector<std::string> supplementaryGrps{"system", "diag", "logd", "dlt"};
+    // Setting required secondary groups for SDK file logging
+    std::vector<std::string> supplementaryGrps;
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int rc = Utils::setSupplementaryGroups(supplementaryGrps);
     if (rc == -1) {
         std::cout << "Adding supplementary groups failed!" << std::endl;

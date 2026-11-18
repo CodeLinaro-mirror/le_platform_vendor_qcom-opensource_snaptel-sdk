@@ -712,7 +712,8 @@ static void signalHandler(int signum) {
 }
 
 int main(int argc, char *argv[]) {
-    std::vector<std::string> groups{"system", "diag", "radio", "logd", "dlt"};
+    std::vector<std::string> groups{"radio"};
+    Utils::addAppCommonSupplementaryGroups(groups);
     if (-1 == Utils::setSupplementaryGroups(groups)) {
         cout << "Adding supplementary group failed!" << std::endl;
     }

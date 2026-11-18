@@ -130,6 +130,9 @@ class Utils {
 
     static int setSupplementaryGroups(std::vector<std::string> grps);
 
+    // Add common TelSDK app groups (system, logd, and dlt) to an app's specific groups.
+    static void addAppCommonSupplementaryGroups(std::vector<std::string> &appGroups);
+
     /*Change to specified non-root user, keep specified capabilities for the new user,
      *this need setuid and setcap selinux policy support
      */

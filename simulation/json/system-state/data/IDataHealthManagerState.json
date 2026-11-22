@@ -1,0 +1,72 @@
+{
+    "IDataHealthManager": {
+        "configs": {
+            "ETHERNET": {
+                "slotId": 1,
+                "profileId": -1,
+                "enableRecovery": false,
+                "enableRecoveryRestart": false,
+                "recoveryRestartTimeDuration": 600,
+                "packetStatsTimerInterval": 20,
+                "extendedConfig": {
+                    "activeConnCheckEnable": false,
+                    "pingServerAddressV4": "",
+                    "pingServerAddressV6": "",
+                    "txThreshold": 2,
+                    "rxThreshold": 2
+                }
+            },
+            "IPA": {
+                "slotId": 1,
+                "profileId": -1,
+                "enableRecovery": false,
+                "enableRecoveryRestart": false,
+                "recoveryRestartTimeDuration": 600,
+                "packetStatsTimerInterval": 20,
+                "extendedConfig": {
+                    "activeConnCheckEnable": false,
+                    "pingServerAddressV4": "",
+                    "pingServerAddressV6": "",
+                    "txThreshold": 2,
+                    "rxThreshold": 2
+                }
+            },
+            "WWAN": {
+                "slotId": 1,
+                "profileId": -1,
+                "enableRecovery": false,
+                "enableRecoveryRestart": false,
+                "recoveryRestartTimeDuration": 600,
+                "packetStatsTimerInterval": 20,
+                "extendedConfig": {
+                    "activeConnCheckEnable": false,
+                    "pingServerAddressV4": "",
+                    "pingServerAddressV6": "",
+                    "txThreshold": 2,
+                    "rxThreshold": 2
+                }
+            },
+            "WLAN": {
+                "slotId": 1,
+                "profileId": -1,
+                "enableRecovery": false,
+                "enableRecoveryRestart": false,
+                "recoveryRestartTimeDuration": 600,
+                "packetStatsTimerInterval": 20,
+                "extendedConfig": {
+                    "activeConnCheckEnable": false,
+                    "pingServerAddressV4": "",
+                    "pingServerAddressV6": "",
+                    "txThreshold": 2,
+                    "rxThreshold": 2
+                }
+            }
+        },
+        "enabled": {
+            "ETHERNET": false,
+            "IPA": false,
+            "WWAN": false,
+            "WLAN": false
+        }
+    }
+}

@@ -458,6 +458,28 @@
             "enable:   bool, 1 :Devicedata usage monitoring enable, 0 :Devicedata usage monitoring disable"
         ]
     },
+    "data_health": {
+        "serviceStatus": [
+            "telsdk_event_injector -f data_health -e serviceStatus <serviceStatus>",
+            "serviceStatus: SERVICE_AVAILABLE, SERVICE_UNAVAILABLE, or SERVICE_FAILED"
+        ],
+        "dataStallDetectionStateChanged": [
+            "telsdk_event_injector -f data_health -e dataStallDetectionStateChanged <module> <enabled> <reason>",
+            "module: 0 ETHERNET, 1 IPA, 2 WWAN, 3 WLAN; enabled: 0 or 1; reason: numeric DataStallDisablementReason"
+        ],
+        "dataStallDetected": [
+            "telsdk_event_injector -f data_health -e dataStallDetected <module> <numOfInstances> <nextAction> <reason>",
+            "module: numeric DataStallNetworkModule; nextAction: numeric DataStallRecoveryAction; reason: numeric DataStallReason"
+        ],
+        "dataStallRecoveryTriggered": [
+            "telsdk_event_injector -f data_health -e dataStallRecoveryTriggered <module> <recoveryAction> <status> <isRecoverable> <reason>",
+            "module: numeric DataStallNetworkModule; recoveryAction: numeric DataStallRecoveryAction; status: numeric DataStallRecoveryResult; isRecoverable: 0 or 1; reason: numeric DataStallReason"
+        ],
+        "dataStallRecoveryRestartTimerUpdate": [
+            "telsdk_event_injector -f data_health -e dataStallRecoveryRestartTimerUpdate <module> <status> <reason>",
+            "module: numeric DataStallNetworkModule; status: numeric DataStallRestartTimerStatus; reason: numeric DataStallReason"
+        ]
+    },
     "data_connection": {
         "throttle_apn_event" : [
             "telsdk_event_injector -f data_connection -e throttle_apn_event <state>",

@@ -1,0 +1,23 @@
+{
+    "IDataHealthManager": {
+        "IsSubsystemReady": "SERVICE_AVAILABLE",
+        "IsSubsystemReadyDelay": 100,
+        "DefaultCallbackDelay": 100,
+        "setDataStallConfig": {
+            "error": "SUCCESS",
+            "status": "SUCCESS"
+        },
+        "getDataStallConfig": {
+            "error": "SUCCESS",
+            "status": "SUCCESS"
+        },
+        "enableDataStallDetection": {
+            "error": "SUCCESS",
+            "status": "SUCCESS"
+        },
+        "getEnabledDataStallModules": {
+            "error": "SUCCESS",
+            "status": "SUCCESS"
+        }
+    }
+}

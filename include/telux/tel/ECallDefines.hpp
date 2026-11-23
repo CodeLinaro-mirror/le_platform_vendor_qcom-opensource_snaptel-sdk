@@ -150,10 +150,8 @@ enum class ReasonType {
                                 receipt of MSD Transmission status */
     MAX_REDIAL_ATTEMPTED = 3, /**< Redial will not be attempted as the maximum redial count
                                    is reached */
-    CALL_CONNECTED = 4, /**< Redial will not be attempted as the eCall was connected
-                             successfully. This notification
-                             @ref ICallListener:onECallRedial is triggered when application
-                             or PSAP terminates the eCall.*/
+    CALL_CONNECTED = 4, /**< Redial will not be attempted as the eCall is connected
+                             successfully. */
 };
 
 /*

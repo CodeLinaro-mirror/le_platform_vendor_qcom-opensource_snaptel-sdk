@@ -108,10 +108,10 @@ Supported Values: SUCCESS, T5FAILED, T6FAILED , T7FAILED. <br>
  -T5FAILED: This configuration would lead to expiry of T5 timer. The simulation framework depicts that SEND-MSD signal is not decoded successfully by PSAP so it shall terminate eCall specific behaviour (i.e. it shall not proceed with the sending of MSD data).<br>
    When it is configured, T5 timer's timeout is set to 5 sec as per EN 16062:2015. <br>
    <br>
- -T6FAILED: This configuration would lead to expiry of T6 timer. The simulation framework depicts that AL-ACK message is not recieved by IVS-NAD so it shall mark the transfer of the MSD as unsuccessful and terminate eCall specific behaviour. <br>
+ -T6FAILED: This configuration would lead to expiry of T6 timer. The simulation framework depicts that AL-ACK message is not received by IVS-NAD so it shall mark the transfer of the MSD as unsuccessful and terminate eCall specific behaviour. <br>
    When it is configured, T6 timer's timeout is set to 5 sec as per EN 16062:2015. <br>
    <br>
- -T7FAILED: This configuration would lead to expiry of T7 timer. The simulation framework depicts that LL-ACK message is not recieved by IVS-NAD so it shall mark the transfer of the MSD as unsuccessful and terminate eCall specific behaviour. <br>
+ -T7FAILED: This configuration would lead to expiry of T7 timer. The simulation framework depicts that LL-ACK message is not received by IVS-NAD so it shall mark the transfer of the MSD as unsuccessful and terminate eCall specific behaviour. <br>
    Timer can be configured using telux::tel::ICallManager::getECallConfig(EcallConfig::t7Timer). <br>
 
 - "eCallType" : To configure service domain for regulatory ECall.  <br>

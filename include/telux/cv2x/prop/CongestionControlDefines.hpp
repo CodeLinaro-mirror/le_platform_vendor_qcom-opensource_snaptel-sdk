@@ -55,7 +55,7 @@ struct SubPERInterData {
     uint64_t msgCntFirst;
     /** Last message count of a vehicle in a PacketErrorRate sub interval */
     uint64_t msgCntLast;
-    /** Total number of recieved messages of a vehicle in a PacketErrorRate sub interval */
+    /** Total number of received messages of a vehicle in a PacketErrorRate sub interval */
     uint64_t rxCnt;
     /** Specifies if the remote vehicle's data is still valid for PER calculation */
     bool isValid;

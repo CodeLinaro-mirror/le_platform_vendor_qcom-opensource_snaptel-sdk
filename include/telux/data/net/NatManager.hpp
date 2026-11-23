@@ -221,9 +221,9 @@ class INatManager {
      *
      * @returns Status of addStaticNatEntry i.e. success or suitable status code.
      *
-     * @deprecated Use @ref telux::data::addStaticNatEntryconst BackhaulInfo&, const NatConfig&,
-     * telux::common::ResponseCallback) API to add a static Network Address Translation entry (NAT)
-     * in the NAT table.
+     * @deprecated Use @ref telux::data::net::INatManager::addStaticNatEntry API with
+     * (const BackhaulInfo&, const NatConfig&, telux::common::ResponseCallback) to add a static
+     * Network Address Translation entry (NAT) in the NAT table.
      */
     virtual telux::common::Status addStaticNatEntry(int profileId, const NatConfig &snatConfig,
         telux::common::ResponseCallback callback = nullptr, SlotId slotId = DEFAULT_SLOT_ID)

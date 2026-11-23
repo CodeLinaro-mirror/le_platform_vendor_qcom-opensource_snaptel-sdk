@@ -32,7 +32,7 @@ This sample app demonstrates how to use the audio APIs for compressed audio form
 
     //  Check the service status again
     if (managerStatus == ServiceStatus::SERVICE_AVAILABLE) {
-        std::cout << "Audio Subsytem is Ready << std::endl;
+        std::cout << "Audio Subsystem is Ready" << std::endl;
     } else {
         std::cout << "ERROR - Unable to initialize audio subsystem" << std::endl;
         return;

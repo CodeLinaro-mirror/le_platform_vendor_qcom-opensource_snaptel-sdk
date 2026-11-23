@@ -24,7 +24,7 @@ This sample application demonstrates how to request current network selection mo
 
    telux::common::ServiceStatus networkSelMgrStatus = prom.get_future().get();
 
-3. Exit the application, if network selection subsystem can not be initialzed
+3. Exit the application, if network selection subsystem cannot be initialized
 
 .. code-block::
 

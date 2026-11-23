@@ -163,7 +163,7 @@ class IMultiSimManager {
      * On platforms with Access control enabled, Caller needs to have TELUX_TEL_MULTISIM_MGMT
      * permission to invoke this API successfully.
      *
-     * @param [in] slotId       Slot set with high capablity.
+     * @param [in] slotId       Slot set with high capability.
      *
      * @param [in] callback     Callback function to get the response of set
      *                          high capability request.
@@ -287,7 +287,7 @@ class IMultiSimManager {
      * 2.2 Exchange the APDUs @ref telux::tel::ICard::transmitApduLogicalChannel and specify the
      *     portId using @ref telux::tel::ICard::getMepInfo() in the APDU request to enable or
      *     disable profile.
-     *     @note PortId in a APDU transcations is required only in MEP A1 mode @ref
+     *     @note PortId in an APDU transaction is required only in MEP A1 mode @ref
      *     telux::tel::Mode::MEP_A1 .
      * 2.3 Close the channel once APDU exchange is complete @ref telux::tel::ICard::
      *     closeLogicalChannel.

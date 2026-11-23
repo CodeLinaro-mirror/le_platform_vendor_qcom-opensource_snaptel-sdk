@@ -174,7 +174,7 @@ class Geometry {
     GeometryType getType() const;
 
     /**
-     * Get polygon goemetry as warning area to perform geofencing. This method should be called
+     * Get polygon geometry as warning area to perform geofencing. This method should be called
      * only if geometry type returned by getType() API is GeometryType::POLYGON
      *
      * @return Polygon geometry object.
@@ -183,7 +183,7 @@ class Geometry {
     std::shared_ptr<Polygon> getPolygon() const;
 
     /**
-     * Get circle goemetry as warning area to perform geofencing. This method should be called
+     * Get circle geometry as warning area to perform geofencing. This method should be called
      * only if geometry type returned by getType() API is GeometryType::CIRCLE
      *
      * @return Circle geometry object.
@@ -298,7 +298,7 @@ class EtwsInfo {
 
     /**
      * Get the body of cell broadcast message, or empty string if no body available.
-     * For ETWS primary notification based on message identifier pre cannned message will be
+     * For ETWS primary notification based on message identifier pre-canned message will be
      * sent.
      *
      * @return body or empty string
@@ -450,7 +450,7 @@ class CmasInfo {
 
     /**
      * Get the body of cell broadcast message, or empty string if no body available.
-     * For ETWS primary notification based on message identifier pre cannned message will be
+     * For ETWS primary notification based on message identifier pre-canned message will be
      * sent.
      *
      * @return body or empty string
@@ -750,7 +750,7 @@ class ICellBroadcastListener : public common::IServiceStatusListener {
     }
 
     /**
-     * This function is called when there is change in broadcast configuration like updation
+     * This function is called when there is a change in broadcast configuration, such as an update
      * of message filters by the client using @ref ICellBroadcastManager::updateMessageFilters.
      *
      * On platforms with access control enabled, the client needs to have

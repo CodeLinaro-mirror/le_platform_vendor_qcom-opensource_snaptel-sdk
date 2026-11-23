@@ -372,8 +372,8 @@ enum class LteCsCapability {
     UNKNOWN = -1, /**< Unknown, when the information is not available */
     FULL_SERVICE, /**< Full service on CS domain is available */
     CSFB_NOT_PREFERRED, /**< CSFB is not preferred */
-    SMS_ONLY, /**< CS registation is for SMS only */
-    LIMITED, /**< CS registation failed for max attach or tracking area updating(TAU) attempts */
+    SMS_ONLY, /**< CS registration is for SMS only */
+    LIMITED, /**< CS registration failed for max attach or tracking area updating(TAU) attempts */
     BARRED, /**< CS domain not available */
 };
 

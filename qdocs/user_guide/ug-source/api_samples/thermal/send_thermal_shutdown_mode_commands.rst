@@ -65,7 +65,7 @@ This sample app demonstrates how to get/set thermal autoshutdown mode.
        }
    }
 
-   // Send get themal auto shutdown mode command
+   // Send get thermal auto-shutdown mode command
    auto status = thermShutdownMgr_->getAutoShutdownMode(getStatusCallback);
    if(status != telux::common::Status::SUCCESS) {
       std::cout << "getShutdownMode command failed with error" << static_cast<int>(status) << std::endl;
@@ -88,7 +88,7 @@ This sample app demonstrates how to get/set thermal autoshutdown mode.
        }
    }
 
-   // Send set themal auto shutdown mode command
+   // Send set thermal auto-shutdown mode command
    auto status = thermShutdownMgr_->setAutoShutdownMode(state, commandResponse);
    if(status != telux::common::Status::SUCCESS) {
       std::cout << "setShutdownMode command failed with error" << static_cast<int>(status) << std::endl;

@@ -41,7 +41,7 @@ struct BandInterferenceConfig {
     BandPriority priority; /**< Priority settings for N79/Wlan 5G */
     uint32_t wlanWaitTimeInSec = 30; /**< If Wlan 5GHz has higher priority and suffers signal
                                           drop, modem will wait for period of time specified here
-                                          for Wlan signal to recover before enabeling N79 5G.  */
+                                          for Wlan signal to recover before enabling N79 5G.  */
     uint32_t n79WaitTimeInSec = 30; /**< If N79 has higher priority and suffers signal drop,
                                          modem will wait for period of time specified here for
                                          N79 5G signal to recover before switching Wlan to

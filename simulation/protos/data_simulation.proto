@@ -364,6 +364,10 @@ enum TrafficFilterValidField {
   TF_DESTINATION_PORT_RANGE_VALID = 8192;   // Changed from (1 << 13)
   TF_SOURCE_PORT_CONFIG_VALID = 16384;  // Changed from (1 << 14)
   TF_DESTINATION_PORT_CONFIG_VALID = 32768; // Changed from (1 << 15)
+  TF_DSCP_VALID = 65536;                // Changed from (1 << 16)
+  TF_DSCP_MARK_VALID = 131072;           // Changed from (1 << 17)
+  TF_PROFILE_ID_VALID = 262144;          // Changed from (1 << 18)
+  TF_IP_FAMILY_VALID = 524288;           // Changed from (1 << 19)
 }
 
 message PortConfig {
@@ -397,6 +401,11 @@ message ITrafficFilter {
     Direction direction = 17; // Enum
     int32 pcp = 18; // int8_t in C++ maps to int32 in proto
     DataPath data_path = 19; // Enum
+    uint32 dscp = 20;
+    uint32 dscp_mark = 21;
+    int32 profile_id = 22;
+    int32 profile_slot_id = 23;
+    uint32 ip_family_type = 24;
 }
 
 

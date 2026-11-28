@@ -864,17 +864,23 @@ class ISmsListener : public telux::common::IServiceStatusListener {
     }
 
     /**
-     * This function will be invoked when the mobile originated (MO) SMS fails and the library will
-     * internally attempts to resend the SMS if an error is detected. If the callback is returned
-     * with an error, the application may initiate another SMS send attempt.
+     * This function will be invoked when the mobile originated (MO) SMS fails over IMS and
+     * a fallback to CS is attempted after an error is detected.
+     * If the callback is returned with an error, the application may initiate another SMS send
+     * attempt.
      *
      * On platforms with access control enabled, the client needs to have TELUX_TEL_SMS_OPS
      * permission to invoke this API successfully.
      *
      * @param [in] phoneId             Unique identifier per SIM slot. Phone on which the message is
      *                                 received.
-     * @param [in] isOverIms           Send SMS over IMS or not
-     * @param [in] cause               SMS failure cause code
+     * @param [in] isOverIms           Indicates whether the failed SMS is sent over IMS. This
+     *                                 value is always true because this function currently
+     *                                 applies only to the IMS-to-CS fallback scenario.
+     * @param [in] cause               SMS failure cause. For the IMS-to-CS fallback scenario,
+     *                                 @ref telux::tel::SmsFailureCause::imsCause contains the IMS
+     *                                 failure cause and @ref telux::tel::SmsFailureCause::gwCause
+     *                                 remains @ref telux::tel::RpCause::UNKNOWN.
      *
      * @note   Eval: This is a new API and is being evaluated. It is subject to
      *         change and could break backwards compatibility.

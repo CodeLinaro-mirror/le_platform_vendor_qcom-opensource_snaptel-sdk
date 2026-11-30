@@ -95,7 +95,9 @@
             "nsaBands" : "99 102",
             "_comment_nsaBands" : "Refer telux::tel::NrRFBand for more details",
             "saBands" : "96 259",
-            "_comment_saBands" : "Refer telux::tel::NrRFBand for more details"
+            "_comment_saBands" : "Refer telux::tel::NrRFBand for more details",
+            "ntnBands" : "",
+            "_comment_ntnBands" : "Refer telux::tel::NrRFBand for more details"
         },
         "BandCapability" :
         {

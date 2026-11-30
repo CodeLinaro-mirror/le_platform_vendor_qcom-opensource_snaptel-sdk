@@ -99,7 +99,8 @@ class ServingManagerServerImpl final
     void handleNetworkRejectionUpdateEvent(std::string eventParams);
     void triggerSystemSelectionPreferenceEvent(int slotId, std::vector<uint8_t> ratPrefs,
         int domain, std::vector<int> gsmBandPrefs, std::vector<int> wcdmaBandPrefs,
-        std::vector<int> lteBandPrefs, std::vector<int> nsaBandPrefs, std::vector<int> saBandPrefs);
+        std::vector<int> lteBandPrefs, std::vector<int> nsaBandPrefs, std::vector<int> saBandPrefs,
+        std::vector<int> ntnBandPrefs = {});
     std::vector<int> readBandPreferenceFromEvent(std::string eventParams);
     std::shared_ptr<telux::common::AsyncTaskQueue<void>> taskQ_;
     void handleRrcStateEvent(std::string eventParams);

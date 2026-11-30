@@ -75,6 +75,14 @@
 #define MIN_NB1_NTN_RSSI -100
 #define MAX_NB1_NTN_RSSI -25
 
+// NR5G NTN constants (QMI units)
+#define MIN_NR5G_NTN_RSRP -140
+#define MAX_NR5G_NTN_RSRP -44
+#define MIN_NR5G_NTN_RSRQ -43
+#define MAX_NR5G_NTN_RSRQ 20
+#define MIN_NR5G_NTN_RSSNR -230
+#define MAX_NR5G_NTN_RSSNR 400
+
 namespace telux {
 
 namespace tel {
@@ -138,6 +146,22 @@ std::map<SignalStrengthLevel, int> nr5gRssnrLevelMap {
    {SignalStrengthLevel::LEVEL_5, 300},
 };
 
+std::map<SignalStrengthLevel, int> nr5gNtnRsrpLevelMap {
+   {SignalStrengthLevel::LEVEL_1, -140},
+   {SignalStrengthLevel::LEVEL_2, -115},
+   {SignalStrengthLevel::LEVEL_3, -90},
+   {SignalStrengthLevel::LEVEL_4, -80},
+   {SignalStrengthLevel::LEVEL_5, -65},
+};
+
+std::map<SignalStrengthLevel, int> nr5gNtnRssnrLevelMap {
+   {SignalStrengthLevel::LEVEL_1, -230},
+   {SignalStrengthLevel::LEVEL_2, -50},
+   {SignalStrengthLevel::LEVEL_3, 50},
+   {SignalStrengthLevel::LEVEL_4, 150},
+   {SignalStrengthLevel::LEVEL_5, 300},
+};
+
 std::map<SignalStrengthLevel, int> nb1NtnRsrpLevelMap {
    {SignalStrengthLevel::LEVEL_1, -140},
    {SignalStrengthLevel::LEVEL_2, -100},
@@ -187,12 +211,14 @@ SignalStrength::SignalStrength(std::shared_ptr<LteSignalStrengthInfo> lteSignalS
     std::shared_ptr<GsmSignalStrengthInfo> gsmSignalStrengthInfo,
     std::shared_ptr<WcdmaSignalStrengthInfo> wcdmaSignalStrengthInfo,
     std::shared_ptr<Nr5gSignalStrengthInfo> nr5gSignalStrengthInfo,
-    std::shared_ptr<Nb1NtnSignalStrengthInfo> nb1NtnSignalStrengthInfo)
+    std::shared_ptr<Nb1NtnSignalStrengthInfo> nb1NtnSignalStrengthInfo,
+    std::shared_ptr<Nr5gNtnSignalStrengthInfo> nr5gNtnSignalStrengthInfo)
    : lteSS_(lteSignalStrengthInfo)
    , gsmSS_(gsmSignalStrengthInfo)
    , wcdmaSS_(wcdmaSignalStrengthInfo)
    , nr5gSS_(nr5gSignalStrengthInfo)
-   , nb1NtnSS_(nb1NtnSignalStrengthInfo) {
+   , nb1NtnSS_(nb1NtnSignalStrengthInfo)
+   , nr5gNtnSS_(nr5gNtnSignalStrengthInfo) {
     LOG(DEBUG, "Signal Strength Constructor");
 }
 
@@ -214,6 +240,61 @@ std::shared_ptr<Nr5gSignalStrengthInfo> SignalStrength::getNr5gSignalStrength() 
 
 std::shared_ptr<Nb1NtnSignalStrengthInfo> SignalStrength::getNb1NtnSignalStrength() {
     return nb1NtnSS_;
+}
+
+std::shared_ptr<Nr5gNtnSignalStrengthInfo> SignalStrength::getNr5gNtnSignalStrength() {
+    return nr5gNtnSS_;
+}
+
+Nr5gNtnSignalStrengthInfo::Nr5gNtnSignalStrengthInfo(int rsrp, int rsrq, int rssnr) {
+    LOG(DEBUG, __FUNCTION__, " Before range check, RSRP: ", rsrp, " RSRQ: ", rsrq,
+        " RSSNR: ", rssnr);
+    rsrp_           = inRange(rsrp, MIN_NR5G_NTN_RSRP, MAX_NR5G_NTN_RSRP);
+    signalStrength_ = rsrp_ == INVALID_SIGNAL_STRENGTH_VALUE ? INVALID_SIGNAL_STRENGTH_VALUE
+                                                             : rsrp_ - MIN_NR5G_NTN_RSRP;
+    rsrq_           = inRange(rsrq, MIN_NR5G_NTN_RSRQ, MAX_NR5G_NTN_RSRQ);
+    rssnr_          = inRange(rssnr, MIN_NR5G_NTN_RSSNR, MAX_NR5G_NTN_RSSNR);
+    rssi_           = INVALID_SIGNAL_STRENGTH_VALUE;
+    LOG(DEBUG, __FUNCTION__, " After range check, RSRP: ", rsrp_, " RSRQ: ", rsrq_,
+        " RSSNR: ", rssnr_);
+}
+const SignalStrengthLevel Nr5gNtnSignalStrengthInfo::getLevel() const {
+    SignalStrengthLevel rsrpLevel = SignalStrengthLevel::LEVEL_UNKNOWN;
+    if ((rsrp_ >= MIN_NR5G_NTN_RSRP) && (rsrp_ <= MAX_NR5G_NTN_RSRP)) {
+        rsrpLevel = calculateLevel(rsrp_, nr5gNtnRsrpLevelMap);
+    }
+
+    SignalStrengthLevel rssnrLevel = SignalStrengthLevel::LEVEL_UNKNOWN;
+    if ((rssnr_ >= MIN_NR5G_NTN_RSSNR) && (rssnr_ <= MAX_NR5G_NTN_RSSNR)) {
+        rssnrLevel = calculateLevel(rssnr_, nr5gNtnRssnrLevelMap);
+    }
+
+    // Use the strongest valid RSRP or RSSNR level, consistent with standard NR5G.
+    if (rsrpLevel != SignalStrengthLevel::LEVEL_UNKNOWN
+        && rssnrLevel != SignalStrengthLevel::LEVEL_UNKNOWN) {
+        return (rsrpLevel > rssnrLevel) ? rsrpLevel : rssnrLevel;
+    }
+
+    if (rssnrLevel != SignalStrengthLevel::LEVEL_UNKNOWN)
+        return rssnrLevel;
+
+    if (rsrpLevel != SignalStrengthLevel::LEVEL_UNKNOWN)
+        return rsrpLevel;
+
+    return SignalStrengthLevel::LEVEL_UNKNOWN;
+}
+const int Nr5gNtnSignalStrengthInfo::getDbm() const {
+    return rsrp_;
+}
+const int Nr5gNtnSignalStrengthInfo::getRsrq() const {
+    return rsrq_;
+}
+const int Nr5gNtnSignalStrengthInfo::getRssnr() const {
+    return rssnr_;
+}
+
+const int Nr5gNtnSignalStrengthInfo::getNr5gNtnSignalStrength() const {
+    return signalStrength_;
 }
 
 LteSignalStrengthInfo::LteSignalStrengthInfo(

@@ -51,7 +51,7 @@
 
 #define DEFAULT_PHONE_ID 1
 #define INVALID_PHONE_ID -1
-#define THRESHOLD_LIST_MAX 10
+#define THRESHOLD_LIST_MAX 32
 
 namespace telux {
 
@@ -598,6 +598,7 @@ enum class RadioTechnology {
     RADIO_TECH_LTE_CA, /**< Network type is LTE CA */
     RADIO_TECH_NR5G, /**< Network type is NR5G */
     RADIO_TECH_NB1_NTN, /**< Network type is NB-IoT(NB1) Non Terrestrial Network(NTN) */
+    RADIO_TECH_NR5G_NTN, /**< Network type is NR5G Non Terrestrial Network(NTN) */
 };
 
 /**
@@ -612,6 +613,7 @@ enum class NetworkMode {
     NR5G_SA, /**< Network mode is NR5G SA */
     NR5G_NSA, /**< Network mode is NR5G NSA */
     NB1_NTN, /**< Network mode is NB-IoT(NB1) Non Terrestrial Network(NTN) */
+    NR5G_NTN, /**< Network mode is NR5G Non Terrestrial Network(NTN) */
 };
 
 /**
@@ -628,6 +630,7 @@ enum class RATCapability {
     NR5G, /**< NR5G NSA mode */
     NR5GSA, /**< NR5G SA mode */
     NB1_NTN, /**< NB-IoT(NB1) Non Terrestrial Network(NTN) mode */
+    NR5G_NTN, /**< NR5G Non Terrestrial Network(NTN) mode */
 };
 
 using RATCapabilitiesMask = std::bitset<16>;

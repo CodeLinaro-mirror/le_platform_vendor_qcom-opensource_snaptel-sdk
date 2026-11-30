@@ -317,6 +317,7 @@ message GetCardStateRequest {
      repeated LteRFBand lte_pref_bands = 6;
      repeated NrRFBand nsa_pref_bands = 7;
      repeated NrRFBand sa_pref_bands = 8;
+     repeated NrRFBand ntn_pref_bands = 9;
  }
 
  message SystemInfoEvent {
@@ -1250,6 +1251,7 @@ enum NetworkMode {
     NR5G_SA_MODE = 4;    /**< Network mode is NR5G SA */
     NR5G_NSA_MODE = 5;   /**< Network mode is NR5G NSA */
     NB1_NTN_MODE = 6;    /**< Network mode is NB-IoT(NB1) Non Terrestrial Network(NTN) */
+    NR5G_NTN_MODE = 7;   /**< Network mode is NR5G Non Terrestrial Network(NTN) */
     UNKNOWN_MODE = -1;   /**< Network mode is unknown */
 }
 
@@ -1845,6 +1847,7 @@ message UpdateECallMsdResponse {
      PREF_NR5G_NSA = 7;
      PREF_NR5G_SA = 8;
      PREF_NB1_NTN = 9;
+     PREF_NR5G_NTN = 10;
  }
 
  enum GsmRFBand {
@@ -2692,6 +2695,7 @@ enum RadioTechnology {
     RADIO_TECH_LTE_CA = 19;
     RADIO_TECH_NR5G = 20;
     RADIO_TECH_NB1_NTN = 21;
+    RADIO_TECH_NR5G_NTN = 22;
 }
 
 enum VoiceServiceTechnology {
@@ -2712,6 +2716,7 @@ enum RATCapability {
     NR5G = 7;
     NR5GSA = 8;
     NB1_NTN = 9;
+    NR5G_NTN = 10;
     RAT_CAP_INVALID = -1;
 }
 
@@ -2845,6 +2850,7 @@ message CellInfo {
         TDSCDMA = 5;
         NR5G = 6;
         NB1_NTN = 7;
+        NR5G_NTN = 8;
    }
    CellType cell_type = 1;
    bool registered = 2;
@@ -2953,6 +2959,28 @@ message Nb1NtnSignalStrengthInfo {
     int32 rssi = 5;
 }
 
+message Nr5gNtnCellInfo {
+    Nr5gNtnCellIdentity nr5g_ntn_cell_identity = 1;
+    Nr5gNtnSignalStrengthInfo nr5g_ntn_signal_strength_info = 2;
+    reserved 3, 4;
+}
+
+message Nr5gNtnCellIdentity {
+    uint32 lac = 1;
+    uint64 cell_id = 2;
+    uint32 tac = 3;
+    uint32 pci = 4;
+    uint32 arfcn = 5;
+    string mcc = 6;
+    string mnc = 7;
+}
+
+message Nr5gNtnSignalStrengthInfo {
+    int32 rsrp = 1;
+    int32 rsrq = 2;
+    int32 rssnr = 3;
+}
+
 message CellInfoList {
     CellInfo cell_type = 1;
     GsmCellInfo gsm_cell_info = 2;
@@ -2962,6 +2990,7 @@ message CellInfoList {
     Nb1NtnCellInfo nb1_ntn_cell_info = 6;
     int32 phone_id = 7;
     string mcc = 8;
+    Nr5gNtnCellInfo nr5g_ntn_cell_info = 9;
 }
 
 message RequestCellInfoListReply {
@@ -3011,6 +3040,7 @@ message SignalStrength {
     LteSignalStrengthInfo lte_signal_strength_info = 3;
     Nr5gSignalStrengthInfo nr5g_signal_strength_info = 4;
     Nb1NtnSignalStrengthInfo nb1_ntn_signal_strength_info = 5;
+    Nr5gNtnSignalStrengthInfo nr5g_ntn_signal_strength_info = 6;
 }
 
 message SignalStrengthChangeEvent {
@@ -3246,6 +3276,7 @@ message RequestRFBandPreferencesReply {
     commonStub.Status status = 7;
     int32 delay = 8;
     bool is_callback = 9;
+    repeated NrRFBand ntn_pref_bands = 10;
 }
 
 message SetRFBandPreferencesRequest {
@@ -3255,6 +3286,7 @@ message SetRFBandPreferencesRequest {
     repeated LteRFBand lte_pref_bands = 4;
     repeated NrRFBand nsa_pref_bands = 5;
     repeated NrRFBand sa_pref_bands = 6;
+    repeated NrRFBand ntn_pref_bands = 7;
 }
 
 message SetRFBandPreferencesReply {

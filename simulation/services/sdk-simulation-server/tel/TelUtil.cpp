@@ -4,6 +4,7 @@
  */
 
 #include "TelUtil.hpp"
+#include <telux/tel/PhoneDefines.hpp>
 #include "libs/common/JsonParser.hpp"
 #include "libs/common/Logger.hpp"
 #include "libs/common/event-manager/EventParserUtil.hpp"
@@ -26,7 +27,7 @@
 #define SLOT_1 1
 #define SLOT_2 2
 #define DEFAULT_SLOT_ID SLOT_1
-#define MAX_THRESHOLD_LIST 10
+#define MAX_THRESHOLD_LIST THRESHOLD_LIST_MAX
 
 namespace telux {
 namespace tel {
@@ -324,6 +325,29 @@ JsonData TelUtil::readSignalStrengthRespFromJsonFile(
             data.stateRootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nb1NtnSignalStrengthInfo"]
                              ["rssi"]
                                  .asInt());
+        if (servingRat == telStub::RadioTechnology::RADIO_TECH_NR5G_NTN) {
+            auto *ntn
+                = response->mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info();
+            ntn->set_rsrp(
+                data.stateRootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrengthIn"
+                                                                           "fo"]["rsrp"]
+                    .asInt());
+            ntn->set_rsrq(
+                data.stateRootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrengthIn"
+                                                                           "fo"]["rsrq"]
+                    .asInt());
+            ntn->set_rssnr(
+                data.stateRootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrengthIn"
+                                                                           "fo"]["rssnr"]
+                    .asInt());
+        } else {
+            response->mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info()->set_rsrp(
+                INVALID_SIGNAL_STRENGTH_VALUE);
+            response->mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info()->set_rsrq(
+                INVALID_SIGNAL_STRENGTH_VALUE);
+            response->mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info()->set_rssnr(
+                INVALID_SIGNAL_STRENGTH_VALUE);
+        }
         response->set_phone_id(phoneId);
     } else {
         LOG(ERROR, __FUNCTION__, " Unable to fetch signal strength");
@@ -717,6 +741,37 @@ JsonData TelUtil::readCellInfoListRespFromJsonFile(
                             ->set_rssi(
                                 requestedCell["nb1NtnCellInfo"]["nb1NtnSignalStrengthInfo"]["rssi"]
                                     .asInt());
+                        break;
+                    }
+                    case telStub::CellInfo_CellType_NR5G_NTN: {
+                        auto *ntn      = cellInfo->mutable_nr5g_ntn_cell_info();
+                        auto *identity = ntn->mutable_nr5g_ntn_cell_identity();
+                        const auto &identityJson
+                            = requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"];
+                        identity->set_mcc(identityJson["mcc"].asString());
+                        identity->set_mnc(identityJson["mnc"].asString());
+                        identity->set_lac(
+                            requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["lac"].asInt());
+                        identity->set_cell_id(
+                            requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["cellId"]
+                                .asUInt64());
+                        identity->set_tac(
+                            requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["tac"].asInt());
+                        identity->set_pci(
+                            requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["pci"].asInt());
+                        identity->set_arfcn(
+                            requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["arfcn"]
+                                .asInt());
+                        auto *signal = ntn->mutable_nr5g_ntn_signal_strength_info();
+                        signal->set_rsrp(
+                            requestedCell["nr5gNtnCellInfo"]["nr5gNtnSignalStrengthInfo"]["rsrp"]
+                                .asInt());
+                        signal->set_rsrq(
+                            requestedCell["nr5gNtnCellInfo"]["nr5gNtnSignalStrengthInfo"]["rsrq"]
+                                .asInt());
+                        signal->set_rssnr(
+                            requestedCell["nr5gNtnCellInfo"]["nr5gNtnSignalStrengthInfo"]["rssnr"]
+                                .asInt());
                         break;
                     }
                     case telStub::CellInfo_CellType_CDMA:
@@ -1213,6 +1268,36 @@ telux::common::ErrorCode TelUtil::readCellInfoListEventFromJsonFile(
                                 .asInt());
                     break;
                 }
+                case telStub::CellInfo_CellType_NR5G_NTN: {
+                    auto *ntn      = cellInfo->mutable_nr5g_ntn_cell_info();
+                    auto *identity = ntn->mutable_nr5g_ntn_cell_identity();
+                    const auto &identityJson
+                        = requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"];
+                    identity->set_mcc(identityJson["mcc"].asString());
+                    identity->set_mnc(identityJson["mnc"].asString());
+                    identity->set_lac(
+                        requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["lac"].asInt());
+                    identity->set_cell_id(
+                        requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["cellId"]
+                            .asUInt64());
+                    identity->set_tac(
+                        requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["tac"].asInt());
+                    identity->set_pci(
+                        requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["pci"].asInt());
+                    identity->set_arfcn(
+                        requestedCell["nr5gNtnCellInfo"]["nr5gNtnCellIdentity"]["arfcn"].asInt());
+                    auto *signal = ntn->mutable_nr5g_ntn_signal_strength_info();
+                    signal->set_rsrp(
+                        requestedCell["nr5gNtnCellInfo"]["nr5gNtnSignalStrengthInfo"]["rsrp"]
+                            .asInt());
+                    signal->set_rsrq(
+                        requestedCell["nr5gNtnCellInfo"]["nr5gNtnSignalStrengthInfo"]["rsrq"]
+                            .asInt());
+                    signal->set_rssnr(
+                        requestedCell["nr5gNtnCellInfo"]["nr5gNtnSignalStrengthInfo"]["rssnr"]
+                            .asInt());
+                    break;
+                }
                 case telStub::CellInfo_CellType_CDMA:
                 case telStub::CellInfo_CellType_TDSCDMA:
                 default:
@@ -1501,6 +1586,25 @@ telux::common::ErrorCode TelUtil::readSignalStrengthFromJsonFile(
         " nb1NtnRsrq: ", signalStrength.mutable_nb1_ntn_signal_strength_info()->rsrq(),
         " nb1NtnRssnr: ", signalStrength.mutable_nb1_ntn_signal_strength_info()->rssnr(),
         " nb1NtnRssi: ", signalStrength.mutable_nb1_ntn_signal_strength_info()->rssi());
+    if (servingRat == telStub::RadioTechnology::RADIO_TECH_NR5G_NTN) {
+        auto *ntn = signalStrength.mutable_nr5g_ntn_signal_strength_info();
+        ntn->set_rsrp(stateRootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrengthI"
+                                                                            "nfo"]["rsrp"]
+                          .asInt());
+        ntn->set_rsrq(stateRootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrengthI"
+                                                                            "nfo"]["rsrq"]
+                          .asInt());
+        ntn->set_rssnr(stateRootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrength"
+                                                                             "Info"]["rssnr"]
+                           .asInt());
+    } else {
+        signalStrength.mutable_nr5g_ntn_signal_strength_info()->set_rsrp(
+            INVALID_SIGNAL_STRENGTH_VALUE);
+        signalStrength.mutable_nr5g_ntn_signal_strength_info()->set_rsrq(
+            INVALID_SIGNAL_STRENGTH_VALUE);
+        signalStrength.mutable_nr5g_ntn_signal_strength_info()->set_rssnr(
+            INVALID_SIGNAL_STRENGTH_VALUE);
+    }
     return error;
 }
 
@@ -2240,6 +2344,54 @@ telux::common::ErrorCode TelUtil::writeSignalStrengthToJsonFile(
                     = rsrq;
                 rootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gSignalStrengthInfo"]["rssnr"]
                     = rssnr;
+            } else if (rat == "NR5G_NTN") {
+                token = telux::common::EventParserUtil::getNextToken(
+                    params[index], DEFAULT_DELIMITER);
+                int rsrp = std::stoi(token);
+                token    = telux::common::EventParserUtil::getNextToken(
+                    params[index], DEFAULT_DELIMITER);
+                int rsrq = std::stoi(token);
+                token    = telux::common::EventParserUtil::getNextToken(
+                    params[index], DEFAULT_DELIMITER);
+                int rssnr = std::stoi(token);
+                LOG(DEBUG, __FUNCTION__, " nr5gNtn rsrp: ", rsrp, " rsrq: ", rsrq,
+                    " rssnr: ", rssnr);
+                if (servingRat == static_cast<int>(telStub::RadioTechnology::RADIO_TECH_NR5G_NTN)) {
+                    int oldValue
+                        = rootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrengthIn"
+                                                                           "fo"]["rsrp"]
+                              .asInt();
+                    notify = checkSignalStrengthCriteriaAndNotify(phoneId,
+                        telStub::RadioTechnology::RADIO_TECH_NR5G_NTN,
+                        telStub::SignalStrengthMeasurementType::RSRP, oldValue, rsrp);
+                    if (!notify) {
+                        oldValue
+                            = rootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStreng"
+                                                                               "thInfo"]["rsrq"]
+                                  .asInt();
+                        notify = checkSignalStrengthCriteriaAndNotify(phoneId,
+                            telStub::RadioTechnology::RADIO_TECH_NR5G_NTN,
+                            telStub::SignalStrengthMeasurementType::RSRQ, oldValue, rsrq);
+                    }
+                    if (!notify) {
+                        oldValue
+                            = rootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStreng"
+                                                                               "thInfo"]["rssnr"]
+                                  .asInt();
+                        notify = checkSignalStrengthCriteriaAndNotify(phoneId,
+                            telStub::RadioTechnology::RADIO_TECH_NR5G_NTN,
+                            telStub::SignalStrengthMeasurementType::SNR, oldValue, rssnr);
+                    }
+                }
+                rootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrengthInfo"]["rsr"
+                                                                                              "p"]
+                    = rsrp;
+                rootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrengthInfo"]["rsr"
+                                                                                              "q"]
+                    = rsrq;
+                rootObj[TEL_PHONE_MANAGER]["signalStrengthInfo"]["nr5gNtnSignalStrengthInfo"]["rssn"
+                                                                                              "r"]
+                    = rssnr;
             } else if (rat == "NB1_NTN") {
                 token = telux::common::EventParserUtil::getNextToken(
                     params[index], DEFAULT_DELIMITER);
@@ -2364,7 +2516,7 @@ telux::common::ErrorCode TelUtil::writeCellInfoListToJsonFile(
             ::telStub::CellInfo_CellType cellType = static_cast<::telStub::CellInfo_CellType>(cell);
             if (cell < (static_cast<int>(::telStub::CellInfo_CellType::CellInfo_CellType_GSM))
                 || cell > (static_cast<int>(
-                       ::telStub::CellInfo_CellType::CellInfo_CellType_NB1_NTN))) {
+                       ::telStub::CellInfo_CellType::CellInfo_CellType_NR5G_NTN))) {
                 LOG(ERROR, __FUNCTION__, " Invalid input for cell type");
                 return telux::common::ErrorCode::INVALID_ARGUMENTS;
             }
@@ -2646,6 +2798,45 @@ telux::common::ErrorCode TelUtil::writeCellInfoListToJsonFile(
                         = rssi;
                     break;
                 }
+                case ::telStub::CellInfo_CellType::CellInfo_CellType_NR5G_NTN: {
+                    std::string mcc = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    std::string mnc = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    token           = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    int lac         = std::stoi(token);
+                    token           = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    Json::UInt64 cellId = std::stoull(token);
+                    token     = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    int tac   = std::stoi(token);
+                    token     = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    int pci   = std::stoi(token);
+                    token     = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    int arfcn = std::stoi(token);
+                    token     = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    int rsrp  = std::stoi(token);
+                    token     = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    int rsrq  = std::stoi(token);
+                    token     = EventParserUtil::getNextToken(params[i], DEFAULT_DELIMITER);
+                    int rssnr = std::stoi(token);
+                    auto &nr5gNtnCell
+                        = rootObj[TEL_PHONE_MANAGER]["cellInfo"]["cellList"][i - 1]["nr5gNtnCellInf"
+                                                                                    "o"];
+                    auto &identity     = nr5gNtnCell["nr5gNtnCellIdentity"];
+                    identity["mcc"]    = mcc;
+                    identity["mnc"]    = mnc;
+                    identity["lac"]    = lac;
+                    identity["cellId"] = cellId;
+                    identity["tac"]    = tac;
+                    identity["pci"]    = pci;
+                    identity["arfcn"]  = arfcn;
+                    auto &signal       = nr5gNtnCell["nr5gNtnSignalStrengthInfo"];
+                    signal["rsrp"]     = rsrp;
+                    signal["rsrq"]     = rsrq;
+                    signal["rssnr"]    = rssnr;
+                    LOG(DEBUG, __FUNCTION__, " NR5G-NTN mcc:", mcc, " mnc:", mnc, " lac:", lac,
+                        " cellId:", cellId, " tac:", tac, " pci:", pci, " arfcn:", arfcn,
+                        " rsrp:", rsrp, " rsrq:", rsrq, " rssnr:", rssnr);
+                    break;
+                }
                 case ::telStub::CellInfo_CellType::CellInfo_CellType_CDMA:
                 case ::telStub::CellInfo_CellType::CellInfo_CellType_TDSCDMA:
                 default: {
@@ -2897,6 +3088,15 @@ telStub::SignalStrengthChangeEvent TelUtil::createSignalStrengthEvent(
     signalStrengthChangeEvent.mutable_signal_strength()
         ->mutable_nb1_ntn_signal_strength_info()
         ->set_rssi(strength.nb1_ntn_signal_strength_info().rssi());
+    signalStrengthChangeEvent.mutable_signal_strength()
+        ->mutable_nr5g_ntn_signal_strength_info()
+        ->set_rsrp(strength.nr5g_ntn_signal_strength_info().rsrp());
+    signalStrengthChangeEvent.mutable_signal_strength()
+        ->mutable_nr5g_ntn_signal_strength_info()
+        ->set_rsrq(strength.nr5g_ntn_signal_strength_info().rsrq());
+    signalStrengthChangeEvent.mutable_signal_strength()
+        ->mutable_nr5g_ntn_signal_strength_info()
+        ->set_rssnr(strength.nr5g_ntn_signal_strength_info().rssnr());
     return signalStrengthChangeEvent;
 }
 
@@ -2948,6 +3148,15 @@ telStub::SignalStrengthChangeEvent TelUtil::createSignalStrengthWithDefaultValue
         ->set_rsrq(INVALID_SIGNAL_STRENGTH_VALUE);
     signalStrengthChangeEvent.mutable_signal_strength()
         ->mutable_nb1_ntn_signal_strength_info()
+        ->set_rssnr(INVALID_SIGNAL_STRENGTH_VALUE);
+    signalStrengthChangeEvent.mutable_signal_strength()
+        ->mutable_nr5g_ntn_signal_strength_info()
+        ->set_rsrp(INVALID_SIGNAL_STRENGTH_VALUE);
+    signalStrengthChangeEvent.mutable_signal_strength()
+        ->mutable_nr5g_ntn_signal_strength_info()
+        ->set_rsrq(INVALID_SIGNAL_STRENGTH_VALUE);
+    signalStrengthChangeEvent.mutable_signal_strength()
+        ->mutable_nr5g_ntn_signal_strength_info()
         ->set_rssnr(INVALID_SIGNAL_STRENGTH_VALUE);
     return signalStrengthChangeEvent;
 }
@@ -3007,6 +3216,8 @@ telStub::RATCapability TelUtil::convertRATCapStringToEnum(std::string radioCap) 
         return telStub::RATCapability::NR5GSA;
     } else if (radioCap == "NB1_NTN") {
         return telStub::RATCapability::NB1_NTN;
+    } else if (radioCap == "NR5G_NTN") {
+        return telStub::RATCapability::NR5G_NTN;
     } else {
         LOG(ERROR, " Invalid radio capability");
     }

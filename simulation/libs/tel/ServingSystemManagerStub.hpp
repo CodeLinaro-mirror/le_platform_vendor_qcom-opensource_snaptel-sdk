@@ -47,6 +47,7 @@ class RFBandList : public IRFBandList {
     std::vector<LteRFBand> lteBands_;
     std::vector<NrRFBand> saBands_;
     std::vector<NrRFBand> nsaBands_;
+    std::vector<NrRFBand> ntnBands_;
     std::vector<NrRFBand> nrBands_;
     std::mutex mtx_;
 };
@@ -64,6 +65,8 @@ class ServingSystemManagerStub : public IServingSystemManager,
     telux::common::Status setRatPreference(
         RatPreference ratPref, common::ResponseCallback callback) override;
     telux::common::Status requestRatPreference(RatPreferenceCallback callback) override;
+    telux::common::ErrorCode setNr5gNtnMode(Nr5gNtnMode mode) override;
+    telux::common::ErrorCode getNr5gNtnMode(Nr5gNtnMode &mode) override;
 
     telux::common::Status setServiceDomainPreference(
         ServiceDomainPreference serviceDomain, common::ResponseCallback callback) override;
@@ -114,6 +117,7 @@ class ServingSystemManagerStub : public IServingSystemManager,
     std::vector<CallBarringInfo> lastCallBarringInfo_ = {};
     SmsCapability lastSmsCapability_
         = {RadioTechnology::RADIO_TECH_UNKNOWN, SmsDomain::UNKNOWN, NtnSmsStatus::UNKNOWN};
+    Nr5gNtnMode nr5gNtnMode_ = Nr5gNtnMode::DISABLE;
     void setServiceStatus(telux::common::ServiceStatus status);
     void initSync();
     void handleSystemInfoChanged(::telStub::SystemInfoEvent event);

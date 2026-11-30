@@ -251,6 +251,38 @@ void MySignalStrengthCallback::signalStrengthResponse(
                  << std::endl;
     }
 
+    auto nr5gNtnSignalStrength = signalStrength->getNr5gNtnSignalStrength();
+    if (nr5gNtnSignalStrength != nullptr) {
+        if (nr5gNtnSignalStrength->getNr5gNtnSignalStrength() == INVALID_SIGNAL_STRENGTH_VALUE) {
+            PRINT_CB << "NR5G NTN Signal Strength: UNAVAILABLE" << std::endl;
+        } else {
+            PRINT_CB
+                << "NR5G NTN Signal Strength: " << nr5gNtnSignalStrength->getNr5gNtnSignalStrength()
+                << std::endl;
+        }
+        if (nr5gNtnSignalStrength->getDbm() == INVALID_SIGNAL_STRENGTH_VALUE) {
+            PRINT_CB << "NR5G NTN Reference Signal Receive Power(in dBm): UNAVAILABLE" << std::endl;
+        } else {
+            PRINT_CB << "NR5G NTN Reference Signal Receive Power(in dBm): "
+                     << nr5gNtnSignalStrength->getDbm() << std::endl;
+        }
+        if (nr5gNtnSignalStrength->getRsrq() == INVALID_SIGNAL_STRENGTH_VALUE) {
+            PRINT_CB << "NR5G NTN Reference Signal Receive Quality(in dB): UNAVAILABLE"
+                     << std::endl;
+        } else {
+            PRINT_CB << "NR5G NTN Reference Signal Receive Quality(in dB): "
+                     << nr5gNtnSignalStrength->getRsrq() << std::endl;
+        }
+        if (nr5gNtnSignalStrength->getRssnr() == INVALID_SIGNAL_STRENGTH_VALUE) {
+            PRINT_CB << "NR5G NTN Reference Signal SNR(in dB): UNAVAILABLE" << std::endl;
+        } else {
+            PRINT_CB << "NR5G NTN Reference Signal SNR(in dB): "
+                     << nr5gNtnSignalStrength->getRssnr() * 0.1 << std::endl;
+        }
+        PRINT_CB
+            << "NR5G NTN Signal Level: " << signalLevelToString(nr5gNtnSignalStrength->getLevel())
+            << std::endl;
+    }
     if (signalStrength->getNb1NtnSignalStrength() != nullptr) {
         if (signalStrength->getNb1NtnSignalStrength()->getSignalStrength()
             == INVALID_SIGNAL_STRENGTH_VALUE) {

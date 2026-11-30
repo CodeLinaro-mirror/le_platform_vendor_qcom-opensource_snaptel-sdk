@@ -287,6 +287,52 @@ const int Nb1NtnCellIdentity::getEarfcn() {
     return earfcn_;
 }
 
+Nr5gNtnCellIdentity::Nr5gNtnCellIdentity(std::string mcc, std::string mnc, uint16_t lac,
+    uint64_t cellId, uint32_t tac, uint16_t pci, uint32_t arfcn)
+   : mcc_(mcc)
+   , mnc_(mnc)
+   , lac_(lac)
+   , cellId_(cellId)
+   , tac_(tac)
+   , pci_(pci)
+   , arfcn_(arfcn) {
+}
+
+const std::string Nr5gNtnCellIdentity::getMobileCountryCode() {
+    return mcc_;
+}
+const std::string Nr5gNtnCellIdentity::getMobileNetworkCode() {
+    return mnc_;
+}
+uint16_t Nr5gNtnCellIdentity::getLac() {
+    return lac_;
+}
+uint64_t Nr5gNtnCellIdentity::getCellId() {
+    return cellId_;
+}
+uint32_t Nr5gNtnCellIdentity::getTrackingAreaCode() {
+    return tac_;
+}
+uint16_t Nr5gNtnCellIdentity::getPhysicalCellId() {
+    return pci_;
+}
+uint32_t Nr5gNtnCellIdentity::getArfcn() {
+    return arfcn_;
+}
+Nr5gNtnCellInfo::Nr5gNtnCellInfo(
+    int registered, Nr5gNtnCellIdentity id, Nr5gNtnSignalStrengthInfo ss)
+   : id_(id)
+   , ssInfo_(ss) {
+    registered_ = registered;
+    type_       = CellType::NR5G_NTN;
+}
+Nr5gNtnCellIdentity Nr5gNtnCellInfo::getCellIdentity() {
+    return id_;
+}
+Nr5gNtnSignalStrengthInfo Nr5gNtnCellInfo::getSignalStrengthInfo() {
+    return ssInfo_;
+}
+
 }  // end of namespace tel
 
 }  // end namespace telux

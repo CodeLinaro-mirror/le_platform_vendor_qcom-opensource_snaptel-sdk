@@ -342,6 +342,9 @@ class IPhone {
      * - NR5G    SNR              : -200 to 300 (in dB)
      * - NR5G    RSRP             : -140 to -44 (in dBm)
      * - NR5G    RSRQ             : -20 to -3   (in dB)
+     * - NR5G-NTN SNR             : -230 to 400 (in dB)
+     * - NR5G-NTN RSRP            : -140 to -44 (in dBm)
+     * - NR5G-NTN RSRQ            : -43 to 20 (in dB)
      *
      * This configuration is a global setting. The signal strength setting does not persist through
      * device reboot and needs to be configured again. On reboot, the default signal strength
@@ -351,7 +354,7 @@ class IPhone {
      * On platforms with access control enabled, the caller needs to have the TELUX_TEL_PHONE_MGMT
      * permission to successfully invoke this API.
      *
-     * @note This API is not supported for @ref telux::tel::RadioTechnology::RADIO_TECH_NB1_NTN
+     * @note This API is not supported for @ref telux::tel::RadioTechnology::RADIO_TECH_NB1_NTN.
      *
      * @param [in] signalStrengthConfigEx   Signal strength configuration.
      * @param [in] hysteresisMs             (Optional) Signal strength hysteresis timer in

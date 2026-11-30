@@ -82,6 +82,9 @@ std::string MyServingSystemHelper::getRatPreference(telux::tel::RatPreference pr
     if (preference[telux::tel::PREF_NB1_NTN]) {
         ratPrefString += " NB1_NTN \n";
     }
+    if (preference[telux::tel::PREF_NR5G_NTN]) {
+        ratPrefString += " NR5G_NTN \n";
+    }
     return ratPrefString;
 }
 
@@ -386,6 +389,9 @@ std::string MyServingSystemHelper::rrcRatToString(telux::tel::NetworkMode rrcRat
             break;
         case telux::tel::NetworkMode::NR5G_NSA:
             rat = "NR5G_NSA";
+            break;
+        case telux::tel::NetworkMode::NR5G_NTN:
+            rat = "NR5G_NTN";
             break;
         default:
             rat = "Unknown";
@@ -821,6 +827,54 @@ std::string MyServingSystemHelper::RFBandtoString(telux::tel::RFBand band) {
             return "NR5G_BAND_93";
         case telux::tel::RFBand::NR5G_BAND_94:
             return "NR5G_BAND_94";
+        case telux::tel::RFBand::NR5G_BAND_96:
+            return "NR5G_BAND_96";
+        case telux::tel::RFBand::NR5G_BAND_106:
+            return "NR5G_BAND_106";
+        case telux::tel::RFBand::NR5G_BAND_67:
+            return "NR5G_BAND_67";
+        case telux::tel::RFBand::NR5G_BAND_68:
+            return "NR5G_BAND_68";
+        case telux::tel::RFBand::NR5G_BAND_89:
+            return "NR5G_BAND_89";
+        case telux::tel::RFBand::NR5G_BAND_95:
+            return "NR5G_BAND_95";
+        case telux::tel::RFBand::NR5G_BAND_97:
+            return "NR5G_BAND_97";
+        case telux::tel::RFBand::NR5G_BAND_98:
+            return "NR5G_BAND_98";
+        case telux::tel::RFBand::NR5G_BAND_99:
+            return "NR5G_BAND_99";
+        case telux::tel::RFBand::NR5G_BAND_104:
+            return "NR5G_BAND_104";
+        case telux::tel::RFBand::NR5G_BAND_47:
+            return "NR5G_BAND_47";
+        case telux::tel::RFBand::NR5G_BAND_102:
+            return "NR5G_BAND_102";
+        case telux::tel::RFBand::NR5G_BAND_105:
+            return "NR5G_BAND_105";
+        case telux::tel::RFBand::NR5G_BAND_100:
+            return "NR5G_BAND_100";
+        case telux::tel::RFBand::NR5G_BAND_101:
+            return "NR5G_BAND_101";
+        case telux::tel::RFBand::NR5G_BAND_31:
+            return "NR5G_BAND_31";
+        case telux::tel::RFBand::NR5G_BAND_72:
+            return "NR5G_BAND_72";
+        case telux::tel::RFBand::NR5G_BAND_109:
+            return "NR5G_BAND_109";
+        case telux::tel::RFBand::NR5G_BAND_250:
+            return "NR5G_BAND_250";
+        case telux::tel::RFBand::NR5G_BAND_251:
+            return "NR5G_BAND_251";
+        case telux::tel::RFBand::NR5G_BAND_252:
+            return "NR5G_BAND_252";
+        case telux::tel::RFBand::NR5G_BAND_253:
+            return "NR5G_BAND_253";
+        case telux::tel::RFBand::NR5G_BAND_255:
+            return "NR5G_BAND_255";
+        case telux::tel::RFBand::NR5G_BAND_256:
+            return "NR5G_BAND_256";
         default:
             return "Invalid band";
     }
@@ -979,6 +1033,13 @@ void MyServingSystemHelper::logRFBandList(
             PRINT_CB << "\n NR NSA bands are: " << std::endl;
             for (auto nrNsaBand : nrNsaBands) {
                 std::cout << "NR5G_BAND_" << static_cast<int>(nrNsaBand) << std::endl;
+            }
+        }
+        std::vector<telux::tel::NrRFBand> nrNtnBands = list->getNrBands(telux::tel::NrType::NTN);
+        if (!nrNtnBands.empty()) {
+            std::cout << "\n NR NTN bands are: " << std::endl;
+            for (auto nrNtnBand : nrNtnBands) {
+                std::cout << "NR5G_BAND_" << static_cast<int>(nrNtnBand) << std::endl;
             }
         }
     } else {

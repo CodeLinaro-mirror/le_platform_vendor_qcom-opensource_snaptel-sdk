@@ -446,6 +446,20 @@ telux::common::Status PhoneStub::requestCellInfo(telux::tel::CellInfoCallback ca
                 cellInfoList.emplace_back(nb1NtnCellInfo);
                 break;
             }
+            case CellType::NR5G_NTN: {
+                auto *cell     = response.mutable_cell_info_list(i)->mutable_nr5g_ntn_cell_info();
+                auto *identity = cell->mutable_nr5g_ntn_cell_identity();
+                auto *signal   = cell->mutable_nr5g_ntn_signal_strength_info();
+                Nr5gNtnCellIdentity ntnIdentity(identity->mcc(), identity->mnc(),
+                    static_cast<uint16_t>(identity->lac()), identity->cell_id(), identity->tac(),
+                    static_cast<uint16_t>(identity->pci()), identity->arfcn());
+                Nr5gNtnSignalStrengthInfo ntnSignal(
+                    signal->rsrp(), signal->rsrq(), signal->rssnr());
+                auto ntnCellInfo
+                    = std::make_shared<Nr5gNtnCellInfo>(registered, ntnIdentity, ntnSignal);
+                cellInfoList.emplace_back(ntnCellInfo);
+                break;
+            }
             case CellType::CDMA:
             case CellType::TDSCDMA:
             default:
@@ -549,8 +563,13 @@ telux::common::Status PhoneStub::requestSignalStrength(
             response.mutable_signal_strength()->mutable_nb1_ntn_signal_strength_info()->rsrq(),
             response.mutable_signal_strength()->mutable_nb1_ntn_signal_strength_info()->rssnr(),
             response.mutable_signal_strength()->mutable_nb1_ntn_signal_strength_info()->rssi());
+    std::shared_ptr<Nr5gNtnSignalStrengthInfo> nr5gNtnSignalStrength
+        = std::make_shared<Nr5gNtnSignalStrengthInfo>(
+            response.mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info()->rsrp(),
+            response.mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info()->rsrq(),
+            response.mutable_signal_strength()->mutable_nr5g_ntn_signal_strength_info()->rssnr());
     signalStrengthNotify = std::make_shared<SignalStrength>(lteSignalStrength, gsmSignalStrength,
-        wcdmaSignalStrength, nr5gSignalStrength, nb1NtnSignalStrength);
+        wcdmaSignalStrength, nr5gSignalStrength, nb1NtnSignalStrength, nr5gNtnSignalStrength);
     telux::common::ErrorCode error = static_cast<telux::common::ErrorCode>(response.error());
     telux::common::Status status   = static_cast<telux::common::Status>(response.status());
     bool isCallbackNeeded          = static_cast<bool>(response.iscallback());

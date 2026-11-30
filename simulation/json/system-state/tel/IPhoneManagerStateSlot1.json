@@ -10,22 +10,22 @@
             [
                 {
                     "slotId" : 1,
-                    "capabilities" : ["GSM", "WCDMA", "LTE", "NR5G", "NR5GSA"]
+                    "capabilities" : ["GSM", "WCDMA", "LTE", "NR5G", "NR5GSA", "NR5G_NTN"]
                 },
                 {
                      "slotId" : 2,
-                     "capabilities" : ["GSM", "WCDMA", "LTE", "NR5G", "NR5GSA", "NB1_NTN"]
+                     "capabilities" : ["GSM", "WCDMA", "LTE", "NR5G", "NR5GSA", "NB1_NTN", "NR5G_NTN"]
                 }
             ],
             "DeviceRATCapabilities" :
             [
                 {
                     "slotId" : 1,
-                    "capabilities" : ["GSM", "WCDMA", "LTE", "NR5G", "NR5GSA", "NB1_NTN"]
+                    "capabilities" : ["GSM", "WCDMA", "LTE", "NR5G", "NR5GSA", "NB1_NTN", "NR5G_NTN"]
                 },
                 {
                      "slotId" : 2,
-                     "capabilities" : ["GSM", "WCDMA", "LTE", "NR5G", "NR5GSA", "NB1_NTN"]
+                     "capabilities" : ["GSM", "WCDMA", "LTE", "NR5G", "NR5GSA", "NB1_NTN", "NR5G_NTN"]
                 }
             ]
         },
@@ -191,6 +191,12 @@
                 "rsrq" : 2147483647,
                 "rssnr" : 2147483647,
                 "rssi" : 2147483647
+            },
+            "nr5gNtnSignalStrengthInfo" :
+            {
+                "rsrp" : 2147483647,
+                "rsrq" : 2147483647,
+                "rssnr" : 2147483647
             }
         },
 

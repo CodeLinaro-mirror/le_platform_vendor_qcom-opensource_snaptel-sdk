@@ -59,6 +59,32 @@
 namespace telux {
 namespace tel {
 
+/**
+ * NR5G-NTN device operating mode.
+ *
+ * The NR5G-NTN mode controls whether the device operates with NR5G-NTN
+ * enabled. This setting is independent of the device's RAT preference.
+ */
+enum class Nr5gNtnMode {
+    /**
+     * Disable NR5G-NTN operation.
+     *
+     * The device disables NR5G-NTN operation and transitions to the TN RAT.
+     */
+    DISABLE = 0,
+
+    /**
+     * Enable NR5G-NTN test mode.
+     *
+     * The device operates exclusively in NR5G-NTN mode and does not apply
+     * normal fallback or RAT-selection behavior. This mode is intended for
+     * deterministic validation of satellite acquisition, registration, SMS,
+     * and related NR5G-NTN functionality using a test network or configured
+     * test setup.
+     */
+    TEST = 2,
+};
+
 // Forward declaration
 class IServingSystemListener;
 
@@ -131,7 +157,8 @@ enum RatPrefType {
     PREF_NR5G, /**< NR5G in SA or NSA mode */
     PREF_NR5G_NSA, /**< NSA mode of NR5G only. SA is not allowed */
     PREF_NR5G_SA, /**< SA mode of NR5G only. NSA is not allowed */
-    PREF_NB1_NTN /**< NB-IoT(NB1) Non Terrestrial Network(NTN) */
+    PREF_NB1_NTN, /**< NB-IoT(NB1) Non Terrestrial Network(NTN) */
+    PREF_NR5G_NTN /**< NR5G Non Terrestrial Network(NTN) */
 };
 
 /**
@@ -296,12 +323,13 @@ enum class LteCsCapability {
 };
 
 /**
- * Defines NR types.
+ * Defines NR types for terrestrial and non-terrestrial networks.
  */
 enum class NrType {
-    NSA = 0, /**<  NSA type of NR5G only. */
-    SA, /**<  SA type of NR5G only. */
-    COMBINED /**<  NSA and SA type of NR5G */
+    NSA = 0, /**< NSA deployment mode for terrestrial NR5G. */
+    SA, /**< SA deployment mode for terrestrial NR5G. */
+    COMBINED, /**< Combined NSA and SA deployment modes for terrestrial NR5G. */
+    NTN /**< NR5G Non-Terrestrial Network (NR-NTN). */
 };
 
 /**
@@ -347,7 +375,7 @@ class IRFBandList {
      */
     virtual void setLteBands(std::vector<LteRFBand> bands) = 0;
     /**
-     * @brief Set NR5G RF bands
+     * @brief Set NR5G RF bands, including NR5G-NTN bands
      *
      * @param [in] type     NR5G type @ref telux::tel::NrType
      * @param [in] bands    List of NR5G RF bands @ref telux::tel::NrRFBand
@@ -373,7 +401,7 @@ class IRFBandList {
      */
     virtual bool isLteBandPresent(LteRFBand band) = 0;
     /**
-     * @brief Check if specific NR5G RF band is present
+     * @brief Check if specific NR5G or NR5G-NTN RF band is present
      *
      * @param [in] type    NR5G type @ref telux::tel::NrType
      * @param [in] band    @ref telux::tel::NrRFBand
@@ -399,8 +427,9 @@ class IRFBandList {
      */
     virtual std::vector<LteRFBand> getLteBands() = 0;
     /**
-     * @brief Retrieve NR5G RF bands based on @telux::tel::NrType. For example, use
-     * @ref telux::tel::NrType::COMBINED to retrieve the supported NR5G RF band capabilities
+     * @brief Retrieve NR5G or NR5G-NTN RF bands based on @telux::tel::NrType. For example, use
+     * @ref telux::tel::NrType::COMBINED to retrieve the supported NR5G RF band capabilities,
+     * or @ref telux::tel::NrType::NTN for NR5G-NTN RF band preferences
      * of the device and @telux::tel::NrType::NSA to retrieve and set NSA RF band preferences.
      *
      * @param [in] type    NR5G type @ref telux::tel::NrType
@@ -585,6 +614,10 @@ class IServingSystemManager {
      * Set the preferred radio access technology mode that the device should use
      * to acquire service.
      *
+     * @note: Setting @ref telux::tel::RatPrefType::PREF_NR5G_NTN updates the RAT preference only.
+     * In order to enable NR-NTN, the application must invoke @ref telux::tel::setNr5gNtnMode().
+     * Configuration is not persistent across reboot or subsystem restart.
+     *
      * On platforms with Access control enabled, Caller needs to have TELUX_TEL_SRV_SYSTEM_CONFIG
      * permission to invoke this API successfully.
      *
@@ -611,6 +644,44 @@ class IServingSystemManager {
      *          code.
      */
     virtual telux::common::Status requestRatPreference(RatPreferenceCallback callback) = 0;
+
+    /**
+     * Set the NR5G-NTN operating mode synchronously.
+     *
+     * @param [in] mode NR5G-NTN operating mode to apply.
+     *
+     * @returns Error code indicating the result of the operation. Possible values:
+     *          - @ref telux::common::ErrorCode::SUCCESS when the modem accepts the requested mode.
+     *          - @ref telux::common::ErrorCode::INVALID_ARGUMENTS for an unsupported enum value.
+     *          - @ref telux::common::ErrorCode::NOT_SUPPORTED when the target does not support
+     *            NR5G-NTN mode control.
+     *          - @ref telux::common::ErrorCode::ACCESS_DENIED when the caller lacks
+     *            TELUX_TEL_SRV_SYSTEM_CONFIG permission.
+     *
+     * @note Eval: This is a new API and is being evaluated. It is subject to
+     *       change and could break backwards compatibility.
+     */
+    virtual telux::common::ErrorCode setNr5gNtnMode(Nr5gNtnMode mode) = 0;
+
+    /**
+     * Get the NR5G-NTN operating mode synchronously.
+     *
+     * @param [out] mode Receives the current NR5G-NTN operating mode on
+     *                   success.
+     *
+     * @returns Error code indicating the result of the operation. Possible values:
+     *          - @ref telux::common::ErrorCode::SUCCESS when the mode is returned.
+     *          - @ref telux::common::ErrorCode::GENERIC_FAILURE if the modem returns an
+     *            unrecognized mode or the response cannot be decoded.
+     *          - @ref telux::common::ErrorCode::NOT_SUPPORTED when the target does not support
+     *            NR5G-NTN mode control.
+     *          - @ref telux::common::ErrorCode::ACCESS_DENIED when the caller lacks
+     *            TELUX_TEL_SRV_SYSTEM_READ permission.
+     *
+     * @note Eval: This is a new API and is being evaluated. It is subject to
+     *       change and could break backwards compatibility.
+     */
+    virtual telux::common::ErrorCode getNr5gNtnMode(Nr5gNtnMode &mode) = 0;
 
     /**
      * Initiate service domain preference like CS, PS or CS_PS and receive the

@@ -60,6 +60,8 @@ class ServingSystemMenu : public ConsoleApp {
 
     void getRatModePreference(std::vector<std::string> userInput);
     void setRatModePreference(std::vector<std::string> userInput);
+    void setNr5gNtnMode(std::vector<std::string> userInput);
+    void getNr5gNtnMode(std::vector<std::string> userInput);
     void getServiceDomainPreference(std::vector<std::string> userInput);
     void setServiceDomainPreference(std::vector<std::string> userInput);
     void selectSimSlot(std::vector<std::string> userInput);

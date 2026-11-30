@@ -53,6 +53,9 @@
 #define LTE_RAT 3
 #define NR_SA_RAT 4
 #define NR_NSA_RAT 5
+#define NR_NTN_RAT 6
+#define NR5G_NTN_MODE_DISABLE_VALUE 0
+#define NR5G_NTN_MODE_TEST_VALUE 2
 
 ServingSystemMenu::ServingSystemMenu(std::string appName, std::string cursor)
    : ConsoleApp(appName, cursor) {
@@ -225,8 +228,14 @@ bool ServingSystemMenu::init() {
                 ConsoleAppCommand("24", "Set_SystemInfo_Notification_Filter", {},
                     std::bind(&ServingSystemMenu::setSystemInfoNotificationFilter, this,
                         std::placeholders::_1)));
+        std::shared_ptr<ConsoleAppCommand> setNr5gNtnModeCommand
+            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("25", "Set_NR5G_NTN_mode", {},
+                std::bind(&ServingSystemMenu::setNr5gNtnMode, this, std::placeholders::_1)));
+        std::shared_ptr<ConsoleAppCommand> getNr5gNtnModeCommand
+            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("26", "Get_NR5G_NTN_mode", {},
+                std::bind(&ServingSystemMenu::getNr5gNtnMode, this, std::placeholders::_1)));
         std::shared_ptr<ConsoleAppCommand> selectSimSlotCommand
-            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("25", "Select_sim_slot", {},
+            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("27", "Select_sim_slot", {},
                 std::bind(&ServingSystemMenu::selectSimSlot, this, std::placeholders::_1)));
         std::vector<std::shared_ptr<ConsoleAppCommand>> commandsListNetworkSubMenu
             = {getRatModePreferenceCommand, setRatModePreferenceCommand,
@@ -237,7 +246,8 @@ bool ServingSystemMenu::init() {
                 requestRFBandPrefCommand, setRFBandPrefCommand, reqSib16NetworkTimeCommand,
                 reqNr5gRrcUtcTimeCommand, setHplmnSearchTimeCommand, getHplmnSearchTimeCommand,
                 reqRrcStateCommand, registerListenerCommand, deRegisterListenerCommand,
-                getSystemInfoNotificationFilterCommand, setSystemInfoNotificationFilterCommand};
+                getSystemInfoNotificationFilterCommand, setSystemInfoNotificationFilterCommand,
+                setNr5gNtnModeCommand, getNr5gNtnModeCommand};
 
         if (servingSystemMgrs_.size() > 1) {
             commandsListNetworkSubMenu.emplace_back(selectSimSlotCommand);
@@ -274,7 +284,8 @@ void ServingSystemMenu::setRatModePreference(std::vector<std::string> userInput)
         std::vector<int> options;
         std::cout << "Available RAT mode preferences: \n"
                      "(0 - CDMA_1X\n 1 - CDMA_EVDO\n 2 - GSM\n 3 - WCDMA\n 4 - LTE\n 5 - TDSCDMA\n"
-                  << " 6 - NR5G_COMBINED\n 7 - NR5G_NSA\n 8 - NR5G_SA\n 9 - NB1_NTN) \n\n";
+                  << " 6 - NR5G_COMBINED\n 7 - NR5G_NSA\n 8 - NR5G_SA\n 9 - NB1_NTN\n"
+                     " 10 - NR5G_NTN) \n\n";
         std::cout
             << "Enter RAT mode preferences\n(For example: enter 2,4 to prefer GSM & LTE mode): ";
         std::getline(std::cin, preference, delimiter);
@@ -288,7 +299,7 @@ void ServingSystemMenu::setRatModePreference(std::vector<std::string> userInput)
         }
 
         for (auto &opt : options) {
-            if (opt >= 0 && opt <= 9) {
+            if (opt >= 0 && opt <= 10) {
                 try {
                     pref.set(opt);
                 } catch (const std::exception &e) {
@@ -307,6 +318,43 @@ void ServingSystemMenu::setRatModePreference(std::vector<std::string> userInput)
             std::cout << "\nSet RAT mode preference request failed \n";
         }
     }
+}
+
+void ServingSystemMenu::setNr5gNtnMode(std::vector<std::string> userInput) {
+    auto servingSystemMgr = servingSystemMgrs_[slot_ - 1];
+    if (!servingSystemMgr) {
+        return;
+    }
+    std::cout << "Select NR5G-NTN mode (" << NR5G_NTN_MODE_DISABLE_VALUE << " - disable, "
+              << NR5G_NTN_MODE_TEST_VALUE << " - test): ";
+    std::string input;
+    std::getline(std::cin, input);
+    try {
+        int value = std::stoi(input);
+        if (value != NR5G_NTN_MODE_DISABLE_VALUE && value != NR5G_NTN_MODE_TEST_VALUE) {
+            std::cout << "Mode should be " << NR5G_NTN_MODE_DISABLE_VALUE << " (DISABLE) or "
+                      << NR5G_NTN_MODE_TEST_VALUE << " (TEST)\n";
+            return;
+        }
+        auto status = servingSystemMgr->setNr5gNtnMode(static_cast<telux::tel::Nr5gNtnMode>(value));
+        std::cout << "Set NR5G-NTN mode status: " << static_cast<int>(status) << "\n";
+    } catch (const std::exception &) {
+        std::cout << "Invalid NR5G-NTN mode\n";
+    }
+}
+
+void ServingSystemMenu::getNr5gNtnMode(std::vector<std::string> userInput) {
+    auto servingSystemMgr = servingSystemMgrs_[slot_ - 1];
+    if (!servingSystemMgr) {
+        return;
+    }
+    telux::tel::Nr5gNtnMode mode = telux::tel::Nr5gNtnMode::DISABLE;
+    auto status                  = servingSystemMgr->getNr5gNtnMode(mode);
+    std::cout << "Get NR5G-NTN mode status: " << static_cast<int>(status);
+    if (status == telux::common::ErrorCode::SUCCESS) {
+        std::cout << ", mode: " << (mode == telux::tel::Nr5gNtnMode::TEST ? "TEST" : "DISABLE");
+    }
+    std::cout << "\n";
 }
 
 void ServingSystemMenu::getServiceDomainPreference(std::vector<std::string> userInput) {
@@ -554,10 +602,11 @@ void ServingSystemMenu::setRFBandPref(std::vector<std::string> userInput) {
         std::vector<telux::tel::LteRFBand> lteBands;
         std::vector<telux::tel::NrRFBand> saBands;
         std::vector<telux::tel::NrRFBand> nsaBands;
+        std::vector<telux::tel::NrRFBand> ntnBands;
 
-        std::cout
-            << "Available RATs for RF band preferences: \n"
-            << "(1 - GSM\n 2 - WCDMA\n 3 - LTE\n 4 - NR5G_SA\n 5 - NR5G_NSA\n q - exit \n) \n";
+        std::cout << "Available RATs for RF band preferences: \n"
+                  << "(1 - GSM\n 2 - WCDMA\n 3 - LTE\n 4 - NR5G_SA\n 5 - NR5G_NSA\n"
+                  << " 6 - NR5G_NTN\n q - exit \n) \n";
         while (true) {
             std::cout << "\nSelect the RAT mode: ";
             std::getline(std::cin, ratSelection, delimiter);
@@ -680,6 +729,7 @@ void ServingSystemMenu::setRFBandPref(std::vector<std::string> userInput) {
                     break;
                 case NR_SA_RAT:
                 case NR_NSA_RAT:
+                case NR_NTN_RAT:
                     std::cout << "Enter NR RF band preferences for RATs \n"
                               << "(For example: enter 1,3 to prefer NR band 1 & band 3\n) \n";
                     std::getline(std::cin, bandSelection, delimiter);
@@ -696,10 +746,12 @@ void ServingSystemMenu::setRFBandPref(std::vector<std::string> userInput) {
                     for (auto &opt : options) {
                         if (opt >= 1 && opt <= 261) {
                             try {
-                                if (ratType == 4) {
+                                if (ratType == NR_SA_RAT) {
                                     saBands.push_back(static_cast<telux::tel::NrRFBand>(opt));
-                                } else {
+                                } else if (ratType == NR_NSA_RAT) {
                                     nsaBands.push_back(static_cast<telux::tel::NrRFBand>(opt));
+                                } else {
+                                    ntnBands.push_back(static_cast<telux::tel::NrRFBand>(opt));
                                 }
                             } catch (const std::exception &e) {
                                 std::cout << "ERROR: invalid input, please enter numerical values "
@@ -725,6 +777,7 @@ void ServingSystemMenu::setRFBandPref(std::vector<std::string> userInput) {
                   .addLteRFBands(lteBands)
                   .addNrRFBands(telux::tel::NrType::SA, saBands)
                   .addNrRFBands(telux::tel::NrType::NSA, nsaBands)
+                  .addNrRFBands(telux::tel::NrType::NTN, ntnBands)
                   .build(errCode);
         if (errCode == telux::common::ErrorCode::SUCCESS) {
             auto ret = servingSystemMgr->setRFBandPreferences(

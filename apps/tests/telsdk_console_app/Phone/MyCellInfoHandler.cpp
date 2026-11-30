@@ -33,7 +33,9 @@
  * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
-#include "iostream"
+#include <cstdint>
+#include <iostream>
+#include <limits>
 #include "MyCellInfoHandler.hpp"
 #include "Utils.hpp"
 
@@ -363,6 +365,54 @@ void MyCellInfoCallback::cellInfoListResponse(
                 PRINT_CB << "NR5G Signal Level: "
                          << signalLevelToString(nr5gCellInfo->getSignalStrengthInfo().getLevel())
                          << std::endl;
+            } else if (cellinfo->getType() == telux::tel::CellType::NR5G_NTN) {
+                PRINT_CB << "NR5G NTN Cellinfo" << std::endl;
+                auto nr5gNtnCellInfo
+                    = std::static_pointer_cast<telux::tel::Nr5gNtnCellInfo>(cellinfo);
+                auto identity           = nr5gNtnCellInfo->getCellIdentity();
+                auto signalStrengthInfo = nr5gNtnCellInfo->getSignalStrengthInfo();
+                PRINT_CB << "NR5G NTN isRegistered: " << nr5gNtnCellInfo->isRegistered()
+                         << std::endl;
+                PRINT_CB << "NR5G NTN mcc: " << identity.getMobileCountryCode() << std::endl;
+                PRINT_CB << "NR5G NTN mnc: " << identity.getMobileNetworkCode() << std::endl;
+                if (identity.getLac() == std::numeric_limits<std::uint16_t>::max()) {
+                    PRINT_CB << "NR5G NTN lac: UNAVAILABLE" << std::endl;
+                } else {
+                    PRINT_CB << "NR5G NTN lac: " << identity.getLac() << std::endl;
+                }
+                PRINT_CB << "NR5G NTN cellId: " << identity.getCellId() << std::endl;
+                PRINT_CB << "NR5G NTN tac: " << identity.getTrackingAreaCode() << std::endl;
+                PRINT_CB << "NR5G NTN pci: " << identity.getPhysicalCellId() << std::endl;
+                PRINT_CB << "NR5G NTN arfcn: " << identity.getArfcn() << std::endl;
+                if (signalStrengthInfo.getNr5gNtnSignalStrength()
+                    == INVALID_SIGNAL_STRENGTH_VALUE) {
+                    PRINT_CB << "NR5G NTN Signal Strength: UNAVAILABLE" << std::endl;
+                } else {
+                    PRINT_CB << "NR5G NTN Signal Strength: "
+                             << signalStrengthInfo.getNr5gNtnSignalStrength() << std::endl;
+                }
+                if (signalStrengthInfo.getDbm() == INVALID_SIGNAL_STRENGTH_VALUE) {
+                    PRINT_CB << "NR5G NTN Reference Signal Receive Power(in dBm): UNAVAILABLE"
+                             << std::endl;
+                } else {
+                    PRINT_CB << "NR5G NTN Reference Signal Receive Power(in dBm): "
+                             << signalStrengthInfo.getDbm() << std::endl;
+                }
+                if (signalStrengthInfo.getRsrq() == INVALID_SIGNAL_STRENGTH_VALUE) {
+                    PRINT_CB << "NR5G NTN Reference Signal Receive Quality(in dB): UNAVAILABLE"
+                             << std::endl;
+                } else {
+                    PRINT_CB << "NR5G NTN Reference Signal Receive Quality(in dB): "
+                             << signalStrengthInfo.getRsrq() << std::endl;
+                }
+                if (signalStrengthInfo.getRssnr() == INVALID_SIGNAL_STRENGTH_VALUE) {
+                    PRINT_CB << "NR5G NTN Reference Signal SNR(in dB): UNAVAILABLE" << std::endl;
+                } else {
+                    PRINT_CB << "NR5G NTN Reference Signal SNR(in dB): "
+                             << signalStrengthInfo.getRssnr() * 0.1 << std::endl;
+                }
+                PRINT_CB << "NR5G NTN Signal Level: "
+                         << signalLevelToString(signalStrengthInfo.getLevel()) << std::endl;
             } else if (cellinfo->getType() == telux::tel::CellType::NB1_NTN) {
                 PRINT_CB << "NB1 NTN Cellinfo  " << std::endl;
                 auto nb1NtnCellInfo

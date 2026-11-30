@@ -883,6 +883,26 @@ grpc::Status LocationConfiguratorServerImpl::ConfigureXtraParams(ServerContext *
     return grpc::Status::OK;
 }
 
+grpc::Status LocationConfiguratorServerImpl::ProvideXtraNetworkInfo(ServerContext *context,
+    const locStub::ProvideXtraNetworkInfoRequest *request,
+    locStub::LocManagerCommandReply *response) {
+    LOG(DEBUG, __FUNCTION__);
+    apiJsonReader("provideXtraNetworkInfo", response);
+    if (response->error() == ::commonStub::ErrorCode::ERROR_CODE_SUCCESS) {
+        CommonUtils::writeSystemDataValue<string>("loc/ILocationConfigurator",
+            std::to_string(request->network_connection_status()),
+            {"ILocationConfigurator", "XtraNetworkInfo", "networkConnectionStatus"});
+        CommonUtils::writeSystemDataValue<string>("loc/ILocationConfigurator",
+            std::to_string(request->network_connection_type()),
+            {"ILocationConfigurator", "XtraNetworkInfo", "networkConnectionType"});
+        CommonUtils::writeSystemDataValue<string>("loc/ILocationConfigurator", request->country(),
+            {"ILocationConfigurator", "XtraNetworkInfo", "country"});
+        CommonUtils::writeSystemDataValue<string>("loc/ILocationConfigurator", request->mccmnc(),
+            {"ILocationConfigurator", "XtraNetworkInfo", "mccmnc"});
+    }
+    return grpc::Status::OK;
+}
+
 grpc::Status LocationConfiguratorServerImpl::RequestXtraStatus(ServerContext *context,
     const google::protobuf::Empty *request, locStub::RequestXtraStatusReply *response) {
     LOG(DEBUG, __FUNCTION__);

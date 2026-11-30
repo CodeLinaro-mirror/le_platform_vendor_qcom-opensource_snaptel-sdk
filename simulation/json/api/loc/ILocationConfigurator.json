@@ -88,6 +88,11 @@
             "error" : "SUCCESS",
             "status": "SUCCESS"
         },
+        "provideXtraNetworkInfo":
+        {
+            "error" : "SUCCESS",
+            "status": "SUCCESS"
+        },
         "requestXtraStatus":
         {
             "error" : "SUCCESS",

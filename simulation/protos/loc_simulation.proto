@@ -60,6 +60,7 @@ service LocationConfiguratorService {
     rpc ConfigureEngineIntegrityRisk (ConfigureEngineIntegrityRiskRequest) returns
         (LocManagerCommandReply) {}
     rpc ConfigureXtraParams (ConfigureXtraParamsRequest) returns (LocManagerCommandReply) {}
+    rpc ProvideXtraNetworkInfo (ProvideXtraNetworkInfoRequest) returns (LocManagerCommandReply) {}
     rpc RequestXtraStatus (google.protobuf.Empty) returns (RequestXtraStatusReply) {}
     rpc RequestNavMsgAuthStatus (RequestNavMsgAuthStatusRequest)
         returns (RequestNavMsgAuthStatusReply) {}
@@ -1849,6 +1850,13 @@ message ConfigureXtraParamsReply {
     commonStub.Status status = 1;
     commonStub.ErrorCode error = 2;
     int32 delay = 3;
+}
+
+message ProvideXtraNetworkInfoRequest {
+    int32 network_connection_status = 1;
+    int32 network_connection_type = 2;
+    string country = 3;
+    string mccmnc = 4;
 }
 
 message XtraStatus {

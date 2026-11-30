@@ -99,6 +99,9 @@ class LocationConfiguratorServerImpl final
     grpc::Status ConfigureXtraParams(ServerContext *context,
         const locStub::ConfigureXtraParamsRequest *request,
         locStub::LocManagerCommandReply *response);
+    grpc::Status ProvideXtraNetworkInfo(ServerContext *context,
+        const locStub::ProvideXtraNetworkInfoRequest *request,
+        locStub::LocManagerCommandReply *response);
     grpc::Status RequestXtraStatus(ServerContext *context, const google::protobuf::Empty *request,
         locStub::RequestXtraStatusReply *response);
     grpc::Status RequestNavMsgAuthStatus(ServerContext *context,

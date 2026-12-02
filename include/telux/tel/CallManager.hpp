@@ -272,8 +272,8 @@ class ICallManager {
      *
      * @param [in] phoneId           Represents phone corresponding to which on make AECS
      *                               call operation is performed.
-     * @param [in] eCallIdentifier   String representing the dialing number or Uniform
-     *                               Resource Name(URN) for PS based call.
+     * @param [in] eCallIdentifier   String representing the dialing number or SIP URI
+     *                               for PS based call.
      * @param [in] callback          Optional callback pointer to get the response of
      *                               makeAecsCall request.
      *                               Possible(not exhaustive) error codes for callback response

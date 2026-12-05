@@ -26,7 +26,6 @@
  *  OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  *  IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
 /*
  * Changes from Qualcomm Technologies, Inc. are provided under the following license:
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
@@ -36,6 +35,8 @@
 #ifndef MYLOCATIONLISTENER_HPP
 #define MYLOCATIONLISTENER_HPP
 
+#include <mutex>
+#include <condition_variable>
 #include <telux/loc/LocationDefines.hpp>
 #include <telux/loc/LocationListener.hpp>
 
@@ -163,8 +164,21 @@ class MyLocationConfigListener : public telux::loc::ILocationConfigListener {
  public:
     void onXtraStatusUpdate(const telux::loc::XtraStatus xtraStatus) override;
     void onGnssSignalUpdate(const telux::loc::GnssSignal gnssSignalMask) override;
+
+    void onStartInjection(const uint32_t timeInMilliSeconds) override;
+    void onStopInjection() override;
+    bool getLocationInjectionFlag();
+    uint32_t getLocInjectionRate();
+    void waitForInjectionNotification();
+
     ~MyLocationConfigListener() {
     }
+
+ private:
+    bool enableLocationInjection_   = false;
+    uint32_t LocationInjectionRate_ = 0;
+    std::mutex mutex_;
+    std::condition_variable cv_;
 };
 
 #endif  // MYLOCATIONLISTENER_HPP

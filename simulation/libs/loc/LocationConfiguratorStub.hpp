@@ -677,6 +677,8 @@ class LocationConfiguratorStub : public ILocationConfigurator,
     telux::common::Status deRegisterListener(LocConfigIndications indicationList,
         std::weak_ptr<ILocationConfigListener> listener) override;
 
+    telux::common::Status injectLocationData(const ExternalLocationInfo &location) override;
+
     /**
      * To support Galileo OSNMA feature, this API is used to inject the public-key and Merkle-tree
      * information via a XML configuration file
@@ -780,6 +782,8 @@ class LocationConfiguratorStub : public ILocationConfigurator,
     void initSync(telux::common::InitResponseCb callback);
     void handleXtraUpdateEvent(::locStub::XtraStatusEvent xtraEvent);
     void handleGnssConstellationUpdateEvent(::locStub::GnssUpdateEvent GnssEvent);
+    void handleLocationInjectionRequestEvent(::locStub::LocationInjectionRequestEvent event);
+    void invokeLocationInjectionRequest(bool start, uint32_t maxIntervalMs);
     void updateRegistrationMask(uint32_t indication);
 
     /** std::weak_ptr doesn't support relational operators. Need to use a binary predicate. */

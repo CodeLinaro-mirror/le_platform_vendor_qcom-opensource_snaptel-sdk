@@ -97,6 +97,14 @@
             "If any SV ID is outside 301 to 336 or is not numeric, the simulator will not update the JSON state.",
             "example: telsdk_event_injector -f loc_config -e nav_msg_auth_status 0x7f 1 0 3 1413 365400 304,306,309,310,311,312,316,319,323,328,331,333,336 \"\"",
             "example: telsdk_event_injector -f loc_config -e nav_msg_auth_status 0x7f 1 0 3 1413 365400 \"\" 304,306"
+        ],
+        "location_injection_start":[
+            "telsdk_event_injector -f loc_config -e location_injection_start <maxIntervalMs>",
+            "maxIntervalMs  Maximum interval in milliseconds between injected location reports. If omitted, the default is 1000 ms."
+        ],
+        "location_injection_stop":[
+            "telsdk_event_injector -f loc_config -e location_injection_stop",
+            "Notifies listeners that location report injection should stop."
         ]
     },
     "loc_mgr":{

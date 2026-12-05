@@ -26,7 +26,6 @@
  *  OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  *  IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
 /*
  * Changes from Qualcomm Technologies, Inc. are provided under the following license:
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
@@ -353,6 +352,35 @@ class ILocationConfigListener : public telux::common::ISDKListener {
     virtual void onGnssSignalUpdate(const GnssSignal gnssSignalMask) {
     }
 
+    /**
+     * The API is invoked when the Location service is ready to start receiving the location
+     * reports using the @ref ILocationConfigurator::injectLocationData API.
+     *
+     * Clients need to register for this indication
+     * via @ref LocConfigIndicationsType::LOC_CONF_IND_LOC_INJ_REQ.
+     *
+     * @param [in] timeInMilliSeconds - contains the time in milliseconds which represents
+     *                                  the Max rate at which the
+     *                                  @ref ILocationConfigurator::injectLocationData API can
+     *                                  be called.
+     */
+    virtual void onStartInjection(const uint32_t timeInMilliSeconds) {
+    }
+
+    /**
+     * The API is invoked to notify the Location service's intent to stop injecting
+     * the location reports using the @ref ILocationConfigurator::injectLocationData API.
+     *
+     * Clients need to register for this indication
+     * via @ref LocConfigIndicationsType::LOC_CONF_IND_LOC_INJ_REQ.
+     *
+     */
+    virtual void onStopInjection() {
+    }
+
+    /**
+     * Destructor of ILocationConfigListener
+     */
     virtual ~ILocationConfigListener() {
     }
 };

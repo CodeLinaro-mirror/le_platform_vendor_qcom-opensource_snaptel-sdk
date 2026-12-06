@@ -53,7 +53,7 @@ extern "C" {
 @{ */
 
 /**
- * meata data validity mask of each received packet, used by @ref rx_packet_meta_data_t
+ * metadata validity mask of each received packet, used by @ref rx_packet_meta_data_t
  */
 #define META_DATA_MASK_SFN 0x01
 #define META_DATA_MASK_SUB_CHANNEL_INDEX 0x02

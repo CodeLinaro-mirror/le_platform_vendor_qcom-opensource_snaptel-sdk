@@ -1019,7 +1019,7 @@ typedef enum {
 /**
     Information on Tx status of a V2X transport block that is reported
     from low layer.
-    1. A V2X Tx packet might trigger multiple reports because of the segmentaion
+    1. A V2X Tx packet might trigger multiple reports because of the segmentation
     and re-Tx in low layer.
     2. If a transport block is dropped in low layer, no report will be triggered
     for that transport block.
@@ -1029,7 +1029,7 @@ typedef enum {
      - In CDD mode, two antennas have transmission for a specific transport block,
     both rfInfo[0].power and rfInfo[1].power are valid (not -700), rfInfo[i].status
     is reflecting the status of Tx chain/Tx antenna i.
-     - In TXD mode, data transmission swtiches between two antennas/chains and only
+     - In TXD mode, data transmission switches between two antennas/chains and only
     one antenna/chain has transmission for a specific transport block, the Tx antenna
     being used has valid power (not -700) in the array of rfInfo, rfInfo[i].status
     is reflecting the status of Tx chain i or the status of the Tx antenna i whose
@@ -1085,7 +1085,7 @@ typedef void (*v2x_ext_radio_status_listener)(const v2x_radio_status_ex_t *statu
 
 /**
     Called when CV2X SLSS Rx is enabled and any of below events has occurred:
-    - A new SLSS synce reference UE is detected, lost, or selected as the timing source,
+    - A new SLSS sync reference UE is detected, lost, or selected as the timing source,
       report the present sync reference UEs.
     - UE timing source switches from SLSS to GNSS, report 0 sync reference UE.
     - SLSS Rx is disabled, report 0 sync reference UE.
@@ -1322,7 +1322,7 @@ extern int v2x_radio_rx_sock_create_and_bind(
     You can execute any sockopts that are appropriate for this type of socket
     (AF_INET6).
     @par
-    This API can be used to subscribe wildcard, catchall port, or specifc service IDs.
+    This API can be used to subscribe wildcard, catchall port, or specific service IDs.
     The Rx port should be set with v2x_set_rx_port() before any subscription via this API,
     otherwise a default port number 9000 will be used.
     @par
@@ -1375,7 +1375,7 @@ extern int v2x_radio_rx_sock_create_and_bind_v2(v2x_radio_handle_t handle, int i
 
 /**
     Opens a new V2X radio receive socket with specific service IDs for subscription
-    and specifc port number for the receive path, and initializes the given sockaddr
+    and specific port number for the receive path, and initializes the given sockaddr
     buffer. The socket is also bound as an AF_INET6 UDP type socket.
 
     This %v2x_radio_rx_sock_create_and_bind_v3() method differs from
@@ -1404,7 +1404,7 @@ extern int v2x_radio_rx_sock_create_and_bind_v2(v2x_radio_handle_t handle, int i
     You can execute any sockopts that are appropriate for this type of socket
     (AF_INET6).
     @par
-    This API can be used to subscribe wildcard, catchall port, or specifc service IDs.
+    This API can be used to subscribe wildcard, catchall port, or specific service IDs.
     @par
     Wildcard is used to receive all traffic. Only one port can be registered as
     wildcard port. Once wildcard is registered successfully, all received packets
@@ -1538,7 +1538,7 @@ extern int v2x_radio_enable_rx_meta_data(
     You can execute any sockopts that are appropriate for this type of socket
     (AF_INET6).
     @par
-    This API can be used for the registeration of both Tx and Rx. It sets up sockets
+    This API can be used for the registration of both Tx and Rx. It sets up sockets
     on the requested port numbers. A negative port number corresponds to no actions
     for Tx or Rx.
 
@@ -1563,7 +1563,7 @@ extern int v2x_radio_enable_rx_meta_data(
     at a given Rx port, a Tx flow should also be set up using this API. The parameter
     rx_id_list should include all interested service IDs for the given Rx port, the
     parameter tx_flow_info.reservation.v2xid should be set to one of the service ID
-    included in rx_id_list, the parmenter tx_sps_portnum or tx_event_portnum should
+    included in rx_id_list, the parameter tx_sps_portnum or tx_event_portnum should
     be set to the same port number as rx_portnum.
 
     @return
@@ -2469,7 +2469,7 @@ v2x_radio_handle_t v2x_radio_init_v2(traffic_ip_type_t ip_type, v2x_concurrency_
     0 - On success.
     @par
     Otherwise:
-     - EINVAL - Invalid input parmaters.
+     - EINVAL - Invalid input parameters.
      - EPERM - Radio initialization failed.
 
     @dependencies
@@ -2563,7 +2563,7 @@ v2x_status_enum_type get_iface_name(traffic_ip_type_t ip_type, char *iface_name,
 
     @par
     If the created socket is expected to work as TCP client mode, the caller must establish
-    a connection to the address specifed using function connect(), and then use the socket
+    a connection to the address specified using function connect(), and then use the socket
     for send() and recv() on successful connection. The caller must release the created
     socket and associated resources with v2x_radio_sock_close().
     @par
@@ -2581,7 +2581,7 @@ v2x_status_enum_type get_iface_name(traffic_ip_type_t ip_type, char *iface_name,
     #v2x_radio_handle_t
 
     @param[in]  handle           Identifies the initialized Radio interface. The caller
-                                 must specify IP interface for raido initilization.
+                                 must specify IP interface for radio initialization.
     @param[in]  event_info       Pointer to the Tx event flow information.
     @param[in]  sock_info        Pointer to the TCP socket information. \n @vertspace{3}
     @param[out] sock_fd          Pointer to the socket that, on success, returns the TCP socket
@@ -2809,7 +2809,7 @@ v2x_status_enum_type v2x_deregister_slss_rx_listener(v2x_slss_rx_listener callba
     GNSS fix is not available when UE is synchronized to SLSS. To get
     accurate UTC time in this case, user can register a listener by
     invoking @ref v2x_register_utc_from_slss and then inject coarse UTC
-    time derrived from received application messages using this API.
+    time derived from received application messages using this API.
     The age of injected UTC time could be nearly 10 seconds at most.
     After that, accurate UTC time will be notified to user periodically
     through the registered listener.

@@ -63,7 +63,7 @@ class CongestionControlUtility {
     /**
      * Adds an artificial density over time
      * @param [in] density - artificial density that should be incorporated
-     * @param [in] initDistance - the initial distance from host vehicle to artifical density
+     * @param [in] initDistance - the initial distance from host vehicle to artificial density
      * @note -  Eval: This is a new API and is being evaluated. It is subject to change
      *          and could break backwards compatibility.
      */
@@ -295,7 +295,7 @@ class ICongestionControlManager {
         = 0;
 
     /**
-     * Enables sps ennhancements
+     * Enables SPS enhancements
      *
      * @param [in] enable - Boolean to enable or disable sps enhancements
      * @note -  Eval: This is a new API and is being evaluated. It is subject to change

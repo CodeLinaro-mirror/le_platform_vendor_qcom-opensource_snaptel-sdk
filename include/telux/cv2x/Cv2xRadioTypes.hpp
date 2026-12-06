@@ -210,7 +210,7 @@ struct Cv2xStatusEx {
     Cv2xStatus status; /**< Overall Cv2x status */
     std::vector<Cv2xPoolStatus> poolStatus; /**< Multi pool status vector */
     bool timeUncertaintyValid = false; /**< Time uncertainty value is valid */
-    float timeUncertainty; /**< Time uncertainty value in milleseconds */
+    float timeUncertainty; /**< Time uncertainty value in milliseconds */
 };
 
 /**
@@ -470,7 +470,7 @@ struct SpsSchedulingInfo {
 };
 
 /**
- * Contains time confidence, position confidence, and propogation delay for a
+ * Contains time confidence, position confidence, and propagation delay for a
  * trusted UE.
  *
  * Used in @ref TrustedUEInfo
@@ -639,7 +639,7 @@ enum class TxType {
 /**
  * Information on Tx status of a V2X transport block that is reported
  * from low layer.
- * 1. A V2X packet might trigger multiple reports because of the segmentaion
+ * 1. A V2X packet might trigger multiple reports because of the segmentation
  * and re-Tx in low layer.
  * 2. If a transport block is dropped in low layer, no report will be triggered
  * for that transport block.
@@ -649,7 +649,7 @@ enum class TxType {
  *  - In CDD mode, two antennas are being used for a specific transport block,
  * both rfInfo[0].power and rfInfo[1].power are valid (not -700), rfInfo[i].status
  * is reflecting the status of Tx chain/Tx antenna i.
- *  - In TXD mode, data transmission swtiches between two antennas/chains and only
+ *  - In TXD mode, data transmission switches between two antennas/chains and only
  * one antenna/chain is being used for a specific transport block, the Tx antenna
  * being used has valid power (not -700) in the array of rfInfo, rfInfo[i].status
  * is reflecting the status of Tx chain i or the status of the Tx antenna i whose

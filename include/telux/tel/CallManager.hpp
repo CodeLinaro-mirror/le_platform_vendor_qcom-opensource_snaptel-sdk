@@ -1291,7 +1291,7 @@ class ICallManager {
      * UE remains registered on the network for the specified duration. Upon expiry of this timer
      * UE will deregister from the network when UE is in @ref telux::tel::ECallMode::ECALL_ONLY
      * mode. Application must update post test registration timer before triggering self-test eCall
-     * to overrride exisiting settings.
+     * to override existing settings.
      *
      * The update of post test registration timer is not persistent across reboot.
      *

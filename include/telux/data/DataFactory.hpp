@@ -52,6 +52,7 @@
 #include <telux/data/DataProfileManager.hpp>
 #include <telux/data/ServingSystemManager.hpp>
 #include <telux/data/DataFilterManager.hpp>
+#include <telux/data/DataHealthManager.hpp>
 #include <telux/data/DataSettingsManager.hpp>
 #include <telux/data/IpFilter.hpp>
 #include <telux/data/DataLinkManager.hpp>
@@ -347,13 +348,26 @@ class DataFactory {
     virtual std::shared_ptr<IDataLinkManager> getDataLinkManager(
         telux::common::InitResponseCb clientCallback = nullptr)
         = 0;
+    /**
+     * Gets the Data Health Manager instance.
+     *
+     * @param [in] clientCallback   Optional callback to get notified when Data Health Manager
+     *                              initialization is complete.
+     *
+     * @returns IDataHealthManager instance
+     *
+     * @note    Eval: This is a new API and is being evaluated. It is subject to change and could
+     *          break backward compatibility.
+     */
+    virtual std::shared_ptr<telux::data::IDataHealthManager> getDataHealthManager(
+        telux::common::InitResponseCb clientCallback = nullptr)
+        = 0;
 
 #ifndef TELUX_DOXY_SKIP
  protected:
     DataFactory();
     virtual ~DataFactory();
 #endif
-
  private:
     DataFactory(const DataFactory &)            = delete;
     DataFactory &operator=(const DataFactory &) = delete;

@@ -101,6 +101,7 @@ set(TELSDK_CONSOLE_APP_SOURCES ${TELSDK_CONSOLE_APP_SOURCES}
    Data/qos/QoSManagementMenu.cpp
    Data/data_link/DataLinkMenu.cpp
    Data/data_link/DataLinkListener.cpp
+   Data/data_health/DataHealthMenu.cpp
 )
 endif (TELSDK_FEATURE_DATA)
 

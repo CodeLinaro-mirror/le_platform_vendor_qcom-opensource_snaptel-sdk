@@ -39,6 +39,7 @@
 #include <telux/data/DataFactory.hpp>
 #include <telux/data/DataConnectionManager.hpp>
 #include <telux/data/ServingSystemManager.hpp>
+#include <telux/data/DataHealthManager.hpp>
 #include "../../../common/utils/Utils.hpp"
 
 #define PROTO_TCP 6
@@ -73,6 +74,14 @@ class DataUtils {
     static std::string backhaulToString(telux::data::BackhaulType backhaul);
     static std::string emergencyAllowedTypeToString(telux::data::EmergencyCapability cap);
     static std::string networkTypeToString(telux::data::NetworkType networkType);
+
+    static std::string networkModuleToString(telux::data::DataStallNetworkModule module);
+    static std::string stallReasonToString(telux::data::DataStallReason reason);
+    static std::string recoveryActionToString(telux::data::DataStallRecoveryAction action);
+    static std::string recoveryResultToString(telux::data::DataStallRecoveryResult result);
+    static std::string disablementReasonToString(telux::data::DataStallDisablementReason reason);
+    static std::string restartTimerStatusToString(telux::data::DataStallRestartTimerStatus status);
+    static void printDataStallConfig(const telux::data::DataStallConfig &config);
 };
 
 #endif  // DATAUTILS_HPP

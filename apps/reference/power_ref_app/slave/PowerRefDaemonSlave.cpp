@@ -13,15 +13,16 @@ extern "C" {
 #include "common/ConfigParser.hpp"
 #include "TcuActivityMonitor.hpp"
 #include "PowerRefDaemonSlave.hpp"
+#include "SignalHandler.hpp"
 
 PowerRefDaemonSlave &PowerRefDaemonSlave::getInstance() {
-    LOG(DEBUG, __FUNCTION__);
+    LOGFD();
     static PowerRefDaemonSlave instance;
     return instance;
 }
 
 telux::common::Status PowerRefDaemonSlave::init() {
-    LOG(DEBUG, __FUNCTION__);
+    LOGFD();
     telux::common::Status initStatus = telux::common::Status::SUCCESS;
     config_                          = ConfigParser::getInstance();
 
@@ -29,21 +30,21 @@ telux::common::Status PowerRefDaemonSlave::init() {
         // Initialize TcuActivityMonitor
         std::shared_ptr<TcuActivityMonitor> tcuActivityMonitor = TcuActivityMonitor::getInstance();
         if (tcuActivityMonitor && tcuActivityMonitor->init()) {
-            LOG(DEBUG, __FUNCTION__, " TcuActivityMonitor init succeeded");
+            LOGFD(" TcuActivityMonitor init succeeded");
             tcuActivityMonitor_ = tcuActivityMonitor;
         } else {
-            LOG(ERROR, __FUNCTION__, " TcuActivityMonitor init failed");
+            LOGFE(" TcuActivityMonitor init failed");
             initStatus = telux::common::Status::FAILED;
             break;
         }
 
         // Get and log the current TCU activity state
         TcuActivityState currentState = tcuActivityMonitor_->getCurrentActivityState();
-        LOG(DEBUG, __FUNCTION__, " Current TCU activity state: ", static_cast<int>(currentState));
+        LOGFD(" Current TCU activity state: %d", static_cast<int>(currentState));
 
         // Get and log the local machine name
         std::string machineName = tcuActivityMonitor_->getLocalMachineName();
-        LOG(DEBUG, __FUNCTION__, " Local machine name: ", machineName);
+        LOGFD(" Local machine name: %s", machineName.c_str());
 
     } while (0);
 
@@ -51,16 +52,24 @@ telux::common::Status PowerRefDaemonSlave::init() {
 }
 
 int PowerRefDaemonSlave::startDaemon(int argc, char **argv) {
-    LOG(DEBUG, __FUNCTION__);
+    LOGFD();
     if (parseArguments(argc, argv) != telux::common::Status::SUCCESS) {
         return EXIT_FAILURE;
     }
 
-    struct sigaction sigAction;
-    sigAction.sa_handler = signalHandler;
-    sigaction(SIGHUP, &sigAction, NULL);
-    sigaction(SIGINT, &sigAction, NULL);
-    sigaction(SIGTERM, &sigAction, NULL);
+    // Process-directed signals are handled on a dedicated sigwait() thread
+    // (see SignalHandler.cpp) instead of a real signal-handler context, so
+    // stopDaemon() below can safely take mtx_ and touch tcuActivityMonitor_.
+    sigset_t sigset;
+    sigemptyset(&sigset);
+    sigaddset(&sigset, SIGHUP);
+    sigaddset(&sigset, SIGINT);
+    sigaddset(&sigset, SIGTERM);
+    SignalHandlerCb cb = [this](int sig) {
+        LOGFD("Received signal = %d terminating program.", sig);
+        stopDaemon();
+    };
+    SignalHandler::registerSignalHandler(sigset, cb);
 
     if (init() != telux::common::Status::SUCCESS) {
         if (tcuActivityMonitor_) {
@@ -70,40 +79,23 @@ int PowerRefDaemonSlave::startDaemon(int argc, char **argv) {
         return EXIT_FAILURE;
     }
 
-    {
-        // block current thread, till we get signal
-        std::unique_lock<std::mutex> lock(mtx_);
-        cv_.wait(lock, [this] { return exiting_; });
-    }
-
-    // Clean up resources
-    if (tcuActivityMonitor_) {
-        tcuActivityMonitor_->cleanup();
-        tcuActivityMonitor_ = nullptr;
-    }
+    // block current thread, till we get signal
+    std::unique_lock<std::mutex> lock(mtx_);
+    cv_.wait(lock, [this] { return exiting_; });
 
     return EXIT_SUCCESS;
 }
 
 void PowerRefDaemonSlave::stopDaemon() {
-    LOG(DEBUG, __FUNCTION__);
+    LOGFD();
     std::lock_guard<std::mutex> lock(mtx_);
+    if (tcuActivityMonitor_) {
+        tcuActivityMonitor_->cleanup();
+        tcuActivityMonitor_ = nullptr;
+    }
     exiting_ = true;
     fflush(stdout);
     cv_.notify_all();
-}
-
-void PowerRefDaemonSlave::signalHandler(int signum) {
-    LOG(DEBUG, __FUNCTION__, "Received signal = ", signum, " terminating program.");
-    PowerRefDaemonSlave::getInstance().stopDaemon();
-
-    struct sigaction defaultAction = {};
-    sigemptyset(&defaultAction.sa_mask);
-    defaultAction.sa_handler = SIG_DFL;
-    sigaction(signum, &defaultAction, NULL);
-    if (std::raise(signum) != 0) {
-        LOG(ERROR, __FUNCTION__, "raise(): error \n");
-    }
 }
 
 void PowerRefDaemonSlave::printUsage(char **argv) {
@@ -119,7 +111,7 @@ void PowerRefDaemonSlave::printUsage(char **argv) {
 }
 
 telux::common::Status PowerRefDaemonSlave::parseArguments(int argc, char **argv) {
-    LOG(DEBUG, __FUNCTION__);
+    LOGFD();
     int c;
     struct option long_options[]
         = {{"help", no_argument, 0, 'h'}, {"kpi", no_argument, 0, 'k'}, {0, 0, 0, 0}};

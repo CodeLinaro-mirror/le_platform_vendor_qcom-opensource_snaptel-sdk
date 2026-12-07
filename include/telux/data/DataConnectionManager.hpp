@@ -148,7 +148,7 @@ struct DataCallParams {
     std::string interfaceName = ""; /** Optional name to be assigned to the network interface
                                         representing this data call. This option is not
                                         supported on all platforms. See
-                                        @ref  telux::data::DataCallResponseCb for the error
+                                        @ref telux::data::DataCallResponseCb for the error
                                         returned when not supported. It is intended to be
                                         used with @ref telux::data::startDataCall
                                         only and is ignored if used with

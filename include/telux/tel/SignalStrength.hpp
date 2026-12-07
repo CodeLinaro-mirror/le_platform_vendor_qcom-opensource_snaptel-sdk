@@ -35,8 +35,8 @@
 
 /**
  * @file       SignalStrength.hpp
- * @brief      SignalStrength is a container class for obtaining the LTE, GSM, WCDMA, NR5G and
- *             NB-IoT(NB1) NTN signal strength parameters.
+ * @brief      SignalStrength is a container class for obtaining the LTE, GSM, WCDMA, NR5G,
+ *             NB-IoT(NB1) NTN and NR5G-NTN signal strength parameters.
  */
 #ifndef TELUX_TEL_SIGNALSTRENGTH_HPP
 #define TELUX_TEL_SIGNALSTRENGTH_HPP
@@ -58,6 +58,7 @@ class GsmSignalStrengthInfo;
 class WcdmaSignalStrengthInfo;
 class Nr5gSignalStrengthInfo;
 class Nb1NtnSignalStrengthInfo;
+class Nr5gNtnSignalStrengthInfo;
 /**
  * Defines all the signal levels that SignalStrength class can return
  * where level 1 is low and level 5 is high.
@@ -72,8 +73,8 @@ enum class SignalStrengthLevel {
 };
 
 /**
- * SignalStrength class provides access to LTE, GSM, WCDMA, NR5G and NB-IoT(NB1)
- * NTN signal strengths.
+ * SignalStrength class provides access to LTE, GSM, WCDMA, NR5G, NB-IoT(NB1) NTN
+ * and NR5G-NTN signal strengths.
  */
 class SignalStrength {
  public:
@@ -81,7 +82,8 @@ class SignalStrength {
         std::shared_ptr<GsmSignalStrengthInfo> gsmSignalStrengthInfo,
         std::shared_ptr<WcdmaSignalStrengthInfo> wcdmaSignalStrengthInfo,
         std::shared_ptr<Nr5gSignalStrengthInfo> nr5gSignalStrengthInfo,
-        std::shared_ptr<Nb1NtnSignalStrengthInfo> nb1NtnSignalStrengthInfo);
+        std::shared_ptr<Nb1NtnSignalStrengthInfo> nb1NtnSignalStrengthInfo,
+        std::shared_ptr<Nr5gNtnSignalStrengthInfo> nr5gNtnSignalStrengthInfo);
     /**
      * Gives LTE signal strength instance.
      *
@@ -123,12 +125,16 @@ class SignalStrength {
      */
     std::shared_ptr<Nb1NtnSignalStrengthInfo> getNb1NtnSignalStrength();
 
+    /** Gives NR5G-NTN signal strength information, or nullptr when unavailable. */
+    std::shared_ptr<Nr5gNtnSignalStrengthInfo> getNr5gNtnSignalStrength();
+
  private:
     std::shared_ptr<LteSignalStrengthInfo> lteSS_;
     std::shared_ptr<GsmSignalStrengthInfo> gsmSS_;
     std::shared_ptr<WcdmaSignalStrengthInfo> wcdmaSS_;
     std::shared_ptr<Nr5gSignalStrengthInfo> nr5gSS_;
     std::shared_ptr<Nb1NtnSignalStrengthInfo> nb1NtnSS_;
+    std::shared_ptr<Nr5gNtnSignalStrengthInfo> nr5gNtnSS_;
 };
 
 /**
@@ -426,6 +432,72 @@ class Nb1NtnSignalStrengthInfo {
      * (-200 = -20.0 dB, +300 = 30dB).
      *
      * @returns NB1 NTN  signal-to-noise ratio.
+     */
+    const int getRssnr() const;
+
+ private:
+    int signalStrength_;
+    int rsrp_;
+    int rsrq_;
+    int rssnr_;
+    int rssi_;
+};
+
+/**
+ * NR5G-NTN signal strength class provides methods to get signal strength,
+ * signal level, RSRP, RSRQ and reference signal-to-noise ratio for the serving
+ * NR-NTN cell.
+ *
+ */
+class Nr5gNtnSignalStrengthInfo {
+ public:
+    Nr5gNtnSignalStrengthInfo(int rsrp, int rsrq, int rssnr);
+
+    /**
+     * Get the NR5G-NTN signal level.
+     *
+     * @returns Signal level indicating the quality of the received signal.
+     */
+    const SignalStrengthLevel getLevel() const;
+
+    /**
+     * Get the NR5G-NTN signal strength.
+     *
+     * Valid range is [0, 96]  INVALID_SIGNAL_STRENGTH_VALUE indicates
+     * that the value is unavailable.
+     *
+     * @returns NR5G-NTN signal strength.
+     */
+    const int getNr5gNtnSignalStrength() const;
+
+    /**
+     * Get NR5G-NTN reference signal received power in dBm.
+     *
+     * Valid range is [-140, -44]. INVALID_SIGNAL_STRENGTH_VALUE indicates
+     * that the value is unavailable.
+     *
+     * @returns NR5G-NTN RSRP in dBm.
+     */
+    const int getDbm() const;
+
+    /**
+     * Get NR5G-NTN reference signal receive quality in dB.
+     *
+     * Valid range is [-43, 20]. INVALID_SIGNAL_STRENGTH_VALUE indicates that
+     * the value is unavailable.
+     *
+     * @returns NR5G-NTN RSRQ in dB.
+     */
+    const int getRsrq() const;
+
+    /**
+     * Get NR5G-NTN reference signal signal-to-noise ratio.
+     *
+     * The returned value is in units of 0.1 dB. Valid range is [-230, 400]
+     * (-23.0 dB to 40.0 dB). INVALID_SIGNAL_STRENGTH_VALUE indicates that
+     * the value is unavailable.
+     *
+     * @returns NR5G-NTN RSSNR in units of 0.1 dB.
      */
     const int getRssnr() const;
 

@@ -65,7 +65,8 @@ namespace loc {
 /**
  * brief LocationConfiguratorStub allows for the enablement/disablement of the
  * APIs such as CTunc, PACE, deleteAllAidingData, configureLeverArm, configureConstellations,
- * configureRobustLocation, configureMinGpsWeek, requestMinGpsWeek, deleteAidingData.
+ * configureRobustLocation, configureMinGpsWeek, requestMinGpsWeek, deleteAidingData, and
+ * provideXtraNetworkInfo.
  * ILocationConfigurator APIs strictly adheres to the principle of single client per process.
  */
 class LocationConfiguratorStub : public ILocationConfigurator,
@@ -568,6 +569,15 @@ class LocationConfiguratorStub : public ILocationConfigurator,
         telux::common::ResponseCallback callback = nullptr) override;
 
     /**
+     * This API provides network connectivity information to the XTRA service.
+     *
+     * @param [in] networkInfo - Network connection status, type, and WWAN details.
+     * @param [in] callback - Optional callback stating the response errorcode.
+     */
+    telux::common::Status provideXtraNetworkInfo(NetworkConnectivityInfo networkInfo,
+        telux::common::ResponseCallback callback = nullptr) override;
+
+    /**
      * This API is used to query xtra feature setting and xtra assistance data status used by the
      * GNSS standard position engine (SPE). If XTRA_DATA_STATUS_UNKNOWN is returned but XTRA feature
      * is enabled, the client shall wait a few seconds before calling this API again.
@@ -577,6 +587,9 @@ class LocationConfiguratorStub : public ILocationConfigurator,
      */
 
     telux::common::Status requestXtraStatus(GetXtraStatusCallback callback) override;
+
+    telux::common::Status requestNavMsgAuthStatus(
+        GnssConstellationType constellation, GetNavMsgAuthStatusCallback callback) override;
 
     /**
      * This API is used to register a configuration listener for getting specific
@@ -604,9 +617,17 @@ class LocationConfiguratorStub : public ILocationConfigurator,
         std::weak_ptr<ILocationConfigListener> listener) override;
 
     /**
-     * To support the Galileo OSNMA feature, this API is used to inject the Merkle Tree information
-     * via a XML configuration file. The XML configuration contains the Merkle root, Merkle nodes
-     * and information for upto 2 public keys.
+     * To support Galileo OSNMA feature, this API is used to inject the public-key and Merkle-tree
+     * information via a XML configuration file
+     *
+     * The XML configuration may contain one Merkle root and up to two public keys associated with
+     * that root. Each public key must include the required Merkle authentication data.
+     *
+     * To inject public keys associated with different Merkle roots, use separate XML configurations
+     * and separate API calls. When making multiple injections, wait until the callback is invoked
+     * before issuing the next call.
+     *
+     * Public key only or Merkle root only provisioning will be no-op.
      *
      * On platforms with Access control enabled, caller needs to have TELUX_LOC_CONFIG permission to
      * invoke this API successfully.

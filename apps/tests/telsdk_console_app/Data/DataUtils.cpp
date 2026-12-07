@@ -303,6 +303,9 @@ std::string DataUtils::serviceRatToString(telux::data::NetworkRat rat) {
         case telux::data::NetworkRat::NR5G:
             ratStr = "NR5G";
             break;
+        case telux::data::NetworkRat::NR5G_NTN:
+            ratStr = "NR5G NTN";
+            break;
         default:
             break;
     }

@@ -53,6 +53,9 @@
 #define LTE_RAT 3
 #define NR_SA_RAT 4
 #define NR_NSA_RAT 5
+#define NR_NTN_RAT 6
+#define NR5G_NTN_MODE_DISABLE_VALUE 0
+#define NR5G_NTN_MODE_TEST_VALUE 2
 
 ServingSystemMenu::ServingSystemMenu(std::string appName, std::string cursor)
    : ConsoleApp(appName, cursor) {
@@ -113,14 +116,19 @@ bool ServingSystemMenu::init() {
                 }
             }
         }
+
         for (auto index = 0; index < servingSystemMgrs_.size(); index++) {
             auto status = servingSystemMgrs_[index]->registerListener(servingSystemListener_);
-            if (status != telux::common::Status::SUCCESS) {
+            if (status != telux::common::Status::SUCCESS
+                && status != telux::common::Status::ALREADY) {
                 std::cout << "Failed to registerListener for Serving system Manager"
                           << "\n";
                 return false;
             }
         }
+        std::cout << "NOTE: Registered all notifications by default, use menu items 21 and 22 "
+                  << " to control optional notifications registration and deregistration"
+                  << std::endl;
 
         std::shared_ptr<ConsoleAppCommand> getRatModePreferenceCommand
             = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("1", "Get_RAT_mode_preference",
@@ -203,17 +211,43 @@ bool ServingSystemMenu::init() {
         std::shared_ptr<ConsoleAppCommand> reqRrcStateCommand
             = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("20", "Get_RRC_State", {},
                 std::bind(&ServingSystemMenu::requestRrcState, this, std::placeholders::_1)));
+        std::shared_ptr<ConsoleAppCommand> registerListenerCommand
+            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("21", "Register_Notifications",
+                {}, std::bind(&ServingSystemMenu::registerListener, this, std::placeholders::_1)));
+        std::shared_ptr<ConsoleAppCommand> deRegisterListenerCommand
+            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("22",
+                "Deregister_Notifications", {},
+                std::bind(&ServingSystemMenu::deregisterListener, this, std::placeholders::_1)));
+        std::shared_ptr<ConsoleAppCommand> getSystemInfoNotificationFilterCommand
+            = std::make_shared<ConsoleAppCommand>(
+                ConsoleAppCommand("23", "Get_SystemInfo_Notification_Filter", {},
+                    std::bind(&ServingSystemMenu::getSystemInfoNotificationFilter, this,
+                        std::placeholders::_1)));
+        std::shared_ptr<ConsoleAppCommand> setSystemInfoNotificationFilterCommand
+            = std::make_shared<ConsoleAppCommand>(
+                ConsoleAppCommand("24", "Set_SystemInfo_Notification_Filter", {},
+                    std::bind(&ServingSystemMenu::setSystemInfoNotificationFilter, this,
+                        std::placeholders::_1)));
+        std::shared_ptr<ConsoleAppCommand> setNr5gNtnModeCommand
+            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("25", "Set_NR5G_NTN_mode", {},
+                std::bind(&ServingSystemMenu::setNr5gNtnMode, this, std::placeholders::_1)));
+        std::shared_ptr<ConsoleAppCommand> getNr5gNtnModeCommand
+            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("26", "Get_NR5G_NTN_mode", {},
+                std::bind(&ServingSystemMenu::getNr5gNtnMode, this, std::placeholders::_1)));
         std::shared_ptr<ConsoleAppCommand> selectSimSlotCommand
-            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("21", "Select_sim_slot", {},
+            = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("27", "Select_sim_slot", {},
                 std::bind(&ServingSystemMenu::selectSimSlot, this, std::placeholders::_1)));
-        std::vector<std::shared_ptr<ConsoleAppCommand>> commandsListNetworkSubMenu = {
-            getRatModePreferenceCommand, setRatModePreferenceCommand,
-            getServiceDomainPreferenceCommand, setServiceDomainPreferenceCommand,
-            getSystemInfoCommand, getDcStatusCommand, reqNetworkTimeCommand, reqRFBandInfoCommand,
-            getRejectInfoCommand, getCallBarringInfoCommand, getSmsCapabilityCommand,
-            getLteCsCapabilityCommand, requestRFBandCapabilityCommand, requestRFBandPrefCommand,
-            setRFBandPrefCommand, reqSib16NetworkTimeCommand, reqNr5gRrcUtcTimeCommand,
-            setHplmnSearchTimeCommand, getHplmnSearchTimeCommand, reqRrcStateCommand};
+        std::vector<std::shared_ptr<ConsoleAppCommand>> commandsListNetworkSubMenu
+            = {getRatModePreferenceCommand, setRatModePreferenceCommand,
+                getServiceDomainPreferenceCommand, setServiceDomainPreferenceCommand,
+                getSystemInfoCommand, getDcStatusCommand, reqNetworkTimeCommand,
+                reqRFBandInfoCommand, getRejectInfoCommand, getCallBarringInfoCommand,
+                getSmsCapabilityCommand, getLteCsCapabilityCommand, requestRFBandCapabilityCommand,
+                requestRFBandPrefCommand, setRFBandPrefCommand, reqSib16NetworkTimeCommand,
+                reqNr5gRrcUtcTimeCommand, setHplmnSearchTimeCommand, getHplmnSearchTimeCommand,
+                reqRrcStateCommand, registerListenerCommand, deRegisterListenerCommand,
+                getSystemInfoNotificationFilterCommand, setSystemInfoNotificationFilterCommand,
+                setNr5gNtnModeCommand, getNr5gNtnModeCommand};
 
         if (servingSystemMgrs_.size() > 1) {
             commandsListNetworkSubMenu.emplace_back(selectSimSlotCommand);
@@ -250,7 +284,8 @@ void ServingSystemMenu::setRatModePreference(std::vector<std::string> userInput)
         std::vector<int> options;
         std::cout << "Available RAT mode preferences: \n"
                      "(0 - CDMA_1X\n 1 - CDMA_EVDO\n 2 - GSM\n 3 - WCDMA\n 4 - LTE\n 5 - TDSCDMA\n"
-                  << " 6 - NR5G_COMBINED\n 7 - NR5G_NSA\n 8 - NR5G_SA\n 9 - NB1_NTN) \n\n";
+                  << " 6 - NR5G_COMBINED\n 7 - NR5G_NSA\n 8 - NR5G_SA\n 9 - NB1_NTN\n"
+                     " 10 - NR5G_NTN) \n\n";
         std::cout
             << "Enter RAT mode preferences\n(For example: enter 2,4 to prefer GSM & LTE mode): ";
         std::getline(std::cin, preference, delimiter);
@@ -264,7 +299,7 @@ void ServingSystemMenu::setRatModePreference(std::vector<std::string> userInput)
         }
 
         for (auto &opt : options) {
-            if (opt >= 0 && opt <= 9) {
+            if (opt >= 0 && opt <= 10) {
                 try {
                     pref.set(opt);
                 } catch (const std::exception &e) {
@@ -283,6 +318,43 @@ void ServingSystemMenu::setRatModePreference(std::vector<std::string> userInput)
             std::cout << "\nSet RAT mode preference request failed \n";
         }
     }
+}
+
+void ServingSystemMenu::setNr5gNtnMode(std::vector<std::string> userInput) {
+    auto servingSystemMgr = servingSystemMgrs_[slot_ - 1];
+    if (!servingSystemMgr) {
+        return;
+    }
+    std::cout << "Select NR5G-NTN mode (" << NR5G_NTN_MODE_DISABLE_VALUE << " - disable, "
+              << NR5G_NTN_MODE_TEST_VALUE << " - test): ";
+    std::string input;
+    std::getline(std::cin, input);
+    try {
+        int value = std::stoi(input);
+        if (value != NR5G_NTN_MODE_DISABLE_VALUE && value != NR5G_NTN_MODE_TEST_VALUE) {
+            std::cout << "Mode should be " << NR5G_NTN_MODE_DISABLE_VALUE << " (DISABLE) or "
+                      << NR5G_NTN_MODE_TEST_VALUE << " (TEST)\n";
+            return;
+        }
+        auto status = servingSystemMgr->setNr5gNtnMode(static_cast<telux::tel::Nr5gNtnMode>(value));
+        std::cout << "Set NR5G-NTN mode status: " << static_cast<int>(status) << "\n";
+    } catch (const std::exception &) {
+        std::cout << "Invalid NR5G-NTN mode\n";
+    }
+}
+
+void ServingSystemMenu::getNr5gNtnMode(std::vector<std::string> userInput) {
+    auto servingSystemMgr = servingSystemMgrs_[slot_ - 1];
+    if (!servingSystemMgr) {
+        return;
+    }
+    telux::tel::Nr5gNtnMode mode = telux::tel::Nr5gNtnMode::DISABLE;
+    auto status                  = servingSystemMgr->getNr5gNtnMode(mode);
+    std::cout << "Get NR5G-NTN mode status: " << static_cast<int>(status);
+    if (status == telux::common::ErrorCode::SUCCESS) {
+        std::cout << ", mode: " << (mode == telux::tel::Nr5gNtnMode::TEST ? "TEST" : "DISABLE");
+    }
+    std::cout << "\n";
 }
 
 void ServingSystemMenu::getServiceDomainPreference(std::vector<std::string> userInput) {
@@ -530,10 +602,11 @@ void ServingSystemMenu::setRFBandPref(std::vector<std::string> userInput) {
         std::vector<telux::tel::LteRFBand> lteBands;
         std::vector<telux::tel::NrRFBand> saBands;
         std::vector<telux::tel::NrRFBand> nsaBands;
+        std::vector<telux::tel::NrRFBand> ntnBands;
 
-        std::cout
-            << "Available RATs for RF band preferences: \n"
-            << "(1 - GSM\n 2 - WCDMA\n 3 - LTE\n 4 - NR5G_SA\n 5 - NR5G_NSA\n q - exit \n) \n";
+        std::cout << "Available RATs for RF band preferences: \n"
+                  << "(1 - GSM\n 2 - WCDMA\n 3 - LTE\n 4 - NR5G_SA\n 5 - NR5G_NSA\n"
+                  << " 6 - NR5G_NTN\n q - exit \n) \n";
         while (true) {
             std::cout << "\nSelect the RAT mode: ";
             std::getline(std::cin, ratSelection, delimiter);
@@ -656,6 +729,7 @@ void ServingSystemMenu::setRFBandPref(std::vector<std::string> userInput) {
                     break;
                 case NR_SA_RAT:
                 case NR_NSA_RAT:
+                case NR_NTN_RAT:
                     std::cout << "Enter NR RF band preferences for RATs \n"
                               << "(For example: enter 1,3 to prefer NR band 1 & band 3\n) \n";
                     std::getline(std::cin, bandSelection, delimiter);
@@ -672,10 +746,12 @@ void ServingSystemMenu::setRFBandPref(std::vector<std::string> userInput) {
                     for (auto &opt : options) {
                         if (opt >= 1 && opt <= 261) {
                             try {
-                                if (ratType == 4) {
+                                if (ratType == NR_SA_RAT) {
                                     saBands.push_back(static_cast<telux::tel::NrRFBand>(opt));
-                                } else {
+                                } else if (ratType == NR_NSA_RAT) {
                                     nsaBands.push_back(static_cast<telux::tel::NrRFBand>(opt));
+                                } else {
+                                    ntnBands.push_back(static_cast<telux::tel::NrRFBand>(opt));
                                 }
                             } catch (const std::exception &e) {
                                 std::cout << "ERROR: invalid input, please enter numerical values "
@@ -701,6 +777,7 @@ void ServingSystemMenu::setRFBandPref(std::vector<std::string> userInput) {
                   .addLteRFBands(lteBands)
                   .addNrRFBands(telux::tel::NrType::SA, saBands)
                   .addNrRFBands(telux::tel::NrType::NSA, nsaBands)
+                  .addNrRFBands(telux::tel::NrType::NTN, ntnBands)
                   .build(errCode);
         if (errCode == telux::common::ErrorCode::SUCCESS) {
             auto ret = servingSystemMgr->setRFBandPreferences(
@@ -802,5 +879,192 @@ void ServingSystemMenu::requestRrcState(std::vector<std::string> userInput) {
         }
     } else {
         std::cout << "\nGet RRC state failed due to ServingSystem manager instance is null\n";
+    }
+}
+
+void ServingSystemMenu::registerListener(std::vector<std::string> inputCommand) {
+    std::cout << " register serving system listener " << std::endl;
+    auto servingSystemMgr = servingSystemMgrs_[slot_ - 1];
+    if (!servingSystemMgr) {
+        std::cout << "ERROR - ServingSystemManager is null\n";
+        return;
+    }
+    std::string maskSelection = "";
+    char delimiter            = '\n';
+    std::cout << "Enter notification type bits to register, comma-separated:\n"
+                 " 0=SYSTEM_INFO\n"
+                 " 1=RF_BAND_INFO\n"
+                 " 2=NETWORK_REJ_INFO\n"
+                 " 3=LTE_SIB16_NETWORK_TIME\n"
+                 " 4=NR5G_RRC_UTC_TIME\n"
+                 " 5=ARFCN_INFO\n"
+                 "Enter selection, or leave blank to register all notifications: ";
+    std::getline(std::cin, maskSelection, delimiter);
+    telux::tel::ServingSystemNotificationMask mask;
+    if (maskSelection.empty()) {
+        mask = telux::tel::IServingSystemManager::ALL_NOTIFICATIONS;
+        std::cout << " No selection made, registering all notifications\n";
+    } else {
+        std::stringstream ss(maskSelection);
+        std::string token;
+        try {
+            while (std::getline(ss, token, ',')) {
+                int bit = std::stoi(token);
+                if (bit >= static_cast<int>(telux::tel::ServingSystemNotificationType::SYSTEM_INFO)
+                    && bit <= static_cast<int>(
+                           telux::tel::ServingSystemNotificationType::ARFCN_INFO)) {
+                    mask.set(bit);
+                } else {
+                    std::cout << "WARNING: bit value " << bit << " is out of range, ignoring.\n";
+                }
+            }
+        } catch (const std::exception &e) {
+            std::cout << "ERROR::Invalid input, please enter numerical values \n";
+            return;
+        }
+    }
+    auto status = servingSystemMgr->registerListener(servingSystemListener_, mask);
+    if (status == telux::common::Status::SUCCESS) {
+        std::cout << "Successfully registered listener with mask: " << mask.to_string() << "\n";
+    } else if (status == telux::common::Status::ALREADY) {
+        std::cout << "Already registered listener with mask: " << mask.to_string() << "\n";
+    } else {
+        std::cout << "Failed to registerListener for Serving system Manager\n";
+    }
+}
+
+void ServingSystemMenu::deregisterListener(std::vector<std::string> inputCommand) {
+    std::cout << " deregister serving system listener " << std::endl;
+    auto servingSystemMgr = servingSystemMgrs_[slot_ - 1];
+    if (!servingSystemMgr) {
+        std::cout << "ERROR - ServingSystemManager is null\n";
+        return;
+    }
+    std::string maskSelection = "";
+    char delimiter            = '\n';
+    std::cout << "Enter notification type bits to deregister, comma-separated:\n"
+                 " 0=SYSTEM_INFO\n"
+                 " 1=RF_BAND_INFO\n"
+                 " 2=NETWORK_REJ_INFO\n"
+                 " 3=LTE_SIB16_NETWORK_TIME\n"
+                 " 4=NR5G_RRC_UTC_TIME\n"
+                 " 5=ARFCN_INFO\n"
+                 "Enter selection, or leave blank to deregister all notifications: ";
+    std::getline(std::cin, maskSelection, delimiter);
+    telux::tel::ServingSystemNotificationMask mask;
+    if (maskSelection.empty()) {
+        mask = telux::tel::IServingSystemManager::ALL_NOTIFICATIONS;
+        std::cout << " No selection made, deregistering all notifications\n";
+    } else {
+        std::stringstream ss(maskSelection);
+        std::string token;
+        try {
+            while (std::getline(ss, token, ',')) {
+                int bit = std::stoi(token);
+                if (bit >= static_cast<int>(telux::tel::ServingSystemNotificationType::SYSTEM_INFO)
+                    && bit <= static_cast<int>(
+                           telux::tel::ServingSystemNotificationType::ARFCN_INFO)) {
+                    mask.set(bit);
+                } else {
+                    std::cout << "WARNING: bit value " << bit << " is out of range, ignoring.\n";
+                }
+            }
+        } catch (const std::exception &e) {
+            std::cout << "ERROR::Invalid input, please enter numerical values \n";
+            return;
+        }
+    }
+    auto status = servingSystemMgr->deregisterListener(servingSystemListener_, mask);
+    if (status == telux::common::Status::SUCCESS) {
+        std::cout << "Successfully deregistered listener with mask: " << mask.to_string() << "\n";
+    } else if (status == telux::common::Status::NOSUCH) {
+        std::cout << "Listener already deregistered with mask: " << mask.to_string() << "\n";
+    } else {
+        std::cout << "Failed to deregisterListener for Serving system Manager\n";
+    }
+}
+
+void ServingSystemMenu::setSystemInfoNotificationFilter(std::vector<std::string> userInput) {
+    auto servingSystemMgr = servingSystemMgrs_[slot_ - 1];
+    if (servingSystemMgr) {
+        std::string filterSelection = "";
+        char delimiter              = '\n';
+
+        std::cout << "Enter filter bits to enable, comma-separated:\n"
+                     " 0=SRV_STATUS\n"
+                     " 1=SRV_DOMAIN\n"
+                     " 2=CS_BAR_STATUS\n"
+                     " 3=PS_BAR_STATUS\n"
+                     " 4=LTE_SMS_STATUS\n"
+                     " 5=SRV_STATUS_TOGGLE\n"
+                     "Enter selection, or leave blank to reset/clear the filter"
+                     " (reports all system information changes): ";
+        std::getline(std::cin, filterSelection, delimiter);
+
+        telux::tel::SystemInfoNotificationFilterMask mask;
+        if (filterSelection.empty()) {
+            std::cout << " Filter selection is empty, resetting filter \n";
+        } else {
+            std::stringstream ss(filterSelection);
+            std::string token;
+            try {
+                while (std::getline(ss, token, ',')) {
+                    int bit = std::stoi(token);
+                    if (bit >= telux::tel::SystemInfoNotificationFilter::SRV_STATUS
+                        && bit <= telux::tel::SystemInfoNotificationFilter::SRV_STATUS_TOGGLE) {
+                        mask.set(bit);
+                    } else {
+                        std::cout << "WARNING: bit value " << bit
+                                  << " is out of range, ignoring.\n";
+                    }
+                }
+            } catch (const std::exception &e) {
+                std::cout << "ERROR::Invalid input, please enter numerical values \n";
+                return;
+            }
+        }
+
+        auto error = servingSystemMgr->setSystemInfoNotificationFilter(mask);
+        if (error == telux::common::ErrorCode::SUCCESS) {
+            std::cout << "\n setSystemInfoNotificationFilter is successful \n" << std::endl;
+        } else {
+            std::cout
+                << "\n setSystemInfoNotificationFilter failed, error: " << static_cast<int>(error)
+                << std::endl;
+        }
+    } else {
+        std::cout << "ERROR - ServingSystemManger is null \n";
+    }
+}
+
+void ServingSystemMenu::getSystemInfoNotificationFilter(std::vector<std::string> userInput) {
+    auto servingSystemMgr = servingSystemMgrs_[slot_ - 1];
+    if (servingSystemMgr) {
+        telux::tel::SystemInfoNotificationFilterMask mask;
+        auto error = servingSystemMgr->getSystemInfoNotificationFilter(mask);
+        if (error == telux::common::ErrorCode::SUCCESS) {
+            std::cout
+                << "\n getSystemInfoNotificationFilter is successful, mask: " << mask.to_string()
+                << std::endl;
+            std::cout << " SRV_STATUS: "
+                      << mask.test(telux::tel::SystemInfoNotificationFilter::SRV_STATUS)
+                      << "\n SRV_DOMAIN: "
+                      << mask.test(telux::tel::SystemInfoNotificationFilter::SRV_DOMAIN)
+                      << "\n CS_BAR_STATUS: "
+                      << mask.test(telux::tel::SystemInfoNotificationFilter::CS_BAR_STATUS)
+                      << "\n PS_BAR_STATUS: "
+                      << mask.test(telux::tel::SystemInfoNotificationFilter::PS_BAR_STATUS)
+                      << "\n LTE_SMS_STATUS: "
+                      << mask.test(telux::tel::SystemInfoNotificationFilter::LTE_SMS_STATUS)
+                      << "\n SRV_STATUS_TOGGLE: "
+                      << mask.test(telux::tel::SystemInfoNotificationFilter::SRV_STATUS_TOGGLE)
+                      << std::endl;
+        } else {
+            std::cout
+                << "\n getSystemInfoNotificationFilter failed, error: " << static_cast<int>(error)
+                << std::endl;
+        }
+    } else {
+        std::cout << "ERROR - ServingSystemManger is null \n";
     }
 }

@@ -70,7 +70,7 @@ by calling step 2. If VlanManager initialization succeed, proceed to step 4.
 
 Now, response callback will be called for the createVlan response.
 
-### 6. Implement callback for bindWithprofile reponse
+### 6. Implement callback for bindWithProfile response
 
    ~~~~~~{.cpp}
    auto respCbBind = [](telux::common::ErrorCode error) {

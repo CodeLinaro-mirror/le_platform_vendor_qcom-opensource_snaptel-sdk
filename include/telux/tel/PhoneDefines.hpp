@@ -51,7 +51,7 @@
 
 #define DEFAULT_PHONE_ID 1
 #define INVALID_PHONE_ID -1
-#define THRESHOLD_LIST_MAX 10
+#define THRESHOLD_LIST_MAX 32
 
 namespace telux {
 
@@ -89,7 +89,8 @@ enum class CallState {
  */
 enum class CallType {
     UNKNOWN = -1, /**< Unknown; information is not available */
-    VOICE_CALL, /**< Normal voice call or TPS eCall */
+    VOICE_CALL, /**< Applicable for normal voice call, including TPS eCall and automotive
+                     eCall/NGeCall variants such as @ref ECallVariant::ECALL_TEST */
     VOICE_IP_CALL, /**< Normal Voice over IP (VoIP) call or TPS eCall over IP */
     EMERGENCY_CALL, /**< Non-automotive emergency call, automotive eCall or NGeCall */
     EMERGENCY_IP_CALL, /**< Non-automotive emergency Voice over IP (VoIP) call */
@@ -598,6 +599,7 @@ enum class RadioTechnology {
     RADIO_TECH_LTE_CA, /**< Network type is LTE CA */
     RADIO_TECH_NR5G, /**< Network type is NR5G */
     RADIO_TECH_NB1_NTN, /**< Network type is NB-IoT(NB1) Non Terrestrial Network(NTN) */
+    RADIO_TECH_NR5G_NTN, /**< Network type is NR5G Non Terrestrial Network(NTN) */
 };
 
 /**
@@ -612,6 +614,7 @@ enum class NetworkMode {
     NR5G_SA, /**< Network mode is NR5G SA */
     NR5G_NSA, /**< Network mode is NR5G NSA */
     NB1_NTN, /**< Network mode is NB-IoT(NB1) Non Terrestrial Network(NTN) */
+    NR5G_NTN, /**< Network mode is NR5G Non Terrestrial Network(NTN) */
 };
 
 /**
@@ -628,6 +631,7 @@ enum class RATCapability {
     NR5G, /**< NR5G NSA mode */
     NR5GSA, /**< NR5G SA mode */
     NB1_NTN, /**< NB-IoT(NB1) Non Terrestrial Network(NTN) mode */
+    NR5G_NTN, /**< NR5G Non Terrestrial Network(NTN) mode */
 };
 
 using RATCapabilitiesMask = std::bitset<16>;
@@ -652,7 +656,7 @@ struct SimRatCapability {
 };
 
 /**
- * For Device max subcription capability
+ * For Device max subscription capability
  */
 using DeviceRatCapability = SimRatCapability;
 
@@ -798,9 +802,9 @@ struct SignalStrengthConfigData {
         struct {
             std::array<int32_t, THRESHOLD_LIST_MAX> thresholdList;
             /**< Signal strength threshold list. */
-            uint16_t hysteresisDb
-                = 0; /**< (Optional) Signal strength hysteresis delta; note hysteresis db is not
-                        mandatory but hystersis db requires that the threshold list is specified. */
+            uint16_t hysteresisDb = 0; /**< (Optional) Signal strength hysteresis delta; note
+                                          hysteresis db is not mandatory but hysteresis db requires
+                                          that the threshold list is specified. */
         };
     };
 };

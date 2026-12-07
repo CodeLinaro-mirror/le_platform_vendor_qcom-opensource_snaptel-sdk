@@ -55,6 +55,7 @@
 #define CONFIGURE_SIGNAL_STRENGTH_RAT_WCDMA 1
 #define CONFIGURE_SIGNAL_STRENGTH_RAT_LTE 2
 #define CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G 3
+#define CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G_NTN 4
 #define CONFIGURE_SIGNAL_STRENGTH_SIG_MEAS_WCDMA_RSSI 0
 #define CONFIGURE_SIGNAL_STRENGTH_SIG_MEAS_WCDMA_ECIO 1
 #define CONFIGURE_SIGNAL_STRENGTH_SIG_MEAS_WCDMA_RSCP 2
@@ -649,7 +650,7 @@ void PhoneMenu::configureSignalStrengthEx(std::vector<std::string> userInput) {
         std::vector<telux::tel::SignalStrengthConfigEx> sigStrengthConfigList = {};
 
         std::cout << "\nAvailable Signal Strength RAT are: \n"
-                     " 0 - GSM\n 1 - WCDMA\n 2 - LTE\n 3 - NR5G\n\n";
+                     " 0 - GSM\n 1 - WCDMA\n 2 - LTE\n 3 - NR5G\n 4 - NR5G-NTN\n\n";
         std::cout << "Enter the number of Signal Strength Configs RAT(s) to be configured : ";
         std::getline(std::cin, numString, delimiter);
         try {
@@ -661,7 +662,7 @@ void PhoneMenu::configureSignalStrengthEx(std::vector<std::string> userInput) {
         }
         Utils::validateInput(num);
         if (num > CONFIGURE_SIGNAL_STRENGTH_RAT_GSM
-            && num <= CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G + 1) {
+            && num <= CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G_NTN + 1) {
             for (int idx = 0; idx < num; idx++) {
                 telux::tel::SignalStrengthConfigEx sigStrengthConfig = {};
                 telux::tel::SignalStrengthConfigMask configMask      = {};
@@ -676,7 +677,7 @@ void PhoneMenu::configureSignalStrengthEx(std::vector<std::string> userInput) {
                 }
                 Utils::validateInput(radioTech);
                 if (radioTech < CONFIGURE_SIGNAL_STRENGTH_RAT_GSM
-                    || radioTech > CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G) {
+                    || radioTech > CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G_NTN) {
                     std::cout << "Invalid input " << std::endl;
                     return;
                 }
@@ -753,7 +754,9 @@ void PhoneMenu::configureSignalStrengthEx(std::vector<std::string> userInput) {
                                     ss.ignore();
                             }
 
-                            for (int thIdx = 0; thIdx < thresholdList.size(); thIdx++) {
+                            for (int thIdx = 0;
+                                 thIdx < thresholdList.size() && thIdx < THRESHOLD_LIST_MAX;
+                                 thIdx++) {
                                 sigData.thresholdList[thIdx] = thresholdList[thIdx];
                             }
                         }
@@ -867,7 +870,9 @@ void PhoneMenu::configureSignalStrengthEx(std::vector<std::string> userInput) {
                                             ss.ignore();
                                     }
 
-                                    for (int thIdx = 0; thIdx < thresholdList.size(); thIdx++) {
+                                    for (int thIdx = 0;
+                                         thIdx < thresholdList.size() && thIdx < THRESHOLD_LIST_MAX;
+                                         thIdx++) {
                                         sigData.thresholdList[thIdx] = thresholdList[thIdx];
                                     }
                                 }
@@ -989,7 +994,9 @@ void PhoneMenu::configureSignalStrengthEx(std::vector<std::string> userInput) {
                                             ss.ignore();
                                     }
 
-                                    for (int thIdx = 0; thIdx < thresholdList.size(); thIdx++) {
+                                    for (int thIdx = 0;
+                                         thIdx < thresholdList.size() && thIdx < THRESHOLD_LIST_MAX;
+                                         thIdx++) {
                                         sigData.thresholdList[thIdx] = thresholdList[thIdx];
                                     }
                                 }
@@ -1024,8 +1031,12 @@ void PhoneMenu::configureSignalStrengthEx(std::vector<std::string> userInput) {
                         sigStrengthConfigList.emplace_back(sigStrengthConfig);
                         break;
                     }
-                    case CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G: {
-                        sigStrengthConfig.radioTech = telux::tel::RadioTechnology::RADIO_TECH_NR5G;
+                    case CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G:
+                    case CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G_NTN: {
+                        sigStrengthConfig.radioTech
+                            = radioTech == CONFIGURE_SIGNAL_STRENGTH_RAT_NR5G_NTN
+                                  ? telux::tel::RadioTechnology::RADIO_TECH_NR5G_NTN
+                                  : telux::tel::RadioTechnology::RADIO_TECH_NR5G;
                         std::cout << "\nAvailable Signal Strength Measurement Types are: \n"
                                      " 0 - RSRP\n 1 - RSRQ\n 2 - SNR\n";
                         std::cout << "Enter the number of Signal Strength Measurement type(s)"
@@ -1107,7 +1118,9 @@ void PhoneMenu::configureSignalStrengthEx(std::vector<std::string> userInput) {
                                             ss.ignore();
                                     }
 
-                                    for (int thIdx = 0; thIdx < thresholdList.size(); thIdx++) {
+                                    for (int thIdx = 0;
+                                         thIdx < thresholdList.size() && thIdx < THRESHOLD_LIST_MAX;
+                                         thIdx++) {
                                         sigData.thresholdList[thIdx] = thresholdList[thIdx];
                                     }
                                 }

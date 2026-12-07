@@ -205,6 +205,9 @@ class ServingNetworkStatus : public telux::data::IServingSystemListener,
             case telux::data::NetworkRat::NR5G:
                 std::cout << "NR5G" << std::endl;
                 break;
+            case telux::data::NetworkRat::NR5G_NTN:
+                std::cout << "NR5G NTN" << std::endl;
+                break;
             default:
                 std::cout << "UNKNOWN" << std::endl;
                 break;

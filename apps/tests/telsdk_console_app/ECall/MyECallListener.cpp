@@ -151,6 +151,8 @@ std::string MyECallListener::networkModeToString(telux::tel::NetworkMode mode) {
             return std::string("LTE mode");
         case telux::tel::NetworkMode::NR5G:
             return std::string("NR5G mode");
+        case telux::tel::NetworkMode::NR5G_NTN:
+            return std::string("NR5G NTN mode");
         default:
             return std::string("unknown");
     }

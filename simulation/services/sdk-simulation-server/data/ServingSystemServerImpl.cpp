@@ -261,6 +261,8 @@ dataStub::NetworkRat::Rat ServingSystemServerImpl::convertNetworkRatStringToEnum
         return ::dataStub::NetworkRat::TDSCDMA;
     } else if (nwRat == "NR5G") {
         return ::dataStub::NetworkRat::NR5G;
+    } else if (nwRat == "NR5G_NTN") {
+        return ::dataStub::NetworkRat::NR5G_NTN;
     }
 
     return ::dataStub::NetworkRat::UNKNOWN;
@@ -287,6 +289,10 @@ dataStub::NrIconType::Type ServingSystemServerImpl::convertNrIconTypeStringToEnu
         return ::dataStub::NrIconType::BASIC;
     } else if (type == "UWB") {
         return ::dataStub::NrIconType::UWB;
+    } else if (type == "PLUS_PLUS") {
+        return ::dataStub::NrIconType::PLUS_PLUS;
+    } else if (type == "NTN") {
+        return ::dataStub::NrIconType::NTN;
     } else if (type == "NONE") {
         return ::dataStub::NrIconType::NONE;
     }

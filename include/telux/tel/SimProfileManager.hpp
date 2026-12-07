@@ -170,7 +170,7 @@ class ISimProfileManager {
      *       followed by deletion of profile.
      *    d) If disable succeeds but deletion fails, then the API attempts
      *       to roll back the profile back to the original (enabled) state.
-     *    e) If rollback fails due to any reason such as eUICC being in incompatabile
+     *    e) If rollback fails due to any reason such as eUICC being in incompatible
      *       state then the profile will be in disabled state and the API will return
      *       telux::common::ErrorCode::ROLLBACK_FAILED
      * 2. Deletion of disabled profile

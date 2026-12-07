@@ -488,8 +488,9 @@ int main(int argc, char **argv) {
         std::cout << std::unitbuf;
     }
     static ThreadSafeOStreamBuf safeCout;
-    // Setting required secondary groups for SDK file/diag logging
-    std::vector<std::string> supplementaryGrps{"system", "diag", "logd", "dlt"};
+    // Setting required secondary groups for SDK file logging
+    std::vector<std::string> supplementaryGrps;
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int rc = Utils::setSupplementaryGroups(supplementaryGrps);
     if (rc == -1) {
         std::cout << APP_NAME << "Adding supplementary groups failed!" << std::endl;

@@ -162,7 +162,7 @@ class ISensorFeatureEventListener : public telux::common::ISDKListener {
      *    struct iio_event_data {
      *       //Encoded event metadata.
      *       __u64 id;
-     *       //Boot Timestamp of the event occurence in nanoseconds.
+     *       //Boot Timestamp of the event occurrence in nanoseconds.
      *       __s64 timestamp;
      *     };
      *

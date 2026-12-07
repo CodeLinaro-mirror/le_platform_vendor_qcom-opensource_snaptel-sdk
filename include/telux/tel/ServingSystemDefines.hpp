@@ -183,7 +183,31 @@ enum class RFBand {
     NR5G_BAND_91              = 298,
     NR5G_BAND_92              = 299,
     NR5G_BAND_93              = 300,
-    NR5G_BAND_94              = 301
+    NR5G_BAND_94              = 301,
+    NR5G_BAND_96              = 302,
+    NR5G_BAND_106             = 303,
+    NR5G_BAND_67              = 304,
+    NR5G_BAND_68              = 305,
+    NR5G_BAND_89              = 306,
+    NR5G_BAND_95              = 307,
+    NR5G_BAND_97              = 308,
+    NR5G_BAND_98              = 309,
+    NR5G_BAND_99              = 310,
+    NR5G_BAND_104             = 311,
+    NR5G_BAND_47              = 312,
+    NR5G_BAND_102             = 313,
+    NR5G_BAND_105             = 314,
+    NR5G_BAND_100             = 315,
+    NR5G_BAND_101             = 316,
+    NR5G_BAND_31              = 317,
+    NR5G_BAND_72              = 318,
+    NR5G_BAND_109             = 319,
+    NR5G_BAND_252             = 320,
+    NR5G_BAND_253             = 321,
+    NR5G_BAND_255             = 322,
+    NR5G_BAND_256             = 323,
+    NR5G_BAND_250             = 324,
+    NR5G_BAND_251             = 325
 };
 
 /**
@@ -343,6 +367,7 @@ enum class NrRFBand {
     NR5G_BAND_28      = 28, /**<  NR5G band 28 */
     NR5G_BAND_29      = 29, /**<  NR5G band 29 */
     NR5G_BAND_30      = 30, /**<  NR5G band 30 */
+    NR5G_BAND_31      = 31, /**<  NR5G band 31 */
     NR5G_BAND_34      = 34, /**<  NR5G band 34 */
     NR5G_BAND_38      = 38, /**<  NR5G band 38 */
     NR5G_BAND_39      = 39, /**<  NR5G band 39 */
@@ -360,6 +385,7 @@ enum class NrRFBand {
     NR5G_BAND_68      = 68, /**<  NR5G band 68 */
     NR5G_BAND_70      = 70, /**<  NR5G band 70 */
     NR5G_BAND_71      = 71, /**<  NR5G band 71 */
+    NR5G_BAND_72      = 72, /**<  NR5G band 72 */
     NR5G_BAND_74      = 74, /**<  NR5G band 74 */
     NR5G_BAND_75      = 75, /**<  NR5G band 75 */
     NR5G_BAND_76      = 76, /**<  NR5G band 76 */
@@ -383,10 +409,19 @@ enum class NrRFBand {
     NR5G_BAND_97      = 97, /**<  NR5G band 97 */
     NR5G_BAND_98      = 98, /**<  NR5G band 98 */
     NR5G_BAND_99      = 99, /**<  NR5G band 99 */
+    NR5G_BAND_100     = 100, /**<  NR5G band 100 */
+    NR5G_BAND_101     = 101, /**<  NR5G band 101 */
     NR5G_BAND_102     = 102, /**<  NR5G band 102 */
     NR5G_BAND_104     = 104, /**<  NR5G band 104 */
     NR5G_BAND_105     = 105, /**<  NR5G band 105 */
     NR5G_BAND_106     = 106, /**<  NR5G band 106 */
+    NR5G_BAND_109     = 109, /**<  NR5G band 109 */
+    NR5G_BAND_250     = 250, /**<  NR5G band 250 */
+    NR5G_BAND_251     = 251, /**<  NR5G band 251 */
+    NR5G_BAND_252     = 252, /**<  NR5G band 252 */
+    NR5G_BAND_253     = 253, /**<  NR5G band 253 */
+    NR5G_BAND_255     = 255, /**<  NR5G band 255 */
+    NR5G_BAND_256     = 256, /**<  NR5G band 256 */
     NR5G_BAND_257     = 257, /**<  NR5G band 257 */
     NR5G_BAND_258     = 258, /**<  NR5G band 258 */
     NR5G_BAND_259     = 259, /**<  NR5G band 259 */
@@ -441,6 +476,57 @@ enum class Nr5gRrcState {
     CONNECTED, /**< The UE has an active RRC connection with the gNB (5G base station). */
     INACTIVE_CAMPED /**< The UE is in RRC Inactive mode and is camped on a 5G cell. */
 };
+
+/**
+ * Defines the system information attributes that may be selected through
+ * @ref SystemInfoNotificationFilterMask to control
+ * @ref IServingSystemListener::onSystemInfoChanged,
+ * @ref IServingSystemListener::onCallBarringInfoChanged and
+ * @ref IServingSystemListener::onSmsCapabilityChanged notifications.
+ */
+enum SystemInfoNotificationFilter {
+    SRV_STATUS, /**< Service status or registration state changes. Notifications are
+                     delivered through @ref IServingSystemListener::onSystemInfoChanged.
+                     1. Within the same RAT:
+                        Reports whenever the service status changes from one state to
+                        a different state (NO_SERVICE, LIMITED_SERVICE, IN_SERVICE,
+                        LIMITED_REGIONAL, or POWER_SAVE).
+                     2. Across different RATs:
+                        Reports all service status transitions, including transitions
+                        where the service status remains the same but the RAT changes. */
+    SRV_DOMAIN, /**< Service domain changes, i.e., transitions between NO_SERVICE,
+                     CS_ONLY, PS_ONLY, and CS_PS registration domains. Notifications are
+                     delivered through @ref IServingSystemListener::onSystemInfoChanged. */
+    CS_BAR_STATUS, /**< Circuit-switched (CS) call barring status changes, i.e.,
+                        when CS call barring information changed on the serving cell.
+                        Notifications are delivered through @ref
+                        IServingSystemListener::onCallBarringInfoChanged. This is applicable for
+                        GSM and WCDMA RATs only. */
+    PS_BAR_STATUS, /**< Packet-switched (PS) call barring status changes, i.e.,
+                        when PS call barring information changed on the serving cell.
+                        Notifications are delivered through @ref
+                        IServingSystemListener::onCallBarringInfoChanged. This is applicable for
+                        GSM and WCDMA RATs only.*/
+    LTE_SMS_STATUS, /**< LTE SMS service status changes, i.e., availability of SMS
+                         service while registered on LTE. Notifications are delivered
+                         through @ref IServingSystemListener::onSmsCapabilityChanged. */
+    SRV_STATUS_TOGGLE, /**< In-service to out-of-service status transitions and vice-versa.
+                            Notifications are  delivered through @ref
+                            IServingSystemListener::onSystemInfoChanged.
+                            i.e., NO_SERVICE/LIMITED_SERVICE/POWER_SAVE -> IN_SERVICE and
+                            IN_SERVICE -> NO_SERVICE/LIMITED_SERVICE/POWER_SAVE. */
+};
+
+/**
+ * 64-bit mask specifying the system information attributes, defined in @ref
+ * SystemInfoNotificationFilter, that trigger @ref IServingSystemListener::onSystemInfoChanged,
+ * @ref IServingSystemListener::onCallBarringInfoChanged and @ref
+ * IServingSystemListener::onSmsCapabilityChanged notifications.
+ *
+ * Only changes to selected attributes generate notifications. An empty mask disables filtering
+ * and reports all system information changes.
+ */
+using SystemInfoNotificationFilterMask = std::bitset<64>;
 
 /** @} */ /* end_addtogroup telematics_serving_system */
 }  // namespace tel

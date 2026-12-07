@@ -88,7 +88,17 @@
             "error" : "SUCCESS",
             "status": "SUCCESS"
         },
+        "provideXtraNetworkInfo":
+        {
+            "error" : "SUCCESS",
+            "status": "SUCCESS"
+        },
         "requestXtraStatus":
+        {
+            "error" : "SUCCESS",
+            "status": "SUCCESS"
+        },
+        "requestNavMsgAuthStatus":
         {
             "error" : "SUCCESS",
             "status": "SUCCESS"

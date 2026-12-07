@@ -126,6 +126,17 @@ class ILocationConfigurator {
     using GetXtraStatusCallback = std::function<void(
         const telux::loc::XtraStatus xtraStatus, telux::common::ErrorCode error)>;
 
+    /** This function is called with the response to requestNavMsgAuthStatus API.
+     *
+     * @param[in] status - Navigation message authentication status for the requested constellation.
+     *
+     * @param[in] error - Return code which indicates whether the operation succeeded
+     *                    or not.
+     *
+     */
+    using GetNavMsgAuthStatusCallback = std::function<void(
+        const telux::loc::NavMsgAuthStatus status, telux::common::ErrorCode error)>;
+
     /**
      * This status indicates whether the object is in a usable state.
      *
@@ -291,7 +302,7 @@ class ILocationConfigurator {
      * enabled if the modem configuration allows it. If not allowed then this API would be a no-op
      * for that constellation. Passing an empty set to this API will result in all constellations as
      * allowed by the modem configuration to be enabled. For multiple invocations of this API,
-     * client should wait for the command to finish, e.g.: via ResponseCallback recieved, before
+     * client should wait for the command to finish, e.g.: via ResponseCallback received, before
      * issuing a second configureSecondaryBand command. Behavior is not defined if client issues a
      * second request of configureSecondaryBand without waiting for the finish of the previous
      * configureSecondaryBand request.
@@ -721,6 +732,40 @@ class ILocationConfigurator {
     virtual telux::common::Status requestXtraStatus(GetXtraStatusCallback callback) = 0;
 
     /**
+     * This API is used to provide the device network connectivity information, which XTRA daemon
+     * uses to download the assistance data. This API should be used to notify XTRA whenever there
+     * is a change in network connectivity type or status. For example, if network connectivity is
+     * lost during midrun or if backhaul connectivity type changes.
+     *
+     * On platforms with Access control enabled, caller needs to have TELUX_LOC_CONFIG permission to
+     * invoke this API successfully.
+     *
+     * @param [in] networkInfo - Configuration parameters for network connectivity on the device.
+     *
+     * @param [in] callback - Optional callback stating the response errorcode.
+     *
+     */
+
+    virtual telux::common::Status provideXtraNetworkInfo(
+        NetworkConnectivityInfo networkInfo, telux::common::ResponseCallback callback = nullptr)
+        = 0;
+
+    /**
+     * This API is used to query the navigation message authentication status for a GNSS
+     * constellation, e.g. Galileo OS-NMA.
+     *
+     * @param [in] constellation - GNSS constellation to query the navigation message authentication
+     *                             status for.
+     *
+     * @param [in] callback - Callback to get the navigation message authentication status.
+     *
+     */
+
+    virtual telux::common::Status requestNavMsgAuthStatus(
+        GnssConstellationType constellation, GetNavMsgAuthStatusCallback callback)
+        = 0;
+
+    /**
      * This API is used to register a configuration listener for getting specific
      * indications/updates.
      *
@@ -750,9 +795,17 @@ class ILocationConfigurator {
         = 0;
 
     /**
-     * To support the Galileo OSNMA feature, this API is used to inject the Merkle Tree information
-     * via a XML configuration file. The XML configuration contains the Merkle root, Merkle nodes
-     * and information for upto 2 public keys.
+     * To support Galileo OSNMA feature, this API is used to inject the public-key and Merkle-tree
+     * information via a XML configuration file
+     *
+     * The XML configuration may contain one Merkle root and up to two public keys associated with
+     * that root. Each public key must include the required Merkle authentication data.
+     *
+     * To inject public keys associated with different Merkle roots, use separate XML configurations
+     * and separate API calls. When making multiple injections, wait until the callback is invoked
+     * before issuing the next call.
+     *
+     * Public key only or Merkle root only provisioning will be no-op.
      *
      * On platforms with Access control enabled, caller needs to have TELUX_LOC_CONFIG permission to
      * invoke this API successfully.

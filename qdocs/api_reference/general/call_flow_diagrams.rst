@@ -20,7 +20,7 @@ Phone manager initialization
 .. figure:: /../images/phone_initialization_call_flow.png
 
 1. Application uses PhoneFactory to call getPhoneManager by providing application callback function as parameter.
-2. The application recieves IPhoneManager.
+2. The application receives IPhoneManager.
 3. Application requests for serviceStatus from IPhoneManager.
 4. Application waits for the subsystem initialization callback, which notifies the subsystem initialization status.
 
@@ -62,7 +62,7 @@ eCall call flow
 9. Application receives the listener notifications on call status change like DIALING/ALERTING/ACTIVE when other party accepts the call.
 10. Application receives the listener notifications related to MSD transmission status updates.
 11. Application receives the listener notifications related to eCall HLAP timer status updates.
-12. CallManager sends MSD update request recieved from network to the application by using OnMsdUpdateRequest API.
+12. CallManager sends MSD update request received from network to the application by using OnMsdUpdateRequest API.
 13. Optionally, the application can update the MSD using updateECallMsd API, whenever there is an update to MSD.
 14. Application receives the status(SUCCESS or suitable failure) based on the execution of updateECallMsd API.
 15. Optionally, the application gets asynchronous response for updateECallMsd operation status.
@@ -95,7 +95,7 @@ Private eCall:
 8. Optionally, the application gets asynchronous response for makeECall using makeCallResponseCallback.
 9. Application receives the listener notifications on call status change like DIALING/ALERTING/ACTIVE when other party accepts the call.
 10. CallManager sends eCall MSD transmission status to the application by using onECallMsdTransmissionStatus API.
-11. CallManager sends MSD update request recieved from network to the application by using OnMsdUpdateRequest API.
+11. CallManager sends MSD update request received from network to the application by using OnMsdUpdateRequest API.
 12. The application sends the MSD data to network using updateECallMsd API, optionally specifying callback to get asynchronous response.
 13. The application receives the status like SUCCESS, FAILED etc based on the execution of updateECallMsd API.
 14. CallManager sends eCall MSD transmission status to the application by using onECallMsdTransmissionStatus API for MSD sent at step 10.
@@ -325,7 +325,7 @@ CellBroadcast Call Flow
 14. The application requests for activation status and gets response with RequestActivationStatusResponseCallback.
 15. Application receives the status i.e. either SUCCESS or FAILED based on successful execution of requestActivationStatus API in CellBroadcastManager.
 16. The application gets asynchronous response for requestActivationStatus through RequestActivationStatusResponseCallback.
-17. Apllication can activate/deactivate configured broadcast messages by setActivationStatus.
+17. Application can activate/deactivate configured broadcast messages by setActivationStatus.
 18. Application receives the status i.e. either SUCCESS or FAILED based on successful execution of setActivationStatus API in CellBroadcastManager.
 19. Optionally, the application gets asynchronous response for setActivationStatus.
 
@@ -408,8 +408,11 @@ available networks. Registered listener will get notified for the change in netw
 Serving System Manager Call Flow
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Serving system manager provides APIs to get and set RAT mode preference and get and set service domain preference.
-Registered listener will get notified for the change in RAT mode and service domain preference change.
+ServingSystemManager provides APIs to get and set RAT mode preferences and service domain
+preferences. Registered listeners are notified when these preferences change.
+It also provides setSystemInfoNotificationFilter() and getSystemInfoNotificationFilter() APIs to
+configure and query a filter that restricts onSystemInfoChanged(), onCallBarringInfoChanged(), and
+onSmsCapabilityChanged() notifications to selected system information attributes.
 
 .. figure:: /../images/serving_system_call_flow.png
 
@@ -443,6 +446,45 @@ Registered listener will get notified for the change in RAT mode and service dom
 18. Registered listener will get notified for the service domain preference change.
 19. Application can deregister a listener there by it would not get notifications.
 20. Status of deregister listener i.e. either SUCCESS or other status will be returned to the application.
+
+System Info Notification Filtering Call Flow
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. figure:: /../images/system_info_notification_filtering.png
+
+1. Application requests the PhoneFactory for a ServingSystemManager instance by calling
+getServingSystemManager(slotId, initCb).
+2. PhoneFactory returns an IServingSystemManager object, which the application uses to register
+and deregister listeners.
+3. Application registers a listener using registerListener(listener) to receive serving system
+notifications.
+4. The registration status, either SUCCESS or an error status, is returned to the application.
+5. The Modem/Network reports updates such as system information updates, LTE SMS capability
+changes, and other serving system information changes to the ServingSystemManager.
+6. The registered listener receives notifications through callbacks such as
+onSystemInfoChanged(ServingSystemInfo) and onSmsCapabilityChanged(SmsCapability).
+7. During device suspend, the application deregisters unnecessary notifications and retains only
+the required network state change notifications by calling deregisterListener(listener) with
+a notification mask that excludes SYSTEM_INFO.
+8. The deregistration status, either SUCCESS or an error status, is returned to the application.
+9. The application calls setSystemInfoNotificationFilter(SRV_STATUS_TOGGLE) to limit SYSTEM_INFO
+notifications to specific system information changes during suspend.
+10. The status of the setSystemInfoNotificationFilter() operation, either SUCCESS or an error code,
+is returned to the application.
+11. The application calls getSystemInfoNotificationFilter() to retrieve the currently applied
+filter.
+12. The currently configured filter mask is returned to the application.
+13. A network event matching the configured filter occurs, such as service loss or RAT change.
+14. The registered listener receives an onSystemInfoChanged(ServingSystemInfo) notification
+because the event matches the configured filter.
+15. Upon device resume, the application clears the notification filter by calling
+setSystemInfoNotificationFilter(FILTER_MASK_NONE) to restore unrestricted SYSTEM_INFO notifications
+and re-registers any notifications that were deregistered during suspend
+16. The status of the filter reset operation, either SUCCESS or an error status, is returned to
+the application.
+17. The Modem/Network reports updated system information to the ServingSystemManager.
+18. The registered listener receives an onSystemInfoChanged(ServingSystemInfo) notification for
+the updated system information.
 
 Card-Get applications call flow
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1174,7 +1216,7 @@ LAN-LAN VLAN Configuration from EAP usecase call flow
 .. figure:: /../images/data_lan2lan_vlan_config_from_eap.png
 
 1. Application requests data factory for data IVlanManager for local operation object.
-   Aplication can optionally provide callback to be called when manager initialization is completed.
+   Application can optionally provide callback to be called when manager initialization is completed.
 2. Data factory returns shared pointer to local vlan manager object to application.
 3. Application request current service status of local vlan manager returned by data factory.
 4. Vlan manager returns current service status.
@@ -1187,7 +1229,7 @@ LAN-LAN VLAN Configuration from EAP usecase call flow
 6. Vlan manager returns synchronous response to application (success/fail).
 7. Vlan manager calls application provided callback in step 5 with createVlan results
 8. Application requests data factory for data IVlanManager for remote operation object.
-   Aplication can optionally provide callback to be called when manager initialization is completed.
+   Application can optionally provide callback to be called when manager initialization is completed.
 9. Data factory returns shared pointer to remote vlan manager object to application.
 10. Application request current service status of remote vlan manager returned by data factory.
 11. Vlan manager returns current service status.
@@ -1209,7 +1251,7 @@ LAN-LAN VLAN Configuration from A7 usecase call flow
 .. figure:: /../images/data_lan2lan_vlan_config_from_a7.png
 
 1. Application requests data factory for data IVlanManager for local operation object.
-   Aplication can optionally provide callback to be called when manager initialization is completed.
+   Application can optionally provide callback to be called when manager initialization is completed.
 2. Data factory returns shared pointer to local vlan manager object to application.
 3. Application request current service status of local vlan manager returned by data factory.
 4. Vlan manager returns current service status.
@@ -1535,7 +1577,7 @@ Call flow to enable ip passthrough in peer nad
 2. The client of NAD-1 registers as listener to get notifications for data call change.
 3. When the subsystem is ready, the client of NAD-1 requests NAD-2's client to establish a VLAN for
    a LAN network type which is acting as a gateway.
-4. The client of NAD-1 requests to start data call in NAD-2 and may optionally recieve an
+4. The client of NAD-1 requests to start data call in NAD-2 and may optionally receive an
    asynchronous response using a callback. When the data call is connected, TelSDK(NAD-2) notifies
    its client(NAD-2).
 5. The NAD-1 client requests the NAD-2 client to bind the data call profile id with the vlan id.
@@ -2193,7 +2235,7 @@ Audio Voice Call Start/Stop call flow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests create audio voice stream using createStream method with streamType as VOICE_CALL.
 4. Application receives synchronous Status which indicates if the createStream request was sent successfully.
-5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioVoiceStream.
+5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioVoiceStream.
 6. Application requests start audio stream using startAudio method on IAudioVoiceStream.
 7. Application receives synchronous Status which indicates if the startAudio request was sent successfully.
 8. Application is notified of the Status of the startAudio request (either SUCCESS or FAILED) via the application-supplied callback.
@@ -2213,7 +2255,7 @@ Audio Voice Call Device Switch call flow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests create audio voice stream using createStream method with streamType as VOICE_CALL.
 4. Application receives synchronous Status which indicates if the createStream request was sent successfully.
-5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioVoiceStream.
+5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioVoiceStream.
 6. Application requests start audio stream using startAudio method on IAudioVoiceStream.
 7. Application receives synchronous Status which indicates if the startAudio request was sent successfully.
 8. Application is notified of the Status of the startAudio request (either SUCCESS or FAILED) via the application-supplied callback.
@@ -2239,7 +2281,7 @@ Audio Voice Call Volume/Mute control call flow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests create audio voice stream using createStream method with streamType as VOICE_CALL.
 4. Application receives synchronous Status which indicates if the createStream request was sent successfully.
-5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioVoiceStream.
+5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioVoiceStream.
 6. Application requests start audio stream using startAudio method on IAudioVoiceStream.
 7. Application receives synchronous Status which indicates if the startAudio request was sent successfully.
 8. Application is notified of the Status of the startAudio request (either SUCCESS or FAILED) via the application-supplied callback.
@@ -2271,7 +2313,7 @@ Call flow to play DTMF tone
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests to create a voice stream with streamType as VOICE_CALL.
 4. Application receives synchronous status which indicates if the createStream request was sent successfully.
-5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioVoiceStream.
+5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioVoiceStream.
 6. Application requests to start voice session using startAudio method on IAudioVoiceStream.
 7. Application receives synchronous status which indicates if the startAudio request was sent successfully.
 8. Application is notified of the startAudio request status (either SUCCESS or FAILED) via the application-supplied callback.
@@ -2297,7 +2339,7 @@ Call flow to detect DTMF tones
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests to create a voice stream with streamType as VOICE_CALL.
 4. Application receives synchronous status which indicates if the createStream request was sent successfully.
-5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioVoiceStream.
+5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioVoiceStream.
 6. Application requests to start voice session using startAudio method on IAudioVoiceStream.
 7. Application receives synchronous status which indicates if the startAudio request was sent successfully.
 8. Application is notified of the startAudio request status (either SUCCESS or FAILED) via the application-supplied callback.
@@ -2323,7 +2365,7 @@ Audio Playback call flow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests create audio playback stream using createStream method with streamType as PLAY.
 4. Application receives synchronous Status which indicates if the createStream request was sent successfully.
-5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioPlayStream.
+5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioPlayStream.
 6. Application requests stream buffer#1 using getStreamBuffer method on IAudioPlayStream.
 7. Application receives IStreamBuffer if Success.
 8. Application requests stream buffer#2 using getStreamBuffer method on IAudioPlayStream.
@@ -2349,7 +2391,7 @@ Audio Capture call flow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests create audio capture stream using createStream method with streamType as CAPTURE.
 4. Application receives synchronous Status which indicates if the createStream request was sent successfully.
-5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioCaptureStream.
+5. Application is notified of the Status of the createStream request (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioCaptureStream.
 6. Application requests stream buffer#1 using getStreamBuffer method on IAudioCaptureStream.
 7. Application receives IStreamBuffer if Success.
 8. Application requests stream buffer#2 using getStreamBuffer method on IAudioCaptureStream.
@@ -2374,7 +2416,7 @@ Audio Tone Generator call flow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests to create a tone generator stream with streamType as TONE_GENERATOR.
 4. Application receives synchronous status which indicates if the createStream request was sent successfully.
-5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioToneGeneratorStream.
+5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioToneGeneratorStream.
 6. Application requests to play tone using playTone method on IAudioToneGeneratorStream.
 7. Application receives synchronous status which indicates if the playTone request was sent successfully.
 8. Application is notified of the playTone request status (either SUCCESS or FAILED) via the application-supplied callback.
@@ -2394,7 +2436,7 @@ Audio Loopback call flow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests to create a loopback stream with streamType as LOOPBACK.
 4. Application receives synchronous status which indicates if the createStream request was sent successfully.
-5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioLoopbackStream.
+5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioLoopbackStream.
 6. Application requests to start loopback using startLoopback method on IAudioLoopbackStream.
 7. Application receives synchronous status which indicates if the startLoopback request was sent successfully.
 8. Application is notified of the startLoopback request status (either SUCCESS or FAILED) via the application-supplied callback.
@@ -2414,7 +2456,7 @@ Compressed audio format playback call flow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests to create a play stream with streamType as PLAY.
 4. Application receives synchronous status which indicates if the createStream request was sent successfully.
-5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioPlayStream.
+5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioPlayStream.
 6. Application requests to write buffer using write method on IAudioPlayStream.
 7. Application receives synchronous status which indicates if the write request was sent successfully.
 8. Application is notified of the write request status (either SUCCESS or FAILED) via the application-supplied callback along with number of bytes written.
@@ -2422,7 +2464,7 @@ Compressed audio format playback call flow
 10. Application send request to stop playback using stopAudio method of IAudioPlayStream.
 11. Application receives synchronous status which indicates if the stopAudio request was sent successfully.
 12. Application is notified of the stopAudio request status (either SUCCESS or FAILED) via the application-supplied callback.
-13. Appication is notified via indication that playback is stopped if StopType is STOP_AFTER_PLAY.
+13. Application is notified via indication that playback is stopped if StopType is STOP_AFTER_PLAY.
 14. Application requests delete audio stream using deleteStream method.
 15. Application receives synchronous Status which indicates if the deleteStream request was sent successfully.
 16. Application is notified of the deleteStream request status(either SUCCESS or FAILED) via the application-supplied callback.
@@ -2436,7 +2478,7 @@ Audio Transcoding Operation Callflow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests to create a transcoder.
 4. Application receives synchronous status which indicates if the createTranscoder request was sent successfully.
-5. Application is notified of the createTranscoder request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to transcoder interface refering to ITranscoder.
+5. Application is notified of the createTranscoder request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to transcoder interface referring to ITranscoder.
 6. Application requests to read buffer using read method on ITranscoder.
 7. Application receives synchronous status which indicates if the read request was sent successfully.
 8. Application is notified of the read request status (either SUCCESS or FAILED) via the application-supplied callback along with isLastBuffer flag which indicates whether the buffer is last buffer to read or not.
@@ -2457,7 +2499,7 @@ Compressed audio format playback on Voice Paths Callflow
 2. Audio factory return IAudioManager object to application.
 3. On Readiness, Application requests to create a play stream with streamType as PLAY, voicePaths direction as TX or RX and no device is selected.
 4. Application receives synchronous status which indicates if the createStream request was sent successfully.
-5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface refering to IAudioPlayStream.
+5. Application is notified of the createStream request status (either SUCCESS or FAILED) via the application-supplied callback, with pointer to stream interface referring to IAudioPlayStream.
 6. Application requests to write buffer using write method on IAudioPlayStream. It needs an active voice session to play over voice paths, refer IAudioVoiceStream for more details on how to create voice stream.
 7. Application receives synchronous status which indicates if the write request was sent successfully.
 8. Application is notified of the write request status (either SUCCESS or FAILED) via the application-supplied callback along with number of bytes written.
@@ -2465,7 +2507,7 @@ Compressed audio format playback on Voice Paths Callflow
 10. Application send request to stop playback using stopAudio method of IAudioPlayStream.
 11. Application receives synchronous status which indicates if the stopAudio request was sent successfully.
 12. Application is notified of the stopAudio request status (either SUCCESS or FAILED) via the application-supplied callback.
-13. Appication is notified via indication that playback is stopped if StopType is STOP_AFTER_PLAY.
+13. Application is notified via indication that playback is stopped if StopType is STOP_AFTER_PLAY.
 14. Application requests delete audio play stream using deleteStream method.
 15. Application receives synchronous Status which indicates if the deleteStream request was sent successfully.
 16. Application is notified of the deleteStream request status(either SUCCESS or FAILED) via the application-supplied callback.
@@ -2481,7 +2523,7 @@ Audio Subsystem Restart Callflow
 4. Application receives synchronous status which indicates registerListener request was sent successfully.
 5. IAudioManager is notified that audio service is unavailable.
 6. Application receives a notification from the IAudioManager regarding service status as unavailable.
-   Application is supposed to relealse references to all the IAudioStream/ITranscoder objects and related resources.
+   Application is supposed to release references to all the IAudioStream/ITranscoder objects and related resources.
    Application should not send any new request to IAudioManager or IAudioStream/ITranscoder objects.
 7. IAudioManager is notified that audio service is available.
 8. Application receives a notification from the IAudioManager regarding service status as available.
@@ -2555,7 +2597,7 @@ to get a particular thermal zone and a particular cooling device details with th
 3. Application prepares the callback which would be called on initialization of thermal manager.
 4. Application request for thermal manager from thermal factory.
 5. Thermal factory returns an instance of the thermal manager object.
-6. Application waits for initalization callback to be called.
+6. Application waits for initialization callback to be called.
 7. Thermal factory invokes the callback once initialization completes.
 8. Application sends request to get all thermal zones using IThermalManager object.
 9. Thermal manager returns the list of thermal zones to the application.
@@ -2603,7 +2645,7 @@ from thermal factory. The application can register a listener for updates in the
 shutdown modes and its management service status. Also there is provision to set the desired
 thermal auto-shutdown mode.
 
-When application is notifed of service being unavailable, the thermal auto-shutdown mode updates
+When application is notified of service being unavailable, the thermal auto-shutdown mode updates
 are inactive. After service becomes available, the existing listener registrations will be
 maintained.
 
@@ -2620,12 +2662,12 @@ Call flow to register/remove listener for Thermal auto-shutdown mode updates
 3. Application prepares the callback which would be called on initialization of thermal shutdown manager.
 4. Application request for thermal shutdown manager from thermal factory.
 5. Thermal factory returns an instance of the thermal shutdown manager object.
-6. Application waits for initalization callback to be called.
+6. Application waits for initialization callback to be called.
 7. Thermal factory invokes the callback once initialization completes.
 8. Application can register a listener for getting notifications on Thermal auto-shutdown mode updates.
 9. Status of register listener i.e. either SUCCESS or FAILED will be returned to the application.
 10. Application receives a notification that thermal auto-shutdown mode is disabled.
-11. Application receives a notification that thermal auto-shutdown mode is going to enabled soon. The exact duration is also recieved as part of notification.
+11. Application receives a notification that thermal auto-shutdown mode is going to be enabled soon. The exact duration is also received as part of notification.
 12. Application receives a notification that thermal auto-shutdown mode is enabled.
 13. Application can remove listener.
 14. Status of remove listener i.e. either SUCCESS or FAILED will be returned to the application.
@@ -2640,7 +2682,7 @@ Call flow to set/get the Thermal auto-shutdown mode
 3. Application prepares the callback which would be called on initialization of thermal shutdown manager.
 4. Application request for thermal shutdown manager from thermal factory.
 5. Thermal factory returns an instance of the thermal shutdown manager object.
-6. Application waits for initalization callback to be called.
+6. Application waits for initialization callback to be called.
 7. Thermal factory invokes the callback once initialization completes.
 8. Application can query the thermal auto-shutdown mode.
 9. Application receives synchronous status which indicates if the request was sent successfully.
@@ -2659,7 +2701,7 @@ Call flow to manage thermal auto-shutdown from an eCall application
 3. Application prepares the callback which would be called on initialization of thermal shutdown manager.
 4. Application request for thermal shutdown manager from thermal factory.
 5. Thermal factory returns an instance of the thermal shutdown manager object.
-6. Application waits for initalization callback to be called.
+6. Application waits for initialization callback to be called.
 7. Thermal factory invokes the callback once initialization completes.
 8. Application can register a listener for getting notifications on Thermal auto-shutdown mode updates.
 9. Status of register listener i.e. either SUCCESS or FAILED will be returned to the application.
@@ -2722,7 +2764,7 @@ Call flow to register/remove listener for TCU-activity manager
 1. Application requests power factory for TCU-activity manager object, with clientType as slave. slave clients set up to listen to their LOCAL_MACHINE. Also, it is recommended to give a unique name to each slave client so that client can be identified later in case of failure.
 2. Power factory returns ITcuActivityManager object using which application will register or remove a listener.
 3. Wait for the TCU-activity management services to be ready.
-4. Application can register a listener for getting notifications on TCU-activity state updates on the machine. Some of the listener APIs are designed for slave clients and others for master clients. Listener APIs intended for the master client will not be sent to the slave client, and listner APIs intended for the slave client will not be sent for the master client.
+4. Application can register a listener for getting notifications on TCU-activity state updates on the machine. Some of the listener APIs are designed for slave clients and others for master clients. Listener APIs intended for the master client will not be sent to the slave client, and listener APIs intended for the slave client will not be sent for the master client.
 5. Status of register listener i.e. either SUCCESS or FAILED will be returned to the application.
 6. Application will get TCU-activity state notifications like suspend, resume and shutdown.
 7. Application will send one acknowledgement, after processing(save any required information) suspend/shutdown notifications. This indicates the readiness of application for state-transition. However the TCU-activity management service doesn't wait for acknowledgement indefinitely, before performing the state transition. In the acknowledgement, slave can specify the machine name received in the notification in the previous step.
@@ -2755,7 +2797,7 @@ Modem Config manager provides APIs to request all configs from modem, load/delet
 from modem's storage, activate/deactivate a modem config file, get the active config details, set
 and get auto config selection mode. It also has listener interface for notifications for config
 activation update status. Application will get the Modem Config manager object from config factory.
-The application can register a listener for updates reagrding modem config activation.
+The application can register a listener for updates regarding modem config activation.
 
 Call flow to load and activate a modem config file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2832,14 +2874,14 @@ Call flow for sensor sub-system start-up
    objects.
 2. Prepare an initialization callback method or lambda which will be called by the sensor sub-system
    once the initialization is complete.
-3. Request for the SensorManager from SensorFactory and provide the initalization callback. Retain
+3. Request for the SensorManager from SensorFactory and provide the initialization callback. Retain
    the SensorManager shared_ptr as long as necessary. SensorFactory does not hold on to the returned
    instance. If the received shared_ptr is released, SensorManager would be destroyed and requesting
    SensorFactory for SensorManager again would result in the creation of a new instance. Similar is the
    approach for SensorFeatureManager.
 4. Wait for the initialization callback to be invoked.
 5. The sensor sub-system invokes the callback once the underlying sub-system and sensor framework is
-   available for usage. If the service status is notified as SERVICE_FAILED, retry intitialization
+   available for usage. If the service status is notified as SERVICE_FAILED, retry initialization
    starting with step (3). If the service status is notified as SERVICE_AVAILABLE, the sensor
    sub-system is ready for usage.
 
@@ -2863,7 +2905,7 @@ pre-requisite for sensor data acquisition and a valid SensorManager object is av
    sensor object being returned.
 3. Create a listener of type ISensorEventListener which would receive notifications about updates
    to sensor configuration and sensor events. Register the created listener with the sensor object.
-4. Create the desired sensor configuration. For continous data acquisition samplingRate and
+4. Create the desired sensor configuration. For continuous data acquisition samplingRate and
    batchCount are necessary attributes to be set in the configuration. Be sure to set the validityMask
    in the SensorConfiguration structure.
 5. On successful configuration, a notification is sent to the registered listeners indicating the
@@ -2940,13 +2982,13 @@ Call flow for EFS restore notification registration and handling
 2. Prepare an initialization callback method or lambda which will be called by the platform
    sub-system once the initialization is complete.
 3. Request for the IFsManager (filesystem manager) object from PlatformFactory and provide the
-   initalization callback. Retain the IFsManager shared_ptr as long as necessary. PlatformFactory does
+   initialization callback. Retain the IFsManager shared_ptr as long as necessary. PlatformFactory does
    not hold on to the returned instance. If the received shared_ptr is released, FsManager would be
    destroyed and requesting PlatformFactory for FsManager again would result in the creation of a new
    instance.
 4. Wait for the initialization callback to be invoked. The platform sub-system invokes the callback
    once the underlying sub-system is available for usage. If the service status is notified as
-   SERVICE_FAILED, retry intitialization starting with step (3). If the service status is notified as
+   SERVICE_FAILED, retry initialization starting with step (3). If the service status is notified as
    SERVICE_AVAILABLE, the filesystem manager is ready for usage.
 5. Create an listener object of type IFsListener and register with IFsManager for notifications.
    Once registered, the listener receives service status notifications and EFS restore event
@@ -3011,7 +3053,7 @@ pre-requisite for any filesystem operations and a valid FilesystemManager object
    which indicates the response of the API.
 6. If the client decides to mirror the system, startAbSync should be invoked which would return
    immediately indicating the status of the request.
-7. Once the filesystem partition sync opration complete, the filesystem manager would invoke the
+7. Once the filesystem partition sync operation completes, the filesystem manager would invoke the
    callback which indicates the response of the API.
 
 Call flow for sensor self test
@@ -3336,6 +3378,6 @@ Call flow to collect logs using callback method
 8. Application must ensure the return status is Success.
 9. Application can call IDiagLogManager::startLogCollection to start logging.
 10. Application must ensure the return status is Success.
-11. TelSDK will invoke callback provided by the application whenever new log entry is availabe.
+11. TelSDK will invoke callback provided by the application whenever new log entry is available.
 12. Application can IDiagLogManager::stopLogCollection to stop logging.
 13. Application must ensure the return status is Success.

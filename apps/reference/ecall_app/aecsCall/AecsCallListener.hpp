@@ -22,7 +22,6 @@ class AecsCallListener : public telux::tel::ICallListener {
     void onCallInfoChange(std::shared_ptr<telux::tel::ICall> call) override;
     std::string getCallStateString(telux::tel::CallState cs);
     std::string getCallEndCauseString(telux::tel::CallEndCause causeCode);
-    std::string getCurrentTime();
     ~AecsCallListener();
 
  private:

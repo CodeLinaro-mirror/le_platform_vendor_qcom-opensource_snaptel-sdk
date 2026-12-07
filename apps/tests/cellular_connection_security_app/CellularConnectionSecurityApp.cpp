@@ -174,8 +174,9 @@ int main(int argc, char **argv) {
 
     auto ccsApp = std::make_shared<CellularConnectionSecurityApp>(appName, "cellconsec> ");
 
-    std::vector<std::string> supplementaryGrps{"system", "diag", "logd", "dlt"};
+    std::vector<std::string> supplementaryGrps;
 
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int rc = Utils::setSupplementaryGroups(supplementaryGrps);
     if (rc < 0) {
         std::cout << "Adding supplementary groups failed!" << std::endl;

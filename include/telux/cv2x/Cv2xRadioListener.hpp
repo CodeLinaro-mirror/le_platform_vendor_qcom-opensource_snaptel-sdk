@@ -85,7 +85,7 @@ class ICv2xRadioListener : virtual public telux::common::ISDKListener {
     /**
      * Called when a MAC address cloning attack is detected or cleared.
      * MAC address collisions should be extremely rare. If they are happening
-     * frequently within a detetion period, it will be identified as a MAC address
+     * frequently within a detection period, it will be identified as a MAC address
      * cloning attack and users will be notified through this API. This API is also
      * invoked when the attack is cleared.
      * The collision count threshold and the detection period for MAC address cloning

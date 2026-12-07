@@ -148,7 +148,8 @@ int main(int argc, char *argv[]) {
     static ThreadSafeOStreamBuf safeCout;
     cout << "Running CV2X Mac Clone Attack Test APP" << endl;
 
-    std::vector<std::string> groups{"system", "diag", "radio", "logd", "dlt"};
+    std::vector<std::string> groups{"radio"};
+    Utils::addAppCommonSupplementaryGroups(groups);
     if (-1 == Utils::setSupplementaryGroups(groups)) {
         cout << "Adding supplementary group failed!" << endl;
     }

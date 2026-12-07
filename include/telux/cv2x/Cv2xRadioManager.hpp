@@ -70,7 +70,7 @@ class ICv2xListener : public common::IServiceStatusListener {
 
     /**
      * Called when CV2X SLSS Rx is enabled and any of below events has occurred:
-     *  - A new SLSS synce reference UE is detected, lost, or selected as the timing source,
+     *  - A new SLSS sync reference UE is detected, lost, or selected as the timing source,
      *    report the present sync reference UEs.
      *  - UE timing source switches from SLSS to GNSS, report 0 sync reference UE.
      *  - SLSS Rx is disabled, report 0 sync reference UE.
@@ -111,7 +111,7 @@ using StopCv2xCallback = std::function<void(telux::common::ErrorCode error)>;
  * This function is called as a response to @ref ICv2xRadioManager::requestCv2xStatus
  *
  * @param [in] status    - Cv2x status
- * @param [in] error     - SUCCESS if Cv2x status was successully retrieved
+ * @param [in] error     - SUCCESS if Cv2x status was successfully retrieved
  *                       - SUCCESS
  *                       - GENERIC_FAILURE
  */
@@ -122,7 +122,7 @@ using RequestCv2xStatusCallbackEx
  * This function is called as a response to @ref ICv2xRadioManager::getCv2xSlssRxInfo
  *
  * @param [out] info     - Cv2x SLSS Rx Information
- * @param [out] error    - SUCCESS if Cv2x SLSS Rx Information was successully retrieved
+ * @param [out] error    - SUCCESS if Cv2x SLSS Rx Information was successfully retrieved
  *                       - SUCCESS
  *                       - GENERIC_FAILURE
  */
@@ -276,7 +276,7 @@ class ICv2xRadioManager {
      * GNSS fix is not available when UE is synchronized to SLSS. To get
      * accurate UTC time in this case, user can register a listener by
      * invoking @ref ICv2xRadioManager::registerListener and then inject
-     * coarse UTC time derrived from received application messages using this
+     * coarse UTC time derived from received application messages using this
      * API. The age of injected UTC time could be nearly 10 seconds at most.
      * After that, accurate UTC time will be notified to user periodically
      * through the registered listener.

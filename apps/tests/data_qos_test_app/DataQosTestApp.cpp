@@ -512,7 +512,8 @@ int main(int argc, char **argv) {
               << "  * If dual sim is enabled does not support opertaion on second slot\n"
               << "#################################################\n"
               << std::endl;
-    std::vector<std::string> supplementaryGrps{"system", "logd"};
+    std::vector<std::string> supplementaryGrps;
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int rc = Utils::setSupplementaryGroups(supplementaryGrps);
     if (rc == -1) {
         std::cout << APP_NAME << "Adding supplementary groups failed!" << std::endl;

@@ -81,4 +81,4 @@ This sample application demonstrates how to send a SMS to a given cellphone spec
    }
 
 
-Now, we will receive resonses in callbacks defined at step 3 (smsSentCb, smsDeliveryCb).
+Now, we will receive responses in callbacks defined at step 3 (smsSentCb, smsDeliveryCb).

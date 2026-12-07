@@ -32,7 +32,7 @@ This sample application demonstrates how to use audio APIs for switching audio d
 
     // Check the service status again
     if (managerStatus == ServiceStatus::SERVICE_AVAILABLE) {
-        std::cout << "Audio Subsytem is Ready << std::endl;
+        std::cout << "Audio Subsystem is Ready" << std::endl;
     } else {
         std::cout << "ERROR - Unable to initialize audio subsystem" << std::endl;
         return;

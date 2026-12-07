@@ -234,9 +234,9 @@ class ICall {
         = 0;
 
     /**
-     * Starts a continuous DTMF tone. To terminate the continous DTMF tone,stopDtmfTone API needs to
-     * be invoked explicitly. This API is used to play DTMF tone on TX path so that it is heard on
-     * far end. For DTMF playback on local device on the RX path use
+     * Starts a continuous DTMF tone. To terminate the continuous DTMF tone, stopDtmfTone API needs
+     * to be invoked explicitly. This API is used to play DTMF tone on TX path so that it is heard
+     * on far end. For DTMF playback on local device on the RX path use
      * @ref telux::audio::IAudioVoiceStream::playDtmfTone
      *
      * On platforms with access control enabled, the caller needs to have TELUX_TEL_CALL_MGMT

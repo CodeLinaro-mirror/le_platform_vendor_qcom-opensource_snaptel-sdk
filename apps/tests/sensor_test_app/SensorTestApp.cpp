@@ -360,8 +360,9 @@ int main(int argc, char **argv) {
 
     setupSignalHandler();
     sensorTestApp = std::make_shared<SensorTestApp>(appName, "sensor> ");
-    // Setting required secondary groups for SDK file/diag logging
-    std::vector<std::string> supplementaryGrps{"system", "diag", "sensors", "logd", "dlt"};
+    // Setting required secondary groups for SDK file logging
+    std::vector<std::string> supplementaryGrps{"sensors"};
+    Utils::addAppCommonSupplementaryGroups(supplementaryGrps);
     int rc = Utils::setSupplementaryGroups(supplementaryGrps);
     if (rc == -1) {
         std::cout << "Adding supplementary groups failed!" << std::endl;

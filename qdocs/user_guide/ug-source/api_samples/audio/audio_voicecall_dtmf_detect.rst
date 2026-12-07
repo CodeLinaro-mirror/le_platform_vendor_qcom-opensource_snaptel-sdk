@@ -1,9 +1,9 @@
 .. _audio-voicecall-dtmf-detect:
 
-Detect DTMF tones 
+Detect DTMF tones
 =============================================================================================
 
-This sample app demostrates how to use audio APIs to detect DTMF tones during an active voice call.
+This sample app demonstrates how to use audio APIs to detect DTMF tones during an active voice call.
 Note that only Rx direction is supported currently.
 
 1. Get the AudioFactory instance
@@ -37,7 +37,7 @@ Note that only Rx direction is supported currently.
 
     // Check the service status again
     if (managerStatus == ServiceStatus::SERVICE_AVAILABLE) {
-        std::cout << "Audio Subsytem is Ready << std::endl;
+        std::cout << "Audio Subsystem is Ready" << std::endl;
     } else {
         std::cout << "ERROR - Unable to initialize audio subsystem" << std::endl;
         return;

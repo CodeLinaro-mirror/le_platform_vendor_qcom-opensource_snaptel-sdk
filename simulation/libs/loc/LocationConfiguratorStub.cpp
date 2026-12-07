@@ -853,6 +853,39 @@ telux::common::Status LocationConfiguratorStub::configureXtraParams(
     return status;
 }
 
+telux::common::Status LocationConfiguratorStub::provideXtraNetworkInfo(
+    NetworkConnectivityInfo networkInfo, telux::common::ResponseCallback callback) {
+    LOG(DEBUG, __FUNCTION__);
+    ::locStub::ProvideXtraNetworkInfoRequest request;
+    ::locStub::LocManagerCommandReply response;
+    ClientContext context;
+    request.set_network_connection_status(static_cast<int>(networkInfo.networkConnectionStatus));
+    request.set_network_connection_type(static_cast<int>(networkInfo.networkConnectionType));
+    request.set_country(networkInfo.country);
+    request.set_mccmnc(networkInfo.mccmnc);
+
+    telux::common::Status status       = telux::common::Status::FAILED;
+    telux::common::ErrorCode errorCode = telux::common::ErrorCode::GENERIC_FAILURE;
+    int cbDelay                        = DEFAULT_CALLBACK_DELAY;
+    ::grpc::Status reqstatus = stub_->ProvideXtraNetworkInfo(&context, request, &response);
+    if (reqstatus.ok()) {
+        status    = static_cast<telux::common::Status>(response.status());
+        errorCode = static_cast<telux::common::ErrorCode>(response.error());
+        cbDelay   = static_cast<int>(response.delay());
+    } else {
+        LOG(ERROR, RPC_FAIL_SUFFIX, reqstatus.error_code());
+    }
+
+    auto f = std::async(std::launch::async, [=]() {
+        if (callback && (cbDelay != SKIP_CALLBACK)) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(cbDelay));
+            callback(errorCode);
+        }
+    }).share();
+    taskQ_.add(f);
+    return status;
+}
+
 telux::common::Status LocationConfiguratorStub::requestXtraStatus(GetXtraStatusCallback cb) {
     LOG(DEBUG, __FUNCTION__);
     const ::google::protobuf::Empty request;
@@ -894,6 +927,56 @@ telux::common::Status LocationConfiguratorStub::requestXtraStatus(GetXtraStatusC
         if (cb && (cbDelay != SKIP_CALLBACK)) {
             std::this_thread::sleep_for(std::chrono::milliseconds(cbDelay));
             cb(xtraStatus, errorCode);
+        }
+    }).share();
+    taskQ_.add(f);
+    return status;
+}
+
+telux::common::Status LocationConfiguratorStub::requestNavMsgAuthStatus(
+    GnssConstellationType constellation, GetNavMsgAuthStatusCallback cb) {
+    LOG(DEBUG, __FUNCTION__);
+    if (cb == nullptr) {
+        return telux::common::Status::INVALIDPARAM;
+    }
+
+    ::locStub::RequestNavMsgAuthStatusRequest request;
+    ::locStub::RequestNavMsgAuthStatusReply response;
+    ClientContext context;
+    request.set_constellation(static_cast<::locStub::GnssConstellationType>(constellation));
+
+    telux::common::Status status                  = telux::common::Status::FAILED;
+    telux::common::ErrorCode errorCode            = telux::common::ErrorCode::GENERIC_FAILURE;
+    int cbDelay                                   = DEFAULT_CALLBACK_DELAY;
+    telux::loc::NavMsgAuthStatus navMsgAuthStatus = {};
+    ::grpc::Status reqstatus = stub_->RequestNavMsgAuthStatus(&context, request, &response);
+    if (reqstatus.ok()) {
+        status    = static_cast<telux::common::Status>(response.status());
+        errorCode = static_cast<telux::common::ErrorCode>(response.error());
+        cbDelay   = static_cast<int>(response.delay());
+
+        const auto &protoStatus    = response.nav_msg_auth_status();
+        const auto &protoGalStatus = protoStatus.gal_status();
+        navMsgAuthStatus.constellation
+            = static_cast<telux::loc::GnssConstellationType>(protoStatus.constellation());
+        navMsgAuthStatus.galStatus.validityMask          = protoGalStatus.validity_mask();
+        navMsgAuthStatus.galStatus.featureEnabled        = protoGalStatus.feature_enabled();
+        navMsgAuthStatus.galStatus.merkleTreeProvisioned = protoGalStatus.merkle_tree_provisioned();
+        navMsgAuthStatus.galStatus.publicKeyStatusMask   = protoGalStatus.public_key_status_mask();
+        navMsgAuthStatus.galStatus.galWeek               = protoGalStatus.gal_week();
+        navMsgAuthStatus.galStatus.galSecOfWeek          = protoGalStatus.gal_sec_of_week();
+        navMsgAuthStatus.galStatus.navDataAuthPassedMask
+            = protoGalStatus.nav_data_auth_passed_mask();
+        navMsgAuthStatus.galStatus.navDataAuthFailedMask
+            = protoGalStatus.nav_data_auth_failed_mask();
+    } else {
+        LOG(ERROR, RPC_FAIL_SUFFIX, reqstatus.error_code());
+    }
+
+    auto f = std::async(std::launch::async, [=]() {
+        if (cb && (cbDelay != SKIP_CALLBACK)) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(cbDelay));
+            cb(navMsgAuthStatus, errorCode);
         }
     }).share();
     taskQ_.add(f);

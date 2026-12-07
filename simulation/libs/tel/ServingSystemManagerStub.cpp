@@ -10,6 +10,63 @@
 using namespace telux::common;
 using namespace telux::tel;
 
+// Returns the call type barring status of the given domain (CS_ONLY/PS_ONLY) from a
+// GetCallBarringInfo/onCallBarringInfoChanged snapshot, or UNKNOWN if that domain isn't present.
+CallsAllowedInCell ServingSystemManagerStub::callTypeForDomain(
+    const std::vector<CallBarringInfo> &barringInfo, ServiceDomain domain) {
+    for (auto &info : barringInfo) {
+        if (info.domain == domain) {
+            return info.callType;
+        }
+    }
+    return CallsAllowedInCell::UNKNOWN;
+}
+
+// Decides whether a serving-system change qualifies for an onSystemInfoChanged notification
+// under the client-configured SystemInfoNotificationFilterMask, mirroring the real-device semantics
+// implemented in ServingSystemManagerImpl::onSystemInfoChanged. Covers every bit defined in
+// SystemInfoNotificationFilter.
+bool ServingSystemManagerStub::shouldReportSystemInfo(const ServingSystemInfo &prev,
+    const ServingSystemInfo &curr, const std::vector<CallBarringInfo> &prevBarringInfo,
+    const std::vector<CallBarringInfo> &currBarringInfo, const SmsCapability &prevSmsCapability,
+    const SmsCapability &currSmsCapability, SystemInfoNotificationFilterMask mask) {
+    if (mask.none()) {
+        return true;
+    }
+    bool wasInService = prev.state == ServiceRegistrationState::IN_SERVICE;
+    bool isInService  = curr.state == ServiceRegistrationState::IN_SERVICE;
+    if (mask.test(SystemInfoNotificationFilter::SRV_STATUS)
+        && ((prev.state != curr.state) || (prev.rat != curr.rat))) {
+        return true;
+    }
+    if (mask.test(SystemInfoNotificationFilter::SRV_DOMAIN) && (prev.domain != curr.domain)) {
+        return true;
+    }
+    if (mask.test(SystemInfoNotificationFilter::CS_BAR_STATUS)
+        && (callTypeForDomain(prevBarringInfo, ServiceDomain::CS_ONLY)
+            != callTypeForDomain(currBarringInfo, ServiceDomain::CS_ONLY))) {
+        return true;
+    }
+    if (mask.test(SystemInfoNotificationFilter::PS_BAR_STATUS)
+        && (callTypeForDomain(prevBarringInfo, ServiceDomain::PS_ONLY)
+            != callTypeForDomain(currBarringInfo, ServiceDomain::PS_ONLY))) {
+        return true;
+    }
+    if (mask.test(SystemInfoNotificationFilter::LTE_SMS_STATUS)
+        && ((prev.rat == RadioTechnology::RADIO_TECH_LTE)
+            || (curr.rat == RadioTechnology::RADIO_TECH_LTE))
+        && ((prevSmsCapability.domain != currSmsCapability.domain)
+            || (prevSmsCapability.smsStatus != currSmsCapability.smsStatus))) {
+        return true;
+    }
+    // SRV_STATUS_TOGGLE: in-service <-> out-of-service transitions
+    if (mask.test(SystemInfoNotificationFilter::SRV_STATUS_TOGGLE)
+        && (wasInService != isInService)) {
+        return true;
+    }
+    return false;
+}
+
 ServingSystemManagerStub::ServingSystemManagerStub(int phoneId) {
     LOG(DEBUG, __FUNCTION__);
     phoneId_         = phoneId;
@@ -412,6 +469,25 @@ telux::common::Status ServingSystemManagerStub::requestRatPreference(
     return status;
 }
 
+telux::common::ErrorCode ServingSystemManagerStub::setNr5gNtnMode(Nr5gNtnMode mode) {
+    if (mode != Nr5gNtnMode::DISABLE && mode != Nr5gNtnMode::TEST) {
+        return telux::common::ErrorCode::INVALID_ARGUMENTS;
+    }
+    if (getServiceStatus() != telux::common::ServiceStatus::SERVICE_AVAILABLE) {
+        return telux::common::ErrorCode::INVALID_STATE;
+    }
+    nr5gNtnMode_ = mode;
+    return telux::common::ErrorCode::SUCCESS;
+}
+
+telux::common::ErrorCode ServingSystemManagerStub::getNr5gNtnMode(Nr5gNtnMode &mode) {
+    if (getServiceStatus() != telux::common::ServiceStatus::SERVICE_AVAILABLE) {
+        return telux::common::ErrorCode::INVALID_STATE;
+    }
+    mode = nr5gNtnMode_;
+    return telux::common::ErrorCode::SUCCESS;
+}
+
 telux::common::Status ServingSystemManagerStub::setServiceDomainPreference(
     ServiceDomainPreference serviceDomain, common::ResponseCallback callback) {
     LOG(DEBUG, __FUNCTION__);
@@ -717,6 +793,7 @@ telux::common::Status ServingSystemManagerStub::requestRFBandPreferences(
     std::vector<LteRFBand> lteBands     = {};
     std::vector<NrRFBand> saBands       = {};
     std::vector<NrRFBand> nsaBands      = {};
+    std::vector<NrRFBand> ntnBands      = {};
     for (auto &g : response.gsm_pref_bands()) {
         gsmBands.push_back(static_cast<GsmRFBand>(g));
     }
@@ -732,6 +809,9 @@ telux::common::Status ServingSystemManagerStub::requestRFBandPreferences(
     for (auto &s : response.sa_pref_bands()) {
         saBands.push_back(static_cast<NrRFBand>(s));
     }
+    for (auto &n : response.ntn_pref_bands()) {
+        ntnBands.push_back(static_cast<NrRFBand>(n));
+    }
     auto builder                           = std::make_shared<RFBandListBuilder>();
     telux::common::ErrorCode errCode       = telux::common::ErrorCode::UNKNOWN;
     std::shared_ptr<IRFBandList> prefBands = builder->addGsmRFBands(gsmBands)
@@ -739,6 +819,7 @@ telux::common::Status ServingSystemManagerStub::requestRFBandPreferences(
                                                  .addLteRFBands(lteBands)
                                                  .addNrRFBands(NrType::SA, saBands)
                                                  .addNrRFBands(NrType::NSA, nsaBands)
+                                                 .addNrRFBands(NrType::NTN, ntnBands)
                                                  .build(errCode);
     telux::common::ErrorCode error = static_cast<telux::common::ErrorCode>(response.error());
     telux::common::Status status   = static_cast<telux::common::Status>(response.status());
@@ -781,6 +862,9 @@ telux::common::Status ServingSystemManagerStub::setRFBandPreferences(
     }
     for (auto &s : prefList->getNrBands(NrType::SA)) {
         request.add_sa_pref_bands(static_cast<telStub::NrRFBand>(s));
+    }
+    for (auto &n : prefList->getNrBands(NrType::NTN)) {
+        request.add_ntn_pref_bands(static_cast<telStub::NrRFBand>(n));
     }
     grpc::Status reqstatus = stub_->SetRFBandPreferences(&context, request, &response);
     if (!reqstatus.ok()) {
@@ -901,6 +985,30 @@ telux::common::ErrorCode ServingSystemManagerStub::getHplmnSearchTime(uint32_t &
     time                           = response.time();
     telux::common::ErrorCode error = static_cast<telux::common::ErrorCode>(response.error());
     return error;
+}
+
+telux::common::ErrorCode ServingSystemManagerStub::setSystemInfoNotificationFilter(
+    SystemInfoNotificationFilterMask mask) {
+    LOG(DEBUG, __FUNCTION__, " mask: ", mask.to_string());
+    if (getServiceStatus() != telux::common::ServiceStatus::SERVICE_AVAILABLE) {
+        LOG(ERROR, __FUNCTION__, " Service Status is UNAVAILABLE");
+        return telux::common::ErrorCode::INVALID_STATE;
+    }
+    std::lock_guard<std::mutex> lock(mtx_);
+    sysInfoFilterMask_ = mask;
+    return telux::common::ErrorCode::SUCCESS;
+}
+
+telux::common::ErrorCode ServingSystemManagerStub::getSystemInfoNotificationFilter(
+    SystemInfoNotificationFilterMask &mask) {
+    LOG(DEBUG, __FUNCTION__);
+    if (getServiceStatus() != telux::common::ServiceStatus::SERVICE_AVAILABLE) {
+        LOG(ERROR, __FUNCTION__, " Service Status is UNAVAILABLE");
+        return telux::common::ErrorCode::INVALID_STATE;
+    }
+    std::lock_guard<std::mutex> lock(mtx_);
+    mask = sysInfoFilterMask_;
+    return telux::common::ErrorCode::SUCCESS;
 }
 
 NetworkMode ServingSystemManagerStub::updateNetworkMode(
@@ -1074,24 +1182,49 @@ void ServingSystemManagerStub::handleSystemInfoChanged(::telStub::SystemInfoEven
                 sp->onDcStatusChanged(dcStatus);
             }
         }
-        for (auto &wp : applisteners) {
-            if (auto sp = wp.lock()) {
-                sp->onSystemInfoChanged(info);
+        ServingSystemInfo prevInfo;
+        std::vector<CallBarringInfo> prevBarringInfo;
+        SmsCapability prevSmsCapability;
+        // Add a flag to track initialization
+        bool sysInfoInitialized_ = false;
+        bool reportSystemInfo;
+        {
+            std::lock_guard<std::mutex> lock(mtx_);
+            prevInfo          = lastSystemInfo_;
+            prevBarringInfo   = lastCallBarringInfo_;
+            prevSmsCapability = lastSmsCapability_;
+            if (!sysInfoInitialized_) {
+                // Always report the first event to initialize state
+                reportSystemInfo    = true;
+                sysInfoInitialized_ = true;
+            } else {
+                reportSystemInfo = shouldReportSystemInfo(prevInfo, info, prevBarringInfo, infos,
+                    prevSmsCapability, smsCapability, sysInfoFilterMask_);
             }
+            lastSystemInfo_      = info;
+            lastCallBarringInfo_ = infos;
+            lastSmsCapability_   = smsCapability;
         }
-        for (auto &wp : applisteners) {
-            if (auto sp = wp.lock()) {
-                sp->onSmsCapabilityChanged(smsCapability);
+        if (reportSystemInfo) {
+            for (auto &wp : applisteners) {
+                if (auto sp = wp.lock()) {
+                    sp->onSystemInfoChanged(info);
+                }
+            }
+            for (auto &wp : applisteners) {
+                if (auto sp = wp.lock()) {
+                    sp->onSmsCapabilityChanged(smsCapability);
+                }
+            }
+            for (auto &wp : applisteners) {
+                if (auto sp = wp.lock()) {
+                    sp->onCallBarringInfoChanged(infos);
+                }
             }
         }
         for (auto &wp : applisteners) {
             if (auto sp = wp.lock()) {
                 sp->onLteCsCapabilityChanged(lteCapability);
-            }
-        }
-        for (auto &wp : applisteners) {
-            if (auto sp = wp.lock()) {
-                sp->onCallBarringInfoChanged(infos);
             }
         }
     } else {
@@ -1124,6 +1257,7 @@ void ServingSystemManagerStub::handleSystemSelectionPreferenceChanged(
     std::vector<LteRFBand> lteBands     = {};
     std::vector<NrRFBand> saBands       = {};
     std::vector<NrRFBand> nsaBands      = {};
+    std::vector<NrRFBand> ntnBands      = {};
     for (auto &g : event.gsm_pref_bands()) {
         gsmBands.push_back(static_cast<GsmRFBand>(g));
     }
@@ -1139,6 +1273,9 @@ void ServingSystemManagerStub::handleSystemSelectionPreferenceChanged(
     for (auto &s : event.sa_pref_bands()) {
         saBands.push_back(static_cast<NrRFBand>(s));
     }
+    for (auto &n : event.ntn_pref_bands()) {
+        ntnBands.push_back(static_cast<NrRFBand>(n));
+    }
     auto builder                           = std::make_shared<RFBandListBuilder>();
     telux::common::ErrorCode errCode       = telux::common::ErrorCode::UNKNOWN;
     std::shared_ptr<IRFBandList> prefBands = builder->addGsmRFBands(gsmBands)
@@ -1146,6 +1283,7 @@ void ServingSystemManagerStub::handleSystemSelectionPreferenceChanged(
                                                  .addLteRFBands(lteBands)
                                                  .addNrRFBands(NrType::SA, saBands)
                                                  .addNrRFBands(NrType::NSA, nsaBands)
+                                                 .addNrRFBands(NrType::NTN, ntnBands)
                                                  .build(errCode);
 
     LOG(DEBUG, __FUNCTION__, " ServiceDomainPreference is  ", static_cast<int>(domain));
@@ -1317,6 +1455,9 @@ std::vector<NrRFBand> RFBandList::getNrBands(NrType type) {
         case NrType::COMBINED:
             nrBands.assign(nrBands_.begin(), nrBands_.end());
             break;
+        case NrType::NTN:
+            nrBands.assign(ntnBands_.begin(), ntnBands_.end());
+            break;
     }
     return nrBands;
 }
@@ -1347,6 +1488,9 @@ void RFBandList::setNrBands(NrType type, std::vector<NrRFBand> bands) {
             break;
         case NrType::COMBINED:
             nrBands_.assign(bands.begin(), bands.end());
+            break;
+        case NrType::NTN:
+            ntnBands_.assign(bands.begin(), bands.end());
             break;
     }
 }
@@ -1397,6 +1541,9 @@ bool RFBandList::isNrBandPresent(NrType type, NrRFBand band) {
             break;
         case NrType::COMBINED:
             bands.assign(nrBands_.begin(), nrBands_.end());
+            break;
+        case NrType::NTN:
+            bands.assign(ntnBands_.begin(), ntnBands_.end());
             break;
     }
     for (auto nrBand : bands) {

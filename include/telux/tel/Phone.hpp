@@ -35,7 +35,7 @@
 
 /**
  * @file       Phone.hpp
- * @brief      Phone class is the primary interface to get phone informations
+ * @brief      Phone class is the primary interface to get phone information
  *             like radio state, signal strength, turn on/off radio power,
  *             voice radio tech and voice service state.
  */
@@ -320,9 +320,9 @@ class IPhone {
      * To apply hysteresis, the value should be a non-zero positive integer, in units of 0.1 dBm.
      * For example, to set a hysteresis dB of 10 dBm, the value should be 100.
      *
-     * - Hysteresis ms (unsigned 2 bytes): Time hystersis can be applied to avoid multiple
+     * - Hysteresis ms (unsigned 2 bytes): Time hysteresis can be applied to avoid multiple
      * notifications even when all the other criteria for a notification are met. The time
-     * hystersis can be applied on top of any other criteria (delta, threshold, threshold and
+     * hysteresis can be applied on top of any other criteria (delta, threshold, threshold and
      * hysteresis).
      *
      * If the hysteresis(dB or ms) value is set to 0, the signal strength notification criteria just
@@ -342,6 +342,9 @@ class IPhone {
      * - NR5G    SNR              : -200 to 300 (in dB)
      * - NR5G    RSRP             : -140 to -44 (in dBm)
      * - NR5G    RSRQ             : -20 to -3   (in dB)
+     * - NR5G-NTN SNR             : -230 to 400 (in dB)
+     * - NR5G-NTN RSRP            : -140 to -44 (in dBm)
+     * - NR5G-NTN RSRQ            : -43 to 20 (in dB)
      *
      * This configuration is a global setting. The signal strength setting does not persist through
      * device reboot and needs to be configured again. On reboot, the default signal strength
@@ -351,7 +354,7 @@ class IPhone {
      * On platforms with access control enabled, the caller needs to have the TELUX_TEL_PHONE_MGMT
      * permission to successfully invoke this API.
      *
-     * @note This API is not supported for @ref telux::tel::RadioTechnology::RADIO_TECH_NB1_NTN
+     * @note This API is not supported for @ref telux::tel::RadioTechnology::RADIO_TECH_NB1_NTN.
      *
      * @param [in] signalStrengthConfigEx   Signal strength configuration.
      * @param [in] hysteresisMs             (Optional) Signal strength hysteresis timer in

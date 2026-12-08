@@ -112,6 +112,21 @@ class Utils {
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     }
 
+    /// Validates that an integer input fits within the range of type T,
+    /// then assigns it if valid.
+    template <typename T>
+    static bool validateAndAssign(long long input, T &outValue, const std::string &paramName) {
+        const long long minVal = static_cast<long long>(std::numeric_limits<T>::min());
+        const long long maxVal = static_cast<long long>(std::numeric_limits<T>::max());
+        if (input < minVal || input > maxVal) {
+            std::cerr << "Error: " << paramName << " value " << input << " is out of range ("
+                      << minVal << " - " << maxVal << ").\n";
+            return false;
+        }
+        outValue = static_cast<T>(input);
+        return true;
+    }
+
     // Validate input string(Ex: 1, 2, 3) which should contain
     // atleast one number or numbers seperated by either comma, space or both.
     static void validateNumericString(std::string &input);

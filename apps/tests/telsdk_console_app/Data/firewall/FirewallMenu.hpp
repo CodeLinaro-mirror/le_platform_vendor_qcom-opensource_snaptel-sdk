@@ -92,8 +92,8 @@ class FirewallMenu : public ConsoleApp,
     // get Transport Firewall params from user and set TCP/UDP Info
     void getProtocolParams(telux::data::IpProtocol proto, std::shared_ptr<IIpFilter> ipFilter,
         std::shared_ptr<IIpFilter> ipFilterTcpUdp);
-    void getProtocolParamsFromUser(
-        std::string proto, int &srcPort, int &srcRange, int &destPort, int &destRange);
+    void getProtocolParamsFromUser(std::string proto, long long &srcPort, long long &srcRange,
+        long long &destPort, long long &destRange);
     void parseProtoInfo(std::shared_ptr<IIpFilter> filter, telux::data::IpProtocol protocol,
         int &srcPort, int &destPort, int &srcPortRange, int &dstPortRange, std::string &protoStr);
     void displayFirewallEntry();

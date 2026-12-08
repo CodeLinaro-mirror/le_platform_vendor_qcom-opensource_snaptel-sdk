@@ -153,11 +153,16 @@ void DataMenu::init() {
         = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("16", "Data_Link_Menu", {},
             std::bind(&DataMenu::dataLinkMenu, this, std::placeholders::_1)));
 
-    std::vector<std::shared_ptr<ConsoleAppCommand>> commandsList = {dataConnectionMenu,
-        dataFilterMenu, snatMenuCommand, firewallMenuCommand, vlanMenuCommand, bridgeMenuCommand,
-        socksMenuCommand, l2tpMenuCommand, servingSystemMenuCommand, dataProfileManagerMenuCommand,
-        dataSettingsMenuCommand, clientManagerMenuCommand, dualDataManagementMenuCommand,
-        dataControlMenuCommand, qosManagementMenuCommand, dataLinkMenuCommand};
+    std::shared_ptr<ConsoleAppCommand> dataHealthMenuCommand
+        = std::make_shared<ConsoleAppCommand>(ConsoleAppCommand("17", "Data_Health_Menu", {},
+            std::bind(&DataMenu::dataHealthMenu, this, std::placeholders::_1)));
+
+    std::vector<std::shared_ptr<ConsoleAppCommand>> commandsList
+        = {dataConnectionMenu, dataFilterMenu, snatMenuCommand, firewallMenuCommand,
+            vlanMenuCommand, bridgeMenuCommand, socksMenuCommand, l2tpMenuCommand,
+            servingSystemMenuCommand, dataProfileManagerMenuCommand, dataSettingsMenuCommand,
+            clientManagerMenuCommand, dualDataManagementMenuCommand, dataControlMenuCommand,
+            qosManagementMenuCommand, dataLinkMenuCommand, dataHealthMenuCommand};
 
     addCommands(commandsList);
 
@@ -323,5 +328,14 @@ void DataMenu::qosManagementMenu(std::vector<std::string> userInput) {
         qosManagementMenu_->mainLoop();
     }
     qosManagementMenu_ = nullptr;
+    ConsoleApp::displayMenu();
+}
+
+void DataMenu::dataHealthMenu(std::vector<std::string> inputCommand) {
+    dataHealthMenu_ = make_shared<DataHealthMenu>("Data Health Menu", "data_health> ");
+    if (dataHealthMenu_->init()) {
+        dataHealthMenu_->mainLoop();
+    }
+    dataHealthMenu_ = nullptr;
     ConsoleApp::displayMenu();
 }

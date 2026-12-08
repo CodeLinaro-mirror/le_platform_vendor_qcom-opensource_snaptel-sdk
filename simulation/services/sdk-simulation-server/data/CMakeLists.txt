@@ -5,6 +5,7 @@ set(TARGET_SIMULATION_SERVER_APP_SRC
     data/DataConnectionServerImpl.cpp
     data/DataProfileServerImpl.cpp
     data/DataSettingsServerImpl.cpp
+    data/DataHealthServerImpl.cpp
     data/ServingSystemServerImpl.cpp
     data/DataFilterServerImpl.cpp
     data/DualDataServerImpl.cpp

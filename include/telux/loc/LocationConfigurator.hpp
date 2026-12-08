@@ -26,7 +26,6 @@
  *  OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  *  IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
 /*
  * Changes from Qualcomm Technologies, Inc. are provided under the following license:
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
@@ -819,10 +818,27 @@ class ILocationConfigurator {
      * @param [in] listener - Pointer of ILocationConfigListener object.
      *
      */
-
     virtual telux::common::Status deRegisterListener(
         LocConfigIndications indicationList, std::weak_ptr<ILocationConfigListener> listener)
         = 0;
+
+    /**
+     * Injects external location data into the GNSS engine.
+     *
+     * Invoke this API after @ref ILocationConfigListener::onStartInjection and stop invoking it
+     * after @ref ILocationConfigListener::onStopInjection.
+     *
+     * Calling this API outside the notification interval might produce a low-quality GNSS position.
+     *
+     * On platforms with access control enabled, this API requires TELUX_LOC_CONFIG permission.
+     *
+     * @param [in] location - External location data to inject.
+     *
+     * @returns Status of injectLocationData i.e. success or suitable status code.
+     *
+     * @note This API is under evaluation and may change in a future release.
+     */
+    virtual telux::common::Status injectLocationData(const ExternalLocationInfo &location) = 0;
 
     /**
      * To support Galileo OSNMA feature, this API is used to inject the public-key and Merkle-tree

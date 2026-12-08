@@ -1900,3 +1900,158 @@ message EthModeChangeTransactionStatusEvent {
     EthModeEnum eth_mode_type = 1;
     ModeChangeStatusEnum status = 2;
 }
+
+/*
+ * Service and messages used by the DataHealthManager simulation client/server.
+ */
+service DataHealthManager {
+    rpc InitService(google.protobuf.Empty) returns (GetServiceStatusReply) {}
+    rpc GetServiceStatus(google.protobuf.Empty) returns (GetServiceStatusReply) {}
+    rpc SetDataStallConfig(DataStallConfig) returns (DefaultReply) {}
+    rpc GetDataStallConfig(GetDataStallConfigRequest) returns (GetDataStallConfigReply) {}
+    rpc EnableDataStallDetection(EnableDataStallDetectionRequest) returns (DefaultReply) {}
+    rpc GetEnabledDataStallModules(google.protobuf.Empty) returns
+        (GetEnabledDataStallModulesReply) {}
+}
+
+// Enum values intentionally match the zero-based values in DataHealthManager.hpp.
+enum DataStallNetworkModule {
+    DATA_STALL_NETWORK_MODULE_ETHERNET = 0;
+    DATA_STALL_NETWORK_MODULE_IPA = 1;
+    DATA_STALL_NETWORK_MODULE_WWAN = 2;
+    DATA_STALL_NETWORK_MODULE_WLAN = 3;
+}
+
+enum DataStallDisablementReason {
+    DATA_STALL_DISABLEMENT_REASON_INVALID = 0;
+    DATA_STALL_DISABLEMENT_REASON_MAX_INSTANCE = 1;
+    DATA_STALL_DISABLEMENT_REASON_DURATION_EXPIRY = 2;
+    DATA_STALL_DISABLEMENT_REASON_USER_TRIGGERED = 3;
+    DATA_STALL_DISABLEMENT_REASON_FACTORY_RESET = 4;
+    DATA_STALL_DISABLEMENT_REASON_ETH_DISABLED = 5;
+    DATA_STALL_DISABLEMENT_REASON_WLAN_DISABLED = 6;
+}
+
+enum DataStallReason {
+    DATA_STALL_REASON_INVALID = 0;
+    DATA_STALL_REASON_Q6_DATA_STALL = 1;
+    DATA_STALL_REASON_ETH_IPA_DATA_STALL = 2;
+    DATA_STALL_REASON_ETH_SW_DATA_STALL = 3;
+    DATA_STALL_REASON_ETH_MAC_HW_DATA_STALL = 4;
+    DATA_STALL_REASON_IPA_ETH_DATA_STALL = 5;
+    DATA_STALL_REASON_IPA_AP_DATA_STALL = 6;
+    DATA_STALL_REASON_IPA_STA_DATA_STALL = 7;
+    DATA_STALL_REASON_IPA_WLAN_DATA_STALL = 8;
+    DATA_STALL_REASON_IPA_CONF_ETH_DATA_STALL = 9;
+    DATA_STALL_REASON_IPA_CONF_DATA_STALL = 10;
+    DATA_STALL_REASON_WLAN_AP_DATA_STALL = 11;
+    DATA_STALL_REASON_WLAN_STA_DATA_STALL = 12;
+    DATA_STALL_REASON_WWAN_DATA_STALL = 13;
+    DATA_STALL_REASON_WLAN_HW_DATA_STALL = 14;
+}
+
+enum DataStallRecoveryAction {
+    DATA_STALL_RECOVERY_ACTION_NO_ACTION = 0;
+    DATA_STALL_RECOVERY_ACTION_LPM_TOGGLE = 1;
+    DATA_STALL_RECOVERY_ACTION_MODEM_SSR = 2;
+    DATA_STALL_RECOVERY_ACTION_ETH_IPA_SUSPEND_RESUME = 3;
+    DATA_STALL_RECOVERY_ACTION_ETH_SW_TX_CHNL_REINIT = 4;
+    DATA_STALL_RECOVERY_ACTION_ETH_SW_RX_CHNL_REINIT = 5;
+    DATA_STALL_RECOVERY_ACTION_ETH_REINIT = 6;
+    DATA_STALL_RECOVERY_ACTION_WLAN_RECONNECT = 7;
+    DATA_STALL_RECOVERY_ACTION_WLAN_AP_RECONNECT = 8;
+    DATA_STALL_RECOVERY_ACTION_WLAN_STA_RECONNECT = 9;
+    DATA_STALL_RECOVERY_ACTION_WLAN_DRIVER_RELOAD = 10;
+    DATA_STALL_RECOVERY_ACTION_IPACM_RESTART = 11;
+}
+
+enum DataStallRecoveryResult {
+    DATA_STALL_RECOVERY_RESULT_INVALID = 0;
+    DATA_STALL_RECOVERY_RESULT_RECOVERY_SUCCESS = 1;
+    DATA_STALL_RECOVERY_RESULT_RECOVERY_ACTION_FAILURE = 2;
+    DATA_STALL_RECOVERY_RESULT_RECOVERY_ACTION_SUCCESS = 3;
+}
+
+enum DataStallRestartTimerStatus {
+    DATA_STALL_RESTART_TIMER_STATUS_INVALID = 0;
+    DATA_STALL_RESTART_TIMER_STATUS_STARTED = 1;
+    DATA_STALL_RESTART_TIMER_STATUS_INTERNAL_ERROR = 2;
+    DATA_STALL_RESTART_TIMER_STATUS_DURATION_NOT_SUPPORTED = 3;
+    DATA_STALL_RESTART_TIMER_STATUS_STOPPED = 4;
+    DATA_STALL_RESTART_TIMER_STATUS_EXPIRED = 5;
+}
+
+message ExtendedDataStallDetectionConfig {
+    bool active_conn_check_enable = 1;
+    string ping_server_address_v4 = 2;
+    string ping_server_address_v6 = 3;
+    uint32 tx_threshold = 4;
+    uint32 rx_threshold = 5;
+}
+
+message DataStallConfig {
+    DataStallNetworkModule module = 1;
+    int32 slot_id = 2;
+    int32 profile_id = 3;
+    bool enable_recovery = 4;
+    bool enable_recovery_restart = 5;
+    uint32 recovery_restart_time_duration = 6;
+    uint32 packet_stats_timer_interval = 7;
+    ExtendedDataStallDetectionConfig extended_config = 8;
+}
+
+message GetDataStallConfigRequest {
+    DataStallNetworkModule module = 1;
+}
+
+message GetDataStallConfigReply {
+    DefaultReply reply = 1;
+    DataStallConfig config = 2;
+}
+
+message EnableDataStallDetectionRequest {
+    bool enable = 1;
+    DataStallNetworkModule module = 2;
+}
+
+message GetEnabledDataStallModulesReply {
+    DefaultReply reply = 1;
+    repeated DataStallNetworkModule modules = 2;
+}
+
+message DataStallDetectionState {
+    DataStallNetworkModule module = 1;
+    bool enabled = 2;
+    DataStallDisablementReason reason = 3;
+}
+
+message DataStallInfo {
+    DataStallNetworkModule module = 1;
+    uint32 num_of_instances = 2;
+    DataStallRecoveryAction action = 3;
+    DataStallReason reason = 4;
+}
+
+message DataStallRecoveryStatus {
+    DataStallNetworkModule module = 1;
+    DataStallRecoveryAction recovery_action = 2;
+    DataStallRecoveryResult status = 3;
+    bool is_recoverable = 4;
+    DataStallReason reason = 5;
+}
+
+message DataStallRecoveryRestartStatus {
+    DataStallNetworkModule module = 1;
+    DataStallRestartTimerStatus status = 2;
+    DataStallReason reason = 3;
+}
+
+message DataHealthEvent {
+    oneof payload {
+        commonStub.ServiceStatus service_status = 1;
+        DataStallDetectionState detection_state = 2;
+        DataStallInfo stall_info = 3;
+        DataStallRecoveryStatus recovery_status = 4;
+        DataStallRecoveryRestartStatus restart_status = 5;
+    }
+}

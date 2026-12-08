@@ -86,6 +86,9 @@ class DataFactoryImplStub : public DataFactory, public telux::common::FactoryHel
     virtual std::shared_ptr<telux::data::IDataLinkManager> getDataLinkManager(
         telux::common::InitResponseCb clientCallback = nullptr) override;
 
+    virtual std::shared_ptr<telux::data::IDataHealthManager> getDataHealthManager(
+        telux::common::InitResponseCb clientCallback = nullptr) override;
+
     virtual std::shared_ptr<telux::data::net::IQoSManager> getQoSManager(
         telux::common::InitResponseCb clientCallback = nullptr) override;
 
@@ -127,6 +130,7 @@ class DataFactoryImplStub : public DataFactory, public telux::common::FactoryHel
     std::weak_ptr<telux::data::IDualDataManager> dualDataManager_;
     std::weak_ptr<telux::data::IDataControlManager> dataControlManager_;
     std::weak_ptr<telux::data::IDataLinkManager> dataLinkManager_;
+    std::weak_ptr<telux::data::IDataHealthManager> dataHealthManager_;
     std::weak_ptr<telux::data::net::IQoSManager> qosManager_;
     std::weak_ptr<telux::data::IKeepAliveManager> KeepAliveManager_;
 
@@ -145,6 +149,7 @@ class DataFactoryImplStub : public DataFactory, public telux::common::FactoryHel
     std::vector<telux::common::InitResponseCb> dualDataCallbacks_;
     std::vector<telux::common::InitResponseCb> dataControlCallbacks_;
     std::vector<telux::common::InitResponseCb> dataLinkCallbacks_;
+    std::vector<telux::common::InitResponseCb> dataHealthCallbacks_;
     std::vector<telux::common::InitResponseCb> qosCallbacks_;
     std::vector<telux::common::InitResponseCb> keepAliveCallbacks_;
 };

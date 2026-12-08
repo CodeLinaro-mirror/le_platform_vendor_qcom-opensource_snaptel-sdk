@@ -112,6 +112,9 @@ class LocationConfiguratorServerImpl final
         const locStub::RegisterListenerRequest *request, locStub::LocManagerCommandReply *response);
     grpc::Status ProvideXtraConsent(ServerContext *context,
         const locStub::XtraConsentRequest *request, locStub::LocManagerCommandReply *response);
+    grpc::Status InjectLocationData(ServerContext *context,
+        const locStub::InjectLocationDataRequest *request,
+        locStub::LocManagerCommandReply *response);
     void onEventUpdate(::eventService::UnsolicitedEvent event) override;
 
  private:
@@ -126,6 +129,7 @@ class LocationConfiguratorServerImpl final
     void handleXtraUpdateEvent(std::string event);
     void handleGnssConstellationUpdateEvent(std::string event);
     void handleNavMsgAuthStatusEvent(std::string event);
+    void handleLocationInjectionRequestEvent(bool start, std::string event);
     static std::string getNextEventValue(
         std::string &event, const std::string &fieldName, const std::string &defaultValue);
     static std::string trimString(const std::string &value);
@@ -137,6 +141,7 @@ class LocationConfiguratorServerImpl final
         const std::string &event, uint64_t &passedMask, uint64_t &failedMask);
     void triggerXtraStatusEvent();
     void triggerGnssConstellationUpdateEvent();
+    void triggerLocationInjectionRequestEvent(bool start, uint32_t maxIntervalMs);
 };
 
 #endif  // LOC_CONFIG_SERVER_HPP

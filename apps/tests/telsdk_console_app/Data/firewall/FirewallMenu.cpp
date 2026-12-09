@@ -432,8 +432,8 @@ void FirewallMenu::getIPV6ParamsFromUser(telux::data::IpProtocol proto,
     }
 }
 
-void FirewallMenu::getProtocolParamsFromUser(
-    std::string proto, int &srcPort, int &srcRange, int &destPort, int &destRange) {
+void FirewallMenu::getProtocolParamsFromUser(std::string proto, long long &srcPort,
+    long long &srcRange, long long &destPort, long long &destRange) {
     char delimiter = '\n';
     int option;
     std::cout << "Do you want to enter Source Port and Range [1-YES 0-NO]";
@@ -466,14 +466,24 @@ void FirewallMenu::getProtocolParams(telux::data::IpProtocol proto,
         case 6:  // TCP
         {
             TcpInfo tcpInfo;
-            int srcPort = 0, srcRange = 0;
-            int destPort = 0, destRange = (uint16_t)0;
 
-            getProtocolParamsFromUser("TCP", srcPort, srcRange, destPort, destRange);
-            tcpInfo.src.port   = static_cast<uint16_t>(srcPort);
-            tcpInfo.src.range  = static_cast<uint16_t>(srcRange);
-            tcpInfo.dest.port  = static_cast<uint16_t>(destPort);
-            tcpInfo.dest.range = static_cast<uint16_t>(destRange);
+            while (true) {
+                long long srcPort = 0, srcRange = 0;
+                long long destPort = 0, destRange = 0;
+                getProtocolParamsFromUser("TCP", srcPort, srcRange, destPort, destRange);
+
+                bool valid
+                    = Utils::validateAndAssign(srcPort, tcpInfo.src.port, "Source Port")
+                      && Utils::validateAndAssign(srcRange, tcpInfo.src.range, "Source Range")
+                      && Utils::validateAndAssign(destPort, tcpInfo.dest.port, "Destination Port")
+                      && Utils::validateAndAssign(
+                          destRange, tcpInfo.dest.range, "Destination Range");
+
+                if (valid)
+                    break;
+
+                std::cerr << "Invalid input detected. Please re-enter values.\n";
+            }
 
             auto tcpFilter = std::dynamic_pointer_cast<ITcpFilter>(ipFilter);
             if (tcpFilter) {
@@ -483,14 +493,22 @@ void FirewallMenu::getProtocolParams(telux::data::IpProtocol proto,
         case 17:  // UDP
         {
             UdpInfo info;
-            int srcPort = 0, srcRange = 0;
-            int destPort = 0, destRange = 0;
+            while (true) {
+                long long srcPort = 0, srcRange = 0;
+                long long destPort = 0, destRange = 0;
+                getProtocolParamsFromUser("UDP", srcPort, srcRange, destPort, destRange);
 
-            getProtocolParamsFromUser("UDP", srcPort, srcRange, destPort, destRange);
-            info.src.port   = static_cast<uint16_t>(srcPort);
-            info.src.range  = static_cast<uint16_t>(srcRange);
-            info.dest.port  = static_cast<uint16_t>(destPort);
-            info.dest.range = static_cast<uint16_t>(destRange);
+                bool valid
+                    = Utils::validateAndAssign(srcPort, info.src.port, "Source Port")
+                      && Utils::validateAndAssign(srcRange, info.src.range, "Source Range")
+                      && Utils::validateAndAssign(destPort, info.dest.port, "Destination Port")
+                      && Utils::validateAndAssign(destRange, info.dest.range, "Destination Range");
+
+                if (valid)
+                    break;
+
+                std::cerr << "Invalid input detected. Please re-enter values.\n";
+            }
 
             auto udpFilter = std::dynamic_pointer_cast<IUdpFilter>(ipFilter);
             if (udpFilter) {
@@ -501,20 +519,39 @@ void FirewallMenu::getProtocolParams(telux::data::IpProtocol proto,
         {
             TcpInfo tcpInfo;
             UdpInfo udpInfo;
-            int srcPort = 0, srcRange = 0;
-            int destPort = 0, destRange = 0;
+            uint16_t validatedSrcPort, validatedSrcRange, validatedDestPort, validatedDestRange;
 
-            getProtocolParamsFromUser("", srcPort, srcRange, destPort, destRange);
-            tcpInfo.src.port   = static_cast<uint16_t>(srcPort);
-            tcpInfo.src.range  = static_cast<uint16_t>(srcRange);
-            tcpInfo.dest.port  = static_cast<uint16_t>(destPort);
-            tcpInfo.dest.range = static_cast<uint16_t>(destRange);
+            while (true) {
+                long long srcPort = 0, srcRange = 0;
+                long long destPort = 0, destRange = 0;
+                getProtocolParamsFromUser("", srcPort, srcRange, destPort, destRange);
 
-            udpInfo.src.port   = static_cast<uint16_t>(srcPort);
-            udpInfo.src.range  = static_cast<uint16_t>(srcRange);
-            udpInfo.dest.port  = static_cast<uint16_t>(destPort);
-            udpInfo.dest.range = static_cast<uint16_t>(destRange);
-            auto tcpFilter     = std::dynamic_pointer_cast<ITcpFilter>(ipFilter);
+                bool valid
+                    = Utils::validateAndAssign(srcPort, validatedSrcPort, "Source Port")
+                      && Utils::validateAndAssign(srcRange, validatedSrcRange, "Source Range")
+                      && Utils::validateAndAssign(destPort, validatedDestPort, "Destination Port")
+                      && Utils::validateAndAssign(
+                          destRange, validatedDestRange, "Destination Range");
+
+                if (valid)
+                    break;
+
+                std::cerr << "Invalid input detected. Please re-enter values.\n";
+            }
+
+            // Assign validated values to TCP struct
+            tcpInfo.src.port   = validatedSrcPort;
+            tcpInfo.src.range  = validatedSrcRange;
+            tcpInfo.dest.port  = validatedDestPort;
+            tcpInfo.dest.range = validatedDestRange;
+
+            // Assign validated values to UDP struct
+            udpInfo.src.port   = validatedSrcPort;
+            udpInfo.src.range  = validatedSrcRange;
+            udpInfo.dest.port  = validatedDestPort;
+            udpInfo.dest.range = validatedDestRange;
+
+            auto tcpFilter = std::dynamic_pointer_cast<ITcpFilter>(ipFilter);
             if (tcpFilter) {
                 tcpFilter->setTcpInfo(tcpInfo);
             }

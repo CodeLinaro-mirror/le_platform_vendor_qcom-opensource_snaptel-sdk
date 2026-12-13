@@ -68,6 +68,7 @@ namespace diag {
 
 /**
  * Specifies how an application gets the collected logs.
+ * @note Callback-based and file-based log delivery modes are mutually exclusive.
  */
 enum class LogMethod {
     /**
@@ -89,10 +90,8 @@ enum class LogMethod {
     FILE,
 
     /**
-     * Callback method - logs are provided via @ref IDiagListener::onAvailableLogs callback
-     * whenever available, in raw format. Clients are requested to not enable QXDM logging
-     * while enabling log collection via callback method. This method is currently unsupported
-     * from both MDM as well as EAP and returns @ref telux::common::ErrorCode::NOT_SUPPORTED
+     * Callback-based log delivery mode. Logs are delivered in raw format through
+     * @ref IDiagListener::onAvailableLogs as they become available.
      */
     CALLBACK
 };
@@ -145,24 +144,42 @@ enum class DiagLogMode {
 };
 
 /**
- * Specifies the device for which logs are collected. Logs from all the peripherals
- * on the specified device are collected.
+ * Specifies the device(s) for which logs are collected. The available device selection depends
+ * on where the diagnostic logging application is running:
+ * - A client running on the EAP can collect logs from the local EAP, the entire remote MDM
+ *   connected to the EAP through an interconnect such as PCIe, or both devices.
+ * - A client running on the MDM can collect logs from the entire local MDM device.
+ *
+ * When multiple devices are selected, the selected log mode must be supported by all of them.
+ * For example, selecting both @ref DIAG_DEVICE_EXTERNAL_AP and @ref DIAG_DEVICE_MDM supports only
+ * @ref DiagLogMode::STREAMING mode, using either file or callback delivery.
  */
 enum DeviceType {
     /**
-     * No device (only peripheral logs are collected)
+     * No device is selected for log collection. Log collection is performed using the configured
+     * peripheral mask.
      */
     DIAG_DEVICE_NONE = 0,
 
     /**
-     * External application processor (EAP). Client must be running on the EAP.
-     * Unsupported.
+     * Represents the local external application processor (EAP) for diagnostic log collection.
+     * The client must be running on the EAP.
+     *
+     * Log collection is supported only in @ref DiagLogMode::STREAMING mode using either file or
+     * callback delivery.
      */
     DIAG_DEVICE_EXTERNAL_AP = (1 << 0),
 
     /**
-     * Mobile data modem (MDM). Client can be running on either EAP or MDM.
-     * EAP is not supported.
+     * Represents the entire MDM device for diagnostic log collection.
+     *
+     * When the client is running on the EAP, this selects the remote MDM connected to the EAP
+     * through an interconnect such as PCIe. @ref DiagLogMode::STREAMING,
+     * @ref DiagLogMode::THRESHOLD, and @ref DiagLogMode::CIRCULAR_BUFFER modes are supported using
+     * either file or callback delivery.
+     *
+     * When the client is running on the MDM, this selects the entire local MDM device. Only
+     * @ref DiagLogMode::STREAMING mode is supported using either file or callback delivery.
      */
     DIAG_DEVICE_MDM = (1 << 1)
 };
@@ -175,50 +192,72 @@ enum DeviceType {
 using Devices = uint8_t;
 
 /**
- * Specifies the peripheral(s) for which logs are collected. Logs from one
- * or more peripherals can be collected by setting corresponding bit in the
- * @ref diag::Peripherals.
+ * Specifies the peripheral(s) for the local device from which logs are collected.
+ * The supported peripheral selection depends on where the diagnostic logging application is
+ * running:
+ * - On the EAP, a client can collect logs from the local integrated application processor (APPS)
+ * peripheral.
+ * - On the MDM, a client can collect logs from the local integrated application processor (APPS),
+ * modem DSP (MPSS), or other supported local peripherals within the MDM.
+ *
+ * When multiple peripherals are selected, the selected log mode must be supported by all of them.
+ * For example, on the MDM, selecting both @ref DIAG_PERIPHERAL_INTEGRATED_AP and
+ * @ref DIAG_PERIPHERAL_MODEM_DSP supports only @ref DiagLogMode::STREAMING mode using either file
+ * or callback delivery.
  */
 enum PeripheralType {
     /**
-     * No peripheral (only device logs are collected).
+     * Indicates that peripheral-based log collection is not selected. Log collection is performed
+     * using the configured device mask.
      */
     DIAG_PERIPHERAL_NONE = 0,
 
     /**
-     * Application processor (Apps). On platforms with hypervisor, includes
-     * all virtual machines (host and guest).
-     * The APPS logs can be collected ONLY via @ref DiagLogMode::STREAMING mode.
+     * Represents the application processor (APPS). In a standalone configuration, this peripheral
+     * represents the local APPS processor; in a Fusion configuration, it represents the external
+     * APPS processor (EAP).
+     *
+     * Log collection is supported only in @ref DiagLogMode::STREAMING mode using either file or
+     * callback delivery.
      */
     DIAG_PERIPHERAL_INTEGRATED_AP = (1 << 0),
 
     /**
-     * Modem digital signal processor (often referred as Q6).
+     * Represents the local modem DSP (MPSS) peripheral for diagnostic log collection. This
+     * peripheral can be selected when the client is running on the MDM in a standalone
+     * configuration.
+     *
+     * @ref DiagLogMode::STREAMING, @ref DiagLogMode::THRESHOLD, and
+     * @ref DiagLogMode::CIRCULAR_BUFFER modes are supported using either file or callback delivery.
      */
     DIAG_PERIPHERAL_MODEM_DSP = (1 << 1),
 
     /**
-     * Guest virtual machines (also referred as secondary virtual machine SVM).
-     * Unsupported, use DIAG_PERIPHERAL_INTEGRATED_AP instead.
+     * Guest virtual machines (also referred to as secondary virtual machines, SVM).
+     * Unsupported; use @ref DIAG_PERIPHERAL_INTEGRATED_AP instead.
+     *
+     * @deprecated This peripheral is unsupported.
      */
     DIAG_PERIPHERAL_SVM = (1 << 2),
 
     /**
      * Low power audio subsystem (LPASS).
-     * Unsupported.
+     *
+     * @deprecated This peripheral is unsupported.
      */
     DIAG_PERIPHERAL_LPASS = (1 << 3),
 
     /**
      * Compute digital signal processor (CDSP).
-     * Unsupported.
+     *
+     * @deprecated This peripheral is unsupported.
      */
     DIAG_PERIPHERAL_CDSP = (1 << 4)
 };
 
 /**
  * Bitmask taking peripheral from @ref diag::PeripheralType.
- * Values can be OR'ed together, for ex; (DIAG_PERIPHERAL_MODEM_DSP | DIAG_PERIPHERAL_CDSP)
+ * Values can be OR'ed together, for ex; (DIAG_PERIPHERAL_INTEGRATED_AP | DIAG_PERIPHERAL_MODEM_DSP)
  * to specify more than one peripheral.
  */
 using Peripherals = uint8_t;
@@ -377,7 +416,6 @@ struct DiagConfig {
      * EAP device or an EAP peripheral.
      *
      * Applicable only for EAP device/peripheral.
-     * EAP based support is currently not supported.
      */
     std::string eapLogMaskFile = "";
 
@@ -464,7 +502,7 @@ class IDiagListener : public telux::common::ISDKListener {
  *   from the whole MDM device or from the specific MDM peripheral(s). It cannot collect logs from
  *   EAP whole device or from the peripherals on EAP. (b) If the client is running on the EAP,
  *   it can collect logs from the whole MDM device, from the whole EAP device or from the specific
- *   peripheral(s) on EAP. Currently, EAP is not supported.
+ *   peripheral(s) on EAP.
  *
  * - Granularity, on top of the log source, logs can be further narrowed down to be of specific
  *   type like message/event/F3 etc. using a mask file.

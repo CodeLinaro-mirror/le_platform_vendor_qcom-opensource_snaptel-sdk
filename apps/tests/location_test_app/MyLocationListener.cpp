@@ -2609,6 +2609,33 @@ void MyLocationListener::onGnssSVResidualInfo(const telux::loc::GnssSvResidualRe
     std::cout << "********************************************************" << std::endl;
 }
 
+void MyLocationConfigListener::onStartInjection(const uint32_t timeInMilliSeconds) {
+    std::cout << std::endl;
+    PRINT_NOTIFICATION << "\n********* Location report inject Information ********" << std::endl;
+    std::cout << "<<< onStartInjection\n" << std::endl;
+    std::cout << "Maximum rate of injection is: (in milliseconds) " << timeInMilliSeconds
+              << std::endl;
+    std::unique_lock<std::mutex> lock(mutex_);
+    enableLocationInjection_ = true;
+    LocationInjectionRate_   = timeInMilliSeconds;
+    cv_.notify_all();
+}
+
+void MyLocationConfigListener::onStopInjection() {
+    std::cout << std::endl;
+    PRINT_NOTIFICATION << "\n********* Location report inject Information ********" << std::endl;
+    std::cout << "<<< onStopInjection\n" << std::endl;
+    std::unique_lock<std::mutex> lock(mutex_);
+    enableLocationInjection_ = false;
+    cv_.notify_all();
+}
+
+void MyLocationConfigListener::waitForInjectionNotification() {
+    std::unique_lock<std::mutex> lock(mutex_);
+    cv_.wait(lock, [this] { return enableLocationInjection_; });
+    return;
+}
+
 void MyLocationListener::setDetailedLocationReportFlag(bool enable) {
     isDetailedReportFlagEnabled_ = enable;
 }
@@ -2680,4 +2707,14 @@ void MyLocationListener::setExtendedInfoFlag(bool enable) {
 
 void MyLocationListener::setNtnRecordingFlag(bool enable) {
     isNtnRecordingEnabled_ = enable;
+}
+
+bool MyLocationConfigListener::getLocationInjectionFlag() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return enableLocationInjection_;
+}
+
+uint32_t MyLocationConfigListener::getLocInjectionRate() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return LocationInjectionRate_;
 }

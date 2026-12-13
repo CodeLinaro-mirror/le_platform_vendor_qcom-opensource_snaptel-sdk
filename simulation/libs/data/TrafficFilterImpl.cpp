@@ -161,6 +161,30 @@ void TrafficFilterImpl::setDscpMark(uint32_t dscpMark) {
     dscpMark_     = dscpMark;
 }
 
+void TrafficFilterImpl::getProfileId(uint8_t &profileId, SlotId &slotId) {
+    profileId = profileId_;
+    slotId    = profileSlotId_;
+}
+
+void TrafficFilterImpl::setProfileId(uint8_t profileId, SlotId slotId) {
+    validityMask_
+        = validityMask_
+          | static_cast<TrafficFilterValidFields>(TrafficFilterValidField::TF_PROFILE_ID_VALID);
+    profileId_     = profileId;
+    profileSlotId_ = slotId;
+}
+
+IpFamilyType TrafficFilterImpl::getIpFamilyType() {
+    return ipFamilyType_;
+}
+
+void TrafficFilterImpl::setIpFamilyType(IpFamilyType ipFamilyType) {
+    validityMask_
+        = validityMask_
+          | static_cast<TrafficFilterValidFields>(TrafficFilterValidField::TF_IP_FAMILY_VALID);
+    ipFamilyType_ = ipFamilyType;
+}
+
 DataPath TrafficFilterImpl::getDataPath() {
     return dataPath_;
 }
@@ -196,6 +220,13 @@ std::string TrafficFilterImpl::toString() {
     }
     if (validityMask_ & TF_DSCP_MARK_VALID) {
         outStr << " dscpMark: " << static_cast<int>(dscpMark_) << std::endl;
+    }
+    if ((validityMask_ & static_cast<TrafficFilterValidFields>(TF_PROFILE_ID_VALID)) != 0U) {
+        outStr << " profileId: " << static_cast<int>(profileId_) << " slotId: " << profileSlotId_
+               << std::endl;
+    }
+    if ((validityMask_ & static_cast<TrafficFilterValidFields>(TF_IP_FAMILY_VALID)) != 0U) {
+        outStr << " ipFamilyType: " << static_cast<int>(ipFamilyType_) << std::endl;
     }
     if (validityMask_ & TF_SOURCE_IPV4_ADDRESS_VALID) {
         outStr << " sourceIPv4Address: " << sourceIPv4Address_ << std::endl;
@@ -383,6 +414,22 @@ TrafficFilterBuilder &TrafficFilterBuilder::setDscpMark(uint32_t dscpMark) {
         trafficFilter_ = std::make_shared<TrafficFilterImpl>();
     }
     std::static_pointer_cast<TrafficFilterImpl>(trafficFilter_)->setDscpMark(dscpMark);
+    return *this;
+}
+
+TrafficFilterBuilder &TrafficFilterBuilder::setProfileId(uint8_t profileId, SlotId slotId) & {
+    if (trafficFilter_ == nullptr) {
+        trafficFilter_ = std::make_shared<TrafficFilterImpl>();
+    }
+    std::static_pointer_cast<TrafficFilterImpl>(trafficFilter_)->setProfileId(profileId, slotId);
+    return *this;
+}
+
+TrafficFilterBuilder &TrafficFilterBuilder::setIpFamilyType(IpFamilyType ipFamilyType) & {
+    if (trafficFilter_ == nullptr) {
+        trafficFilter_ = std::make_shared<TrafficFilterImpl>();
+    }
+    std::static_pointer_cast<TrafficFilterImpl>(trafficFilter_)->setIpFamilyType(ipFamilyType);
     return *this;
 }
 

@@ -224,12 +224,12 @@ The commit_hash can be obtained from the latest tag for the corresponding SI. TA
     1. To build a Docker development image for an Ubuntu version different from the host machine, set the UBUNTU_VERSION variable before running the script.
     2. For build inside the docker, the DESTINATION_FOLDER_ROOT_PATH can be set to the root directory. For example: ./build_sim.sh all /
     3. If the host machine is running version 18.04, and Ubuntu 22.04 docker image needs to be created, set the UBUNTU_VERSION variable to 2204
-    4. Currently supported: Ubuntu 18.04, Ubuntu 20.04 and Ubunt 22.04
+    4. Currently supported: Ubuntu 18.04, Ubuntu 20.04 and Ubuntu 22.04
 
 3. Run docker container
   .. code-block::
 
-    $ docker run -ti --rm -h telsdk_simulation -v <host-machine-dir>:<docker-contatiner-dir> telsdk-sim-image-develop
+    $ docker run -ti --rm -h telsdk_simulation -v <host-machine-dir>:<docker-container-dir> telsdk-sim-image-develop
 
     For example:
     docker run -ti --rm -h telsdk_simulation -v $PWD:/home/docker telsdk-sim-image-develop
@@ -637,12 +637,12 @@ Details of parameters that can be configured in the Simulation framework.
   When it is configured, T5 timer's timeout is set to 5 sec as per EN 16062:2015.
 
 
- -T6FAILED: This configuration would lead to expiry of T6 timer. The simulation framework depicts that AL-ACK message is not recieved by IVS-NAD so it shall mark the transfer of the MSD as unsuccessful and terminate eCall specific behaviour.
+ -T6FAILED: This configuration would lead to expiry of T6 timer. The simulation framework depicts that AL-ACK message is not received by IVS-NAD so it shall mark the transfer of the MSD as unsuccessful and terminate eCall specific behaviour.
 
    When it is configured, T6 timer's timeout is set to 5 sec as per EN 16062:2015.
 
 
- -T7FAILED: This configuration would lead to expiry of T7 timer. The simulation framework depicts that LL-ACK message is not recieved by IVS-NAD so it shall mark the transfer of the MSD as unsuccessful and terminate eCall specific behaviour.
+ -T7FAILED: This configuration would lead to expiry of T7 timer. The simulation framework depicts that LL-ACK message is not received by IVS-NAD so it shall mark the transfer of the MSD as unsuccessful and terminate eCall specific behaviour.
 
    Timer can be configured using telux::tel::ICallManager::getECallConfig(EcallConfig::t7Timer).
 
@@ -852,7 +852,7 @@ Sample: ``telsdk_event_injector -f tel_card -e simRefresh <mode> <fileId> <fileP
  - RESET_APP - 5
  - RESET_3G - 6
 
-- **fildId:** An integer representing Elementary file ID in card.
+- **fileId:** An integer representing Elementary file ID in card.
 
 - **filePath:** An string representing Elementary file path.
 
@@ -2270,7 +2270,7 @@ The report is represented by a string containing the fields separated by a comma
 3. On a Linux machine run the record_and_sort_sensor_data script and capture the sorted data in a CSV file.
 
 4. On a windows machine run record_sensor_data batch file from command prompt to capture data in a CSV file.
-   Then use sort_sensor_data scipt in a power shell terminal to sort the captured CSV file.
+   Then use sort_sensor_data script in a PowerShell terminal to sort the captured CSV file.
 
 5. At the beginning of the generated csv file, the copyright is added automatically. Each line starts with double number sign(##).
    If any new copyright is needed, please follow the same format by adding "##" at the beginning of each line.

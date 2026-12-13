@@ -69,16 +69,13 @@ void UserInput::getSourceInfo(telux::platform::diag::DiagConfig &cfg) {
     std::vector<uint32_t> selection;
 
     if (cfg.srcType == telux::platform::diag::SourceType::DEVICE) {
-        /*#if defined(FEATURE_EXTERNAL_AP) || defined(FEATURE_QTI_EXTERNAL_AP)
-                getMultipleChoiceNumbersFromUsr(
-                    "Enter devices (comma separated, 1-mdm, 2-eap, 3-both): ", 1, 3, selection);
-        #else
-                getMultipleChoiceNumbersFromUsr(
-                    "Enter devices (comma separated, 1-mdm): ", 1, 1, selection);
-        #endif */
-
+#if defined(TELUX_FOR_EXTERNAL_AP) || defined(TELUX_QTI_EXTERNAL_AP)
+        getMultipleChoiceNumbersFromUsr(
+            "Enter devices (comma separated, 1-mdm, 2-eap, 3-both): ", 1, 3, selection);
+#else
         getMultipleChoiceNumbersFromUsr(
             "Enter devices (comma separated, 1-mdm): ", 1, 1, selection);
+#endif
 
         for (uint32_t x = 0; x < selection.size(); x++) {
             switch (selection[x]) {
@@ -152,22 +149,26 @@ void UserInput::getMask(telux::platform::diag::DiagConfig &cfg) {
     std::shared_ptr<std::string> eapFile;
     std::shared_ptr<std::string> mdmFile;
 
-    /*#if defined(FEATURE_EXTERNAL_AP) || defined(FEATURE_QTI_EXTERNAL_AP)
+#if defined(TELUX_FOR_EXTERNAL_AP) || defined(TELUX_QTI_EXTERNAL_AP)
+    if (cfg.srcInfo.device & telux::platform::diag::DIAG_DEVICE_EXTERNAL_AP) {
         getAbsoluteFilePathFromUser("Specify EAP mask file (yes/no): ", eapFile);
-        cfg.eapLogMaskFile = *eapFile;
+        if (eapFile) {
+            cfg.eapLogMaskFile = *eapFile;
+        }
+    }
 
-        if ((cfg.srcInfo.device & telux::platform::diag::DIAG_DEVICE_MDM) ==
-            telux::platform::diag::DIAG_DEVICE_MDM) {
-            getAbsoluteFilePathFromUser("Specify MDM mask file (yes/no): ", mdmFile);
+    if (cfg.srcInfo.device & telux::platform::diag::DIAG_DEVICE_MDM) {
+        getAbsoluteFilePathFromUser("Specify MDM mask file (yes/no): ", mdmFile);
+        if (mdmFile) {
             cfg.mdmLogMaskFile = *mdmFile;
         }
-    #else
-        getFileFromUser("Enter MDM mask file (absolute path): ", mdmFile);
-        cfg.mdmLogMaskFile = *mdmFile;
-    #endif*/
-
+    }
+#else
     getFileFromUser("Enter MDM mask file (absolute path): ", mdmFile);
-    cfg.mdmLogMaskFile = *mdmFile;
+    if (mdmFile) {
+        cfg.mdmLogMaskFile = *mdmFile;
+    }
+#endif
 }
 
 /*

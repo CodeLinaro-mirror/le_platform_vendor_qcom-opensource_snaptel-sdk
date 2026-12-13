@@ -57,7 +57,7 @@ enum class QoSFilterErrorCode {
     INVALID_MULTIPLE_SOURCE_INFO, /**< If traffic descriptor is set, only one of the following
                                      sources is expected: IPv4, IPv6, or VLAN */
     INVALID_MULTIPLE_DESTINATION_INFO /**< If traffic descriptor is set, only one of the following
-                                         destinations is expected: IPv4, IPv6, or VLAN */
+                                        destinations is expected: IPv4, IPv6, or VLAN */
 };
 
 /**

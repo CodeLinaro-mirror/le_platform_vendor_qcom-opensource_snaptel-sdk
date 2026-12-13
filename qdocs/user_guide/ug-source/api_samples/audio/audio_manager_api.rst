@@ -51,7 +51,7 @@ Audio Manager provides APIs to create audio streams and transcoder. It also help
 
     // Check the service status again
     if (managerStatus == ServiceStatus::SERVICE_AVAILABLE) {
-        std::cout << "Audio Subsytem is Ready << std::endl;
+        std::cout << "Audio Subsystem is Ready" << std::endl;
     } else {
         std::cout << "ERROR - Unable to initialize audio subsystem" << std::endl;
         return;

@@ -21,6 +21,10 @@ Revision History
      - Date
      - Description
 
+   * - BP
+     - Dec 2026
+     - Updated documentation for SDK release V1.82.1 changes
+
    * - BN
      - Oct 2026
      - Updated documentation for SDK release V1.82.0 changes

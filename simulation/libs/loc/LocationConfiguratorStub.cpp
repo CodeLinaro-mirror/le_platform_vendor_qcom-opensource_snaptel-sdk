@@ -129,6 +129,10 @@ void LocationConfiguratorStub::onEventUpdate(google::protobuf::Any event) {
         ::locStub::GnssUpdateEvent GnssEvent;
         event.UnpackTo(&GnssEvent);
         handleGnssConstellationUpdateEvent(GnssEvent);
+    } else if (event.Is<::locStub::LocationInjectionRequestEvent>()) {
+        ::locStub::LocationInjectionRequestEvent injectionEvent;
+        event.UnpackTo(&injectionEvent);
+        handleLocationInjectionRequestEvent(injectionEvent);
     }
 }
 
@@ -145,6 +149,11 @@ void LocationConfiguratorStub::handleGnssConstellationUpdateEvent(
     ::locStub::GnssUpdateEvent GnssEvent) {
     uint32_t enabledMask = GnssEvent.enabledmask();
     invokeGnssConstellationUpdate(enabledMask);
+}
+
+void LocationConfiguratorStub::handleLocationInjectionRequestEvent(
+    ::locStub::LocationInjectionRequestEvent event) {
+    invokeLocationInjectionRequest(event.start(), event.max_interval_ms());
 }
 
 telux::common::Status LocationConfiguratorStub::configureCTunc(bool enable,
@@ -1050,6 +1059,53 @@ telux::common::Status LocationConfiguratorStub::deRegisterListener(
     } else {
         return telux::common::Status::NOSUCH;
     }
+}
+
+void LocationConfiguratorStub::invokeLocationInjectionRequest(bool start, uint32_t maxIntervalMs) {
+    uint32_t indication = static_cast<uint32_t>(LocConfigIndicationsType::LOC_CONF_IND_LOC_INJ_REQ);
+    std::vector<std::weak_ptr<ILocationConfigListener>> configListeners{};
+    getAvailableListeners(indication, configListeners);
+    for (const auto &weakListener : configListeners) {
+        auto listener = weakListener.lock();
+        if (listener) {
+            if (start) {
+                listener->onStartInjection(maxIntervalMs);
+            } else {
+                listener->onStopInjection();
+            }
+        }
+    }
+}
+
+telux::common::Status LocationConfiguratorStub::injectLocationData(
+    const ExternalLocationInfo &location) {
+    constexpr LocationInfoValidity supportedValidityMask = static_cast<LocationInfoValidity>(
+        HAS_LAT_LONG_BIT | HAS_ALTITUDE_BIT | HAS_HORIZONTAL_ACCURACY_BIT
+        | HAS_VERTICAL_ACCURACY_BIT | HAS_TIMESTAMP_BIT | HAS_TIME_UNC_BIT);
+    if ((location.validityMask & ~supportedValidityMask) != 0) {
+        LOG(ERROR, __FUNCTION__, "External location validity mask contains unsupported fields");
+        return telux::common::Status::INVALIDPARAM;
+    }
+    ::locStub::InjectLocationDataRequest request;
+    ::locStub::LocManagerCommandReply response;
+    ClientContext context;
+    request.set_timestamp(location.timestamp);
+    request.set_time_unc_ms(location.timeUncMs);
+    request.set_latitude(location.latitude);
+    request.set_longitude(location.longitude);
+    request.set_horizontal_accuracy(location.horizontalAccuracy);
+    request.set_altitude(location.altitude);
+    request.set_vertical_accuracy(location.verticalAccuracy);
+    request.set_validity_mask(location.validityMask);
+
+    telux::common::Status status = telux::common::Status::FAILED;
+    ::grpc::Status requestStatus = stub_->InjectLocationData(&context, request, &response);
+    if (requestStatus.ok()) {
+        status = static_cast<telux::common::Status>(response.status());
+    } else {
+        LOG(ERROR, RPC_FAIL_SUFFIX, requestStatus.error_code());
+    }
+    return status;
 }
 
 void LocationConfiguratorStub::updateRegistrationMask(uint32_t indication) {

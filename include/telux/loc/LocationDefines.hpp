@@ -1182,6 +1182,34 @@ struct LeverArmParams {
     float upOffset;
 };
 
+/**
+ * Specifies parameters related to External Location information.
+ */
+struct ExternalLocationInfo {
+    /** UTC timestamp elapsed since January 1, 1970, in unit of milliseconds. */
+    uint64_t timestamp;
+    /** Latitude, in unit of degrees, range [-90.0, 90.0]. */
+    double latitude;
+    /** Longitude, in unit of degrees, range [-180.0, 180.0]. */
+    double longitude;
+    /** Horizontal accuracy, in unit of meters.
+     *  The best results are expected when the accuracy is estimated
+     *  with 68% horizontal confidence.
+     */
+    float horizontalAccuracy;
+    /** Altitude, in unit of meters. */
+    double altitude;
+    /** Vertical accuracy, in unit of meters.
+     *  The best results are expected when the accuracy is estimated
+     *  with 68% vertical confidence.
+     */
+    float verticalAccuracy;
+    /** Time uncertainty, in milliseconds. */
+    float timeUncMs;
+    /** Validity mask of the ExternalLocationInfo fields. */
+    LocationInfoValidity validityMask;
+};
+
 typedef std::unordered_map<LeverArmType, LeverArmParams> LeverArmConfigInfo;
 
 /** Specify valid fields in GnssMeasurementsData.*/
@@ -2838,7 +2866,9 @@ enum LocConfigIndicationsType {
     /** Register to receive Xtra status updates. */
     LOC_CONF_IND_XTRA_STATUS = 0,
     /** Register to receive Gnss signal updates. */
-    LOC_CONF_IND_SIGNAL_UPDATE
+    LOC_CONF_IND_SIGNAL_UPDATE = 1,
+    /** Register to receive External location data injection status updates. */
+    LOC_CONF_IND_LOC_INJ_REQ = 2
 };
 
 /** This bitset represents the list of the Location Config Indications selected by the Client. */
@@ -3343,7 +3373,7 @@ class ILocationInfoBase {
 class ILocationInfoEx : public ILocationInfoBase {
  public:
     /**
-     * Retrives the validity of the location info ex. It provides the validity of various
+     * Retrieves the validity of the location info ex. It provides the validity of various
      * information like dop, reliabilities, uncertainties etc.
      *
      * @returns Location ex validity mask
@@ -3495,7 +3525,7 @@ class ILocationInfoEx : public ILocationInfoBase {
     virtual uint16_t getNumSvUsed() = 0;
 
     /**
-     * Retrives the set of satellite vehicles that are used to calculate position.
+     * Retrieves the set of satellite vehicles that are used to calculate position.
      *
      * @returns set of satellite vehicles for different constellations.
      */
@@ -3654,7 +3684,7 @@ class ILocationInfoEx : public ILocationInfoBase {
     /**
      * Determination of altitude is assumed or calculated. ASSUMED means there may not be
      * enough satellites to determine the precise altitude.
-     * @returns altitude type ASSUMED/CALCULATED or if not avalilable then UNKNOWN.
+     * @returns altitude type ASSUMED/CALCULATED or if not available then UNKNOWN.
      */
     virtual AltitudeType getAltitudeType() = 0;
 

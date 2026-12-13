@@ -12,7 +12,10 @@ extern "C" {
 #include "Utils.hpp"
 #include <algorithm>
 #include <iostream>
+#include <limits>
 #include <sstream>
+
+#include <telux/common/DeviceConfig.hpp>
 
 #define PRINT_NOTIFICATION std::cout << "\033[1;35mNOTIFICATION: \033[0m"
 
@@ -421,10 +424,9 @@ std::shared_ptr<telux::data::ITrafficFilter> QoSManagementMenu::getTrafficFilter
 
     // source info
     std::cout << "Do you want to enter source info (0 - Skip, 1 - Source IP, 2 - "
-                 "Source VLAN list"
-                 "): ";
+                 "Source VLAN list, 3 - Profile ID): ";
     std::cin >> input;
-    Utils::validateInput(input, {0, 1, 2});
+    Utils::validateInput(input, {0, 1, 2, 3});
 
     switch (input) {
         case 1:
@@ -433,6 +435,40 @@ std::shared_ptr<telux::data::ITrafficFilter> QoSManagementMenu::getTrafficFilter
         case 2:
             getVlanInfo(tfBuilder, telux::data::FieldType::SOURCE);
             break;
+        case 3: {
+            constexpr int maxProfileId = std::numeric_limits<uint8_t>::max();
+            int profileId              = -1;
+            do {
+                std::cout << "Enter Profile ID (0 - " << maxProfileId << "): ";
+                std::cin >> profileId;
+                Utils::validateInput(profileId);
+                if (profileId < 0 || profileId > maxProfileId) {
+                    std::cout << "ERROR: Profile ID must be between 0 and " << maxProfileId << "."
+                              << std::endl;
+                }
+            } while (profileId < 0 || profileId > maxProfileId);
+
+            SlotId slotId = DEFAULT_SLOT_ID;
+            if (telux::common::DeviceConfig::isMultiSimSupported()) {
+                slotId = static_cast<SlotId>(Utils::getValidSlotId());
+            }
+
+            int ipFamily = 0;
+            std::cout << "Enter IP family (4 - IPv4, 6 - IPv6): ";
+            std::cin >> ipFamily;
+            Utils::validateInput(ipFamily, {4, 6});
+            telux::data::IpFamilyType ipFamilyType = (ipFamily == 4)
+                                                         ? telux::data::IpFamilyType::IPV4
+                                                         : telux::data::IpFamilyType::IPV6;
+
+            tfBuilder.setProfileId(static_cast<uint8_t>(profileId), slotId);
+            tfBuilder.setIpFamilyType(ipFamilyType);
+            if (direction == telux::data::Direction::DOWNLINK) {
+                std::cout << "Note: Profile-ID QoS filters are supported for UPLINK only."
+                          << std::endl;
+            }
+            break;
+        }
         default:
             break;
     }

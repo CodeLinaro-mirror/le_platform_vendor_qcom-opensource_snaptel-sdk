@@ -198,6 +198,10 @@ void LocationConfiguratorServerImpl::handleEvent(std::string token, std::string 
         handleGnssConstellationUpdateEvent(event);
     } else if (token == "nav_msg_auth_status") {
         handleNavMsgAuthStatusEvent(event);
+    } else if (token == "location_injection_start") {
+        handleLocationInjectionRequestEvent(true, event);
+    } else if (token == "location_injection_stop") {
+        handleLocationInjectionRequestEvent(false, event);
     }
 }
 
@@ -298,6 +302,18 @@ void LocationConfiguratorServerImpl::handleNavMsgAuthStatusEvent(std::string eve
         {"ILocationConfigurator", "NavMsgAuthStatus", "GalOsnmaStatus", "navDataAuthFailedMask"});
 }
 
+void LocationConfiguratorServerImpl::handleLocationInjectionRequestEvent(
+    bool start, std::string event) {
+    uint32_t maxIntervalMs = 0;
+    if (start) {
+        maxIntervalMs = parseUint32(getNextEventValue(event, "maxIntervalMs", "1000"), 1000);
+    }
+    auto task = std::async(std::launch::async, [this, start, maxIntervalMs]() {
+        this->triggerLocationInjectionRequestEvent(start, maxIntervalMs);
+    }).share();
+    taskQ_->add(task);
+}
+
 void LocationConfiguratorServerImpl::triggerXtraStatusEvent() {
     LOG(DEBUG, __FUNCTION__);
     uint32_t dataStatus;
@@ -336,6 +352,20 @@ void LocationConfiguratorServerImpl::triggerGnssConstellationUpdateEvent() {
     anyResponse.set_filter("loc_config");
     anyResponse.mutable_any()->PackFrom(GnssEvent);
     // posting the event to EventService event queue
+    auto &eventImpl = EventService::getInstance();
+    eventImpl.updateEventQueue(anyResponse);
+}
+
+void LocationConfiguratorServerImpl::triggerLocationInjectionRequestEvent(
+    bool start, uint32_t maxIntervalMs) {
+    LOG(DEBUG, __FUNCTION__, " start=", start, " maxIntervalMs=", maxIntervalMs);
+    std::lock_guard<std::mutex> lock(mtx_);
+    ::locStub::LocationInjectionRequestEvent injectionEvent;
+    ::eventService::EventResponse anyResponse;
+    injectionEvent.set_start(start);
+    injectionEvent.set_max_interval_ms(maxIntervalMs);
+    anyResponse.set_filter("loc_config");
+    anyResponse.mutable_any()->PackFrom(injectionEvent);
     auto &eventImpl = EventService::getInstance();
     eventImpl.updateEventQueue(anyResponse);
 }
@@ -1003,6 +1033,13 @@ grpc::Status LocationConfiguratorServerImpl::ProvideXtraConsent(ServerContext *c
             = std::async(std::launch::async, [this]() { this->triggerXtraStatusEvent(); }).share();
         taskQ_->add(f);
     }
+    return grpc::Status::OK;
+}
+
+grpc::Status LocationConfiguratorServerImpl::InjectLocationData(ServerContext *,
+    const locStub::InjectLocationDataRequest *, locStub::LocManagerCommandReply *response) {
+    LOG(DEBUG, __FUNCTION__);
+    apiJsonReader("injectLocationData", response);
     return grpc::Status::OK;
 }
 

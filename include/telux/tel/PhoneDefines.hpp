@@ -99,7 +99,8 @@ enum class CallState {
  */
 enum class CallType {
     UNKNOWN = -1, /**< Unknown; information is not available */
-    VOICE_CALL, /**< Normal voice call or TPS eCall */
+    VOICE_CALL, /**< Applicable for normal voice call, including TPS eCall and automotive
+                     eCall/NGeCall variants such as @ref ECallVariant::ECALL_TEST */
     VOICE_IP_CALL, /**< Normal Voice over IP (VoIP) call or TPS eCall over IP */
     EMERGENCY_CALL, /**< Non-automotive emergency call, automotive eCall or NGeCall */
     EMERGENCY_IP_CALL, /**< Non-automotive emergency Voice over IP (VoIP) call */
@@ -675,7 +676,7 @@ struct SimRatCapability {
 };
 
 /**
- * For Device max subcription capability
+ * For Device max subscription capability
  */
 using DeviceRatCapability = SimRatCapability;
 
@@ -821,9 +822,9 @@ struct SignalStrengthConfigData {
         struct {
             std::array<int32_t, THRESHOLD_LIST_MAX> thresholdList;
             /**< Signal strength threshold list. */
-            uint16_t hysteresisDb
-                = 0; /**< (Optional) Signal strength hysteresis delta; note hysteresis db is not
-                        mandatory but hystersis db requires that the threshold list is specified. */
+            uint16_t hysteresisDb = 0; /**< (Optional) Signal strength hysteresis delta; note
+                                          hysteresis db is not mandatory but hysteresis db requires
+                                          that the threshold list is specified. */
         };
     };
 };

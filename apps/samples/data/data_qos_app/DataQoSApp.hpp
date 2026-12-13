@@ -55,6 +55,7 @@ class DataQoSApp : public telux::data::IDataConnectionListener,
     bool createTCAndAddQoSFilterForDLTetheredToWanHWAccPath();
     bool createTCAndAddQoSFilterForULTetheredToWanHWAccPath();
     bool createTCAndAddQoSFilterForULAppsToWanPath();
+    bool createTCAndAddQoSFilterForULProfileId();
 
     bool configureVLANs();
     void clearVlanConfigs();

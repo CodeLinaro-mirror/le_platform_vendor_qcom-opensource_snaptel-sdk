@@ -26,7 +26,6 @@
  *  OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  *  IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
 /*
  * Changes from Qualcomm Technologies, Inc. are provided under the following license:
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
@@ -131,6 +130,9 @@ class LocationMenu : public ConsoleApp {
     void gyroScaleUtility(telux::loc::DREngineConfiguration &drConfig);
     telux::common::Status launchAsRecordingUtility(LocReqEngine engineType);
     telux::common::Status launchAsNtnRecordingUtility();
+    void injectLocationData(std::vector<std::string> userInput);
+    void manualInjectLocationData();
+    void autoInjectLocationData();
 
  private:
     telux::common::Status initLocationManager(std::shared_ptr<ILocationManager> &locationManager,
@@ -144,6 +146,7 @@ class LocationMenu : public ConsoleApp {
     std::shared_ptr<ILocationManager> locationManager_             = nullptr;
     std::shared_ptr<ILocationConfigurator> locationConfigurator_   = nullptr;
     std::shared_ptr<MyLocationCommandCallback> myLocCmdResponseCb_ = nullptr;
+    void populateExternalLocationData(telux::loc::ExternalLocationInfo &info);
 };
 
 #endif  // LOCATIONTESTAPP_HPP

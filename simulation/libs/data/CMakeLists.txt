@@ -14,6 +14,7 @@ set(DATA_STUB_SOURCES
     DataConnectionManagerStub.cpp
     ServingSystemManagerStub.cpp
     DataSettingsManagerStub.cpp
+    DataHealthManagerStub.cpp
     DataFilterManagerStub.cpp
     DataHelper.cpp
     IpFilterImpl.cpp

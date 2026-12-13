@@ -272,8 +272,8 @@ class ICallManager {
      *
      * @param [in] phoneId           Represents phone corresponding to which on make AECS
      *                               call operation is performed.
-     * @param [in] eCallIdentifier   String representing the dialing number or Uniform
-     *                               Resource Name(URN) for PS based call.
+     * @param [in] eCallIdentifier   String representing the dialing number or SIP URI
+     *                               for PS based call.
      * @param [in] callback          Optional callback pointer to get the response of
      *                               makeAecsCall request.
      *                               Possible(not exhaustive) error codes for callback response
@@ -1291,7 +1291,7 @@ class ICallManager {
      * UE remains registered on the network for the specified duration. Upon expiry of this timer
      * UE will deregister from the network when UE is in @ref telux::tel::ECallMode::ECALL_ONLY
      * mode. Application must update post test registration timer before triggering self-test eCall
-     * to overrride exisiting settings.
+     * to override existing settings.
      *
      * The update of post test registration timer is not persistent across reboot.
      *

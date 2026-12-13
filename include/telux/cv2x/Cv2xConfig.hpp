@@ -126,7 +126,7 @@ class ICv2xConfig {
      * The functionality of V2X configuration expiration is supported by adding an expiration
      * leaf to the V2X configuration file passed in. When the active configuration expires,
      * the system fallbacks to a lower priority V2X configuration @ref ConfigSourceType
-     * if existed. If the V2X stauts is active, it changes to suspended when the active V2X
+     * if existed. If the V2X status is active, it changes to suspended when the active V2X
      * configuration expires and then changes to active after the system fallbacks to a lower
      * priority V2X configuration or changes to inactive if no V2X configuration is available.
      *
@@ -153,7 +153,7 @@ class ICv2xConfig {
      *
      * @param [in] configFilePath - Path to config file. This is the fully qualified
      *                              file path including the name of the file.
-     * @param [in] cb             - Callback that is invoked when the configuration retrival
+     * @param [in] cb             - Callback that is invoked when the configuration retrieval
      *                              is complete. This may be null.
      */
     virtual telux::common::Status retrieveConfiguration(

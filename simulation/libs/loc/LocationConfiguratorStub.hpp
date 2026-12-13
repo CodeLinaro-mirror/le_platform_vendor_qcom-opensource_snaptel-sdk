@@ -677,10 +677,20 @@ class LocationConfiguratorStub : public ILocationConfigurator,
     telux::common::Status deRegisterListener(LocConfigIndications indicationList,
         std::weak_ptr<ILocationConfigListener> listener) override;
 
+    telux::common::Status injectLocationData(const ExternalLocationInfo &location) override;
+
     /**
-     * To support the Galileo OSNMA feature, this API is used to inject the Merkle Tree information
-     * via a XML configuration file. The XML configuration contains the Merkle root, Merkle nodes
-     * and information for upto 2 public keys.
+     * To support Galileo OSNMA feature, this API is used to inject the public-key and Merkle-tree
+     * information via a XML configuration file
+     *
+     * The XML configuration may contain one Merkle root and up to two public keys associated with
+     * that root. Each public key must include the required Merkle authentication data.
+     *
+     * To inject public keys associated with different Merkle roots, use separate XML configurations
+     * and separate API calls. When making multiple injections, wait until the callback is invoked
+     * before issuing the next call.
+     *
+     * Public key only or Merkle root only provisioning will be no-op.
      *
      * On platforms with Access control enabled, caller needs to have TELUX_LOC_CONFIG permission to
      * invoke this API successfully.
@@ -772,6 +782,8 @@ class LocationConfiguratorStub : public ILocationConfigurator,
     void initSync(telux::common::InitResponseCb callback);
     void handleXtraUpdateEvent(::locStub::XtraStatusEvent xtraEvent);
     void handleGnssConstellationUpdateEvent(::locStub::GnssUpdateEvent GnssEvent);
+    void handleLocationInjectionRequestEvent(::locStub::LocationInjectionRequestEvent event);
+    void invokeLocationInjectionRequest(bool start, uint32_t maxIntervalMs);
     void updateRegistrationMask(uint32_t indication);
 
     /** std::weak_ptr doesn't support relational operators. Need to use a binary predicate. */

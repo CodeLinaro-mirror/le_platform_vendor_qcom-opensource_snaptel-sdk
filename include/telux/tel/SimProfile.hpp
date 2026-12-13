@@ -158,9 +158,9 @@ class SimProfile {
     std::string toString();
 
     /**
-     * Provides the port identifer for the profile.
+     * Provides the port identifier for the profile.
      *
-     * @note Port identifer for inactive profile returns 255.
+     * @note Port identifier for inactive profile returns 255.
      * @returns portId for the profile
      */
     uint8_t getPortId();

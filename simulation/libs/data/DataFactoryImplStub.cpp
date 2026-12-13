@@ -8,6 +8,7 @@
 #include "DataProfileManagerStub.hpp"
 #include "DataSettingsManagerStub.hpp"
 #include "DataFilterManagerStub.hpp"
+#include "DataHealthManagerStub.hpp"
 #include "IpFilterImpl.hpp"
 #include "DataHelper.hpp"
 #include "ServingSystemManagerStub.hpp"
@@ -472,6 +473,26 @@ std::shared_ptr<telux::data::IKeepAliveManager> DataFactoryImplStub::getKeepAliv
     LOG(DEBUG, __FUNCTION__, ": Requesting ", type.c_str(), " , callback = ", &keepAliveCallbacks_);
     auto manager = getManager<telux::data::IKeepAliveManager>(
         type, KeepAliveManager_, keepAliveCallbacks_, clientCallback, createAndInit);
+    return manager;
+}
+
+std::shared_ptr<telux::data::IDataHealthManager> DataFactoryImplStub::getDataHealthManager(
+    telux::common::InitResponseCb clientCallback) {
+    std::function<std::shared_ptr<telux::data::IDataHealthManager>(telux::common::InitResponseCb)>
+        createAndInit = [](telux::common::InitResponseCb initCb)
+        -> std::shared_ptr<telux::data::IDataHealthManager> {
+        std::shared_ptr<telux::data::DataHealthManagerStub> manager
+            = std::make_shared<telux::data::DataHealthManagerStub>();
+        if (manager && telux::common::Status::SUCCESS != manager->init(initCb)) {
+            return nullptr;
+        }
+        return manager;
+    };
+    auto type = std::string("DataHealth manager");
+    LOG(DEBUG, __FUNCTION__, ": Requesting ", type.c_str(),
+        " , callback = ", &dataHealthCallbacks_);
+    auto manager = getManager<telux::data::IDataHealthManager>(
+        type, dataHealthManager_, dataHealthCallbacks_, clientCallback, createAndInit);
     return manager;
 }
 

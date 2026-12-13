@@ -26,7 +26,6 @@
  *  OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  *  IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
 /*
  * Changes from Qualcomm Technologies, Inc. are provided under the following license:
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
@@ -325,7 +324,7 @@ class ILocationConfigurator {
      * enabled if the modem configuration allows it. If not allowed then this API would be a no-op
      * for that constellation. Passing an empty set to this API will result in all constellations as
      * allowed by the modem configuration to be enabled. For multiple invocations of this API,
-     * client should wait for the command to finish, e.g.: via ResponseCallback recieved, before
+     * client should wait for the command to finish, e.g.: via ResponseCallback received, before
      * issuing a second configureSecondaryBand command. Behavior is not defined if client issues a
      * second request of configureSecondaryBand without waiting for the finish of the previous
      * configureSecondaryBand request.
@@ -819,15 +818,40 @@ class ILocationConfigurator {
      * @param [in] listener - Pointer of ILocationConfigListener object.
      *
      */
-
     virtual telux::common::Status deRegisterListener(
         LocConfigIndications indicationList, std::weak_ptr<ILocationConfigListener> listener)
         = 0;
 
     /**
-     * To support the Galileo OSNMA feature, this API is used to inject the Merkle Tree information
-     * via a XML configuration file. The XML configuration contains the Merkle root, Merkle nodes
-     * and information for upto 2 public keys.
+     * Injects external location data into the GNSS engine.
+     *
+     * Invoke this API after @ref ILocationConfigListener::onStartInjection and stop invoking it
+     * after @ref ILocationConfigListener::onStopInjection.
+     *
+     * Calling this API outside the notification interval might produce a low-quality GNSS position.
+     *
+     * On platforms with access control enabled, this API requires TELUX_LOC_CONFIG permission.
+     *
+     * @param [in] location - External location data to inject.
+     *
+     * @returns Status of injectLocationData i.e. success or suitable status code.
+     *
+     * @note This API is under evaluation and may change in a future release.
+     */
+    virtual telux::common::Status injectLocationData(const ExternalLocationInfo &location) = 0;
+
+    /**
+     * To support Galileo OSNMA feature, this API is used to inject the public-key and Merkle-tree
+     * information via a XML configuration file
+     *
+     * The XML configuration may contain one Merkle root and up to two public keys associated with
+     * that root. Each public key must include the required Merkle authentication data.
+     *
+     * To inject public keys associated with different Merkle roots, use separate XML configurations
+     * and separate API calls. When making multiple injections, wait until the callback is invoked
+     * before issuing the next call.
+     *
+     * Public key only or Merkle root only provisioning will be no-op.
      *
      * On platforms with Access control enabled, caller needs to have TELUX_LOC_CONFIG permission to
      * invoke this API successfully.

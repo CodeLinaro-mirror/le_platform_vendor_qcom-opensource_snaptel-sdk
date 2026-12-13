@@ -471,7 +471,7 @@ class INetworkSelectionManager {
      * network, use @ref telux::satcom::INtnManager::enableCellularScan
      *
      * @param [in] info        Provides network scan type and if the network scan type is user
-     *                         prefered RAT, includes RAT(s) information. @ref NetworkScanInfo
+     *                         preferred RAT, includes RAT(s) information. @ref NetworkScanInfo
      * @param [in] callback    Callback function to get the response of network scan request
      *
      * @returns Status of performNetworkScan i.e. success or suitable error code.
